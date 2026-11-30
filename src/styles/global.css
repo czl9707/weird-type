@@ -104,12 +104,12 @@ body {
 }
 
 body[data-theme='dark'] {
-    --color-primary-background: 0 0 0;
+    --color-primary-background: 26 33 41;
     --color-secondary-background: 75 75 75;
-    --color-primary-foreground: 255 255 255;
+    --color-primary-foreground: 222 218 214;
     --color-secondary-foreground: 180 180 180;
     --color-accent-foreground: 255 140 66;
-    --color-accent-background: 0 0 0;
+    --color-accent-background: 26 33 41;
 
     --border: 1px solid rgb(var(--color-primary-foreground) / 0.75);
     --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.5);

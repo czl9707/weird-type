@@ -76,6 +76,11 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
     </Container>
 
     <GlyphPlayground />
+
+    <footer class="PageFooter">
+        <p class="FooterMain">The Page Is On A Diet.</p>
+        <p class="FooterMeta"><a href="https://zane-portfolio.kiyo-n-zane.com/" target="_blank" rel="noopener">Zane Chen</a> · 2026 · Not Really Obese</p>
+    </footer>
 </Layout>
 
 <script>
@@ -279,4 +284,24 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
         padding: 0.25rem 0.6rem;
     }
     .CardMetrics .CardRow span:first-child { color: rgb(var(--color-secondary-foreground)); }
+
+    .PageFooter {
+        padding: 15rem 2rem 12rem;
+        text-align: center;
+        font-family: var(--typography-code-fontFamily);
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+    }
+    .PageFooter p { margin: 0; }
+    .FooterMain { color: rgb(var(--color-primary-foreground)); }
+    .PageFooter p.FooterMeta {
+        margin: 1.1rem 0 0;
+        color: rgb(var(--color-secondary-foreground));
+    }
+    .PageFooter a {
+        color: inherit;
+        text-decoration: none;
+        border-bottom: 1px dotted currentcolor;
+    }
+    .PageFooter a:hover { color: rgb(var(--color-primary-foreground)); }
 </style>
