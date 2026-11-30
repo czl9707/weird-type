@@ -1,0 +1,10 @@
+const fs = require('fs');
+const { outline } = require('../lib/extract');
+const lib = require('../lib/charlib');
+const viaLib = lib.originalSvg('Y', 'uniform');
+const viaFs = fs.readFileSync('/home/zain_chen/kiyo-n-zane/obese-type/chars/uniform-grid/Union-26.svg', 'utf8');
+console.log('same file content:', viaLib === viaFs, 'len', viaLib.length, viaFs.length);
+const a = outline(viaFs);
+console.log('arcs from outline(viaFs):');
+for (const r of a.arcs) console.log(' ', r.corner.x, r.corner.y, r.rx);
+console.log('paths in svg:', (viaFs.match(/<path/g) || []).length);

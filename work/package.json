@@ -1,0 +1,10 @@
+{
+  "name": "obese-type-core",
+  "version": "1.0.0",
+  "description": "Parametric obese typeface: glyph specs and renderer (single source of truth for the pages)",
+  "main": "lib/render.js",
+  "exports": {
+    ".": "./lib/render.js",
+    "./spec.json": "./extract/spec.json"
+  }
+}

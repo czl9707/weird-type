@@ -1,0 +1,163 @@
+<!doctype html>
+<!-- PROTOTYPE: parametric grid proportion for the landing page. The five column widths
+     follow N, N+x, N+2x, N+3x, N+4x (linear) or their squares (quadratic), normalized to
+     the 600-unit canvas; rows optionally use the same progression scaled to 900. Sliders
+     tune N and x. Throwaway — answers "which proportion formula feels right", then dies.
+     Serve: node prototype-grid-ratio/serve.js -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>obese type — grid ratio prototype</title>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f5f4f0;
+    font: 14px/1.5 system-ui, sans-serif;
+    color: #111;
+    display: grid;
+    place-items: center;
+  }
+  main { display: grid; gap: 1.25rem; justify-items: center; padding: 2rem 1rem; }
+  #word { display: flex; align-items: center; }
+  #word svg { display: block; }
+  #panel {
+    display: grid; gap: 0.6rem 1rem;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    min-width: 26rem;
+  }
+  #panel label { white-space: nowrap; }
+  #panel input[type="range"] { width: 100%; }
+  .modes { grid-column: 1 / -1; display: flex; gap: 1rem; align-items: center; }
+  #readout {
+    grid-column: 1 / -1;
+    font: 12px/1.6 ui-monospace, monospace;
+    color: #333;
+    white-space: pre;
+  }
+</style>
+</head>
+<body>
+<main>
+  <div id="word"></div>
+  <div id="panel">
+    <label for="N">N <b id="Nval"></b></label>
+    <input id="N" type="range" min="10" max="300" step="1" value="100">
+    <span></span>
+    <label for="x">x <b id="xval"></b></label>
+    <input id="x" type="range" min="0" max="300" step="1" value="40">
+    <span></span>
+    <div class="modes">
+      <label><input type="radio" name="p" value="2" checked> quadratic N²…(N+4x)²</label>
+      <label><input type="radio" name="p" value="1"> linear N…(N+4x)</label>
+      <label><input type="checkbox" id="flip"> fat left</label>
+      <label><input type="checkbox" id="rows"> rows too</label>
+    </div>
+    <div id="readout"></div>
+  </div>
+</main>
+<script>window.process = { env: {} }; window.module = { exports: {} };</script>
+<script src="../lib/render.js"></script>
+<script>
+'use strict';
+const render = module.exports;
+
+(async () => {
+  const spec = await (await fetch('../extract/spec.json')).json();
+  const WORD = 'OBESE TYPE';
+  const wordEl = document.getElementById('word');
+  const readout = document.getElementById('readout');
+  const cells = [];
+  for (const ch of WORD) {
+    if (ch === ' ') {
+      const sp = document.createElement('div');
+      wordEl.appendChild(sp);
+      cells.push(null);
+      continue;
+    }
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 600 900');
+    wordEl.appendChild(svg);
+    cells.push({ ch, svg });
+  }
+
+  function fit() {
+    const gap = 2;
+    const n = WORD.replace(' ', '').length;
+    const h = Math.min(window.innerHeight * 0.55, (window.innerWidth * 0.92 - (n - 1) * gap) * 900 / (n * 600));
+    for (const c of cells) if (c) {
+      c.svg.style.height = h + 'px';
+      c.svg.style.width = (h * 600 / 900) + 'px';
+    }
+    const sp = wordEl.querySelector('div');
+    if (sp) sp.style.width = (h * 0.4) + 'px';
+  }
+  window.addEventListener('resize', () => { fit(); schedule(); });
+  fit();
+
+  const N = document.getElementById('N'), X = document.getElementById('x');
+  const Nval = document.getElementById('Nval'), Xval = document.getElementById('xval');
+  const flip = document.getElementById('flip'), rows = document.getElementById('rows');
+  const pRadios = document.getElementsByName('p');
+
+  // Widths proportional to (N + i*x)^p for i = 0..4, normalized to `total`.
+  function boundaries(total, n, x, p, reversed) {
+    const raw = [0, 1, 2, 3, 4].map(i => Math.pow(n + i * x, p));
+    const sum = raw.reduce((a, b) => a + b, 0);
+    let w = raw.map(v => v * total / sum);
+    if (reversed) w = w.reverse();
+    const b = [0];
+    for (let i = 0; i < 4; i++) b.push(b[i] + w[i]);
+    b.push(total);
+    return b;
+  }
+
+  const cache = new Map();
+  function inkD(ch, ux, uy) {
+    const key = ch + '|' + ux.join(',') + '|' + uy.join(',');
+    let d = cache.get(key);
+    if (!d) {
+      d = render.renderSvg(spec.chars[ch], ux, uy).match(/ d="([^"]+)"/)[1];
+      cache.set(key, d);
+    }
+    return d;
+  }
+  function hairlineD(ux, uy) {
+    return ux.slice(1, -1).map(v => `M${v} 0V900`).join('')
+        + uy.slice(1, -1).map(v => `M0 ${v}H600`).join('');
+  }
+
+  let pending = false;
+  function schedule() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
+
+  function frame() {
+    pending = false;
+    const n = Number(N.value), x = Number(X.value);
+    Nval.textContent = n;
+    Xval.textContent = x;
+    const p = Number([...pRadios].find(r => r.checked).value);
+    const ux = boundaries(600, n, x, p, flip.checked);
+    const uy = boundaries(900, n, x, p, rows.checked ? flip.checked : false);
+    for (const c of cells) if (c) {
+      c.svg.innerHTML =
+        `<path class="hl" d="${hairlineD(ux, uy)}" fill="none" stroke="rgba(0,0,0,.10)" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
+        `<path d="${inkD(c.ch, ux, uy)}" fill="#111"></path>`;
+    }
+    const w = i => Math.round((ux[i + 1] - ux[i]));
+    readout.textContent =
+      `cols ${w(0)} ${w(1)} ${w(2)} ${w(3)} ${w(4)}\n` +
+      `rows ${[0,1,2,3,4].map(i => Math.round((uy[i+1]-uy[i]))).join(' ')}`;
+  }
+
+  for (const el of [N, X, flip, rows, ...pRadios]) el.addEventListener('input', schedule);
+  frame();
+})();
+</script>
+</body>
+</html>
