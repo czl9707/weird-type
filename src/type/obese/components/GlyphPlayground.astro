@@ -55,8 +55,8 @@ const CELLS = ORDER.split("");
     // Grid boundaries reuse the plate's quadratic progression. Radius tokens
     // pass through renderSvg's radii argument, so the rest of the page keeps
     // the stock 30/100 tokens.
-    import { renderSvg } from "../work/render.js";
-    import spec from "../work/spec.json";
+    import { renderSvg } from "@/type/obese/work/render.js";
+    import spec from "@/type/obese/work/spec.json";
 
     const PRESETS: Record<string, { col: number; row: number }> = {
         uniform: { col: 0, row: 0 },

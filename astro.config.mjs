@@ -5,11 +5,11 @@ import react from '@astrojs/react';
 
 export default defineConfig({
     integrations: [react()],
-    trailingSlash: 'always',
+    trailingSlash: 'never',
     compressHTML: true,
 
     vite: {
-        optimizeDeps: { include: ['../src/work/render.js'] },
+        optimizeDeps: { include: ['../src/type/obese/work/render.js'] },
     },
 
     fonts: [{

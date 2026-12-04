@@ -1,34 +1,40 @@
-# Obese Type
+# weird-type
+
+Experimental typefaces. Each type lives under `src/type/<name>/` (spec +
+renderer + type-specific components) with its pages at `/type/<name>/`.
+There is no home page yet.
+
+## Obese
 
 A parametric blocky typeface, distilled from Figma typography experiments into
 code. 36 glyphs (A–Z, 0–9), each ONE definition that renders on any grid.
 
 ## End product
 
-Two pages:
+Two pages, both under `/type/obese/`:
 
 1. **Landing page** — the idea, demonstrated. Words set in the type on screen,
    starting on a uniform grid. As the cursor moves, the grid shifts: moving left
    grows the left column (full width stays constant), same for up/down/right.
    The type swells toward the cursor side — "obese" in part of the word.
    Implementation shape: re-render the visible word's glyphs through
-   `src/work/render.js` with grid boundary lines recomputed from the cursor
-   position each frame. The renderer already accepts arbitrary x/y boundary
-   tables and is fast enough if glyph paths are cached per grid step (throttle
-   cursor → grid updates, not per-pixel).
+   `src/type/obese/work/render.js` with grid boundary lines recomputed from the
+   cursor position each frame. The renderer already accepts arbitrary x/y
+   boundary tables and is fast enough if glyph paths are cached per grid step
+   (throttle cursor → grid updates, not per-pixel).
 
 2. **Web app** — sliders controlling grid density (column/row boundaries),
    border radius (the two tokens), fill, and stroke; one or more glyphs shown
    as live preview. Same consumption path: mutate the grid tables / radius
    tokens, call `renderSvg`, display the SVG.
 
-Both pages consume exactly two things: `src/work/spec.json` (the 36 glyph
-definitions + default grid tables) and `src/work/render.js` (spec → SVG).
-Nothing else ships.
+Both pages consume exactly two things: `src/type/obese/work/spec.json` (the 36
+glyph definitions + default grid tables) and `src/type/obese/work/render.js`
+(spec → SVG). Nothing else ships.
 
 ## Core (necessary)
 
-- `src/work/spec.json` — THE artifact. `grids`: boundary tables for the
+- `src/type/obese/work/spec.json` — THE artifact. `grids`: boundary tables for the
   three reference grids. `chars`: 36 definitions, grid-independent,
   ADDS-ONLY, pure tokens. Model: `{ adds: [{rect:{x0,x1,y0,y1}, corners:{tl,tr,br,bl}}] }`,
   rects in grid units 0–5 (fractions = mid-grid snaps), corner tokens
@@ -39,7 +45,7 @@ Nothing else ships.
   A–Z then 1–9, 0 last). The designer has since hand-changed T, I and J in
   Figma (stems widened to 1.5–3.5; J's hook to 3.5) — the spec carries the
   NEW design. Sole off-grid edges: glyph S (see Edge rule).
-- `src/work/render.js` — the renderer. Char-agnostic and grid-agnostic is
+- `src/type/obese/work/render.js` — the renderer. Char-agnostic and grid-agnostic is
   principle #1: no per-char or per-grid branching, ever. Two-stage rounding,
   mirroring Figma:
   1. *Stage 1 (local)*: every tokened corner of every add gets its token
@@ -65,7 +71,7 @@ Nothing else ships.
   raster tracing.
   API: `renderSvg(charSpec, ux, uy, radii = {S, L})`, `RADII`, `makeMapper`,
   `resolveShape`.
-- `src/pages/prototype/spec-pieces.astro` — throwaway spec inspector
+- `src/pages/type/obese/prototype/spec-pieces.astro` — throwaway spec inspector
   (stage-1-only pieces over the union), the surface for tuning spec pieces
   against the designer's intent.
 - Coincident corners: overlapping decomposition pieces can share one visual
