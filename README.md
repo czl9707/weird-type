@@ -5,8 +5,14 @@ as a spec + renderer pair, with its own page at `/type/<name>/`.
 
 ## Types
 
-- **Obese** — a parametric blocky typeface, 36 glyphs (A–Z, 0–9), one
-  definition each, rendered on any grid. See `/type/obese/`.
+Each type ships with a preview captured from its live page.
+
+### Obese
+
+A parametric blocky typeface, 36 glyphs (A–Z, 0–9), one definition each,
+rendered on any grid. See `/type/obese/`.
+
+![Obese preview](assets/obese-preview.gif)
 
 ## Develop
 
