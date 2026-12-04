@@ -5,9 +5,10 @@ interface Props {
 	title: string;
 	description: string;
 	noindex?: boolean;
+	image?: string;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, image } = Astro.props;
 ---
 
 <!-- Global Metadata -->
@@ -32,8 +33,11 @@ const { title, description, noindex = false } = Astro.props;
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 
+{image && Astro.site && <meta property="og:image" content={new URL(image, Astro.site).toString()} />}
+
 <!-- Twitter -->
-<meta property="twitter:card" content="summary" />
+<meta property="twitter:card" content={image ? "summary_large_image" : "summary"} />
 <meta property="twitter:url" content={Astro.url} />
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
+{image && Astro.site && <meta property="twitter:image" content={new URL(image, Astro.site).toString()} />}

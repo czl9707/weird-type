@@ -121,8 +121,11 @@ const CELLS = ORDER.split("");
 
     // Responsive layout: fixed-size cells, column count follows the space left
     // of the panel's 20rem minimum. Any slack goes to the panel (1fr), so the
-    // grid always touches the panel rule. Rules follow the plate pattern —
-    // every gap reads as two full-span rules, one per side.
+    // grid always touches the panel rule. Below --breakpoint-sm there is no
+    // panel beside the wall, so the slack becomes an empty padding track on
+    // each side instead: the wall stays centered and the rules read as if the
+    // padding were more cells. Rules follow the plate pattern — every gap
+    // reads as two full-span rules, one per side.
     const CELL_PX = 112;
     const PANEL_MIN_REM = 20;
     // matches the --smaller-than-sm breakpoint in the styles below, where the
@@ -139,17 +142,43 @@ const CELLS = ORDER.split("");
         const cell = Math.min(CELL_PX, available);
         const cols = Math.max(1, Math.floor((available + gap) / (cell + gap)));
         const rows = Math.ceil(cells.length / cols);
+        // the pads sit a gap track off each wall edge, so the budget for the
+        // pads themselves is width minus wall minus those two gaps
+        const pad = vertical.matches
+            ? Math.max(0, (split.clientWidth - (cols * cell + (cols + 1) * gap)) / 2)
+            : 0;
+        const tracks = Array(cols).fill(`${cell}px`);
+        if (pad > 0) {
+            tracks.unshift(`${pad}px`);
+            tracks.push(`${pad}px`);
+        }
         // track lists joined explicitly — repeat(0, ...) is invalid CSS at 1 column
-        glyphs.style.gridTemplateColumns = Array(cols).fill(`${cell}px`).join(" 0.6rem ");
+        glyphs.style.gridTemplateColumns = tracks.join(" 0.6rem ");
         glyphs.style.gridTemplateRows = Array(rows).fill("auto").join(" 0.6rem ");
+        // with padding, tracks 1 / -1 are the pads and 2 / 2*cols+2 the gap
+        // rules flanking them
+        const colBase = pad > 0 ? 3 : 1;
         cells.forEach((c, i) => {
             c.el.style.gridRow = String(2 * Math.floor(i / cols) + 1);
-            c.el.style.gridColumn = String(2 * (i % cols) + 1);
+            c.el.style.gridColumn = String(colBase + 2 * (i % cols));
         });
         for (const r of ruleEls) r.remove();
         ruleEls = [];
+        if (pad > 0) {
+            // every gap is two rules, one per side — the flank gaps are no
+            // exception: their right-side rules are the first cell track and
+            // the right pad track
+            for (const col of [2, 3, 2 * cols + 2, 2 * cols + 3]) {
+                const r = document.createElement("i");
+                r.className = "RuleV";
+                r.style.gridRow = "1 / -1";
+                r.style.gridColumn = String(col);
+                glyphs.appendChild(r);
+                ruleEls.push(r);
+            }
+        }
         for (let g = 1; g < cols; g++) {
-            for (const col of [2 * g, 2 * g + 1]) {
+            for (const col of [colBase + 2 * g - 1, colBase + 2 * g]) {
                 const r = document.createElement("i");
                 r.className = "RuleV";
                 r.style.gridRow = "1 / -1";

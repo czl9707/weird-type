@@ -9,8 +9,7 @@ Each type ships with a preview captured from its live page.
 
 ### Obese
 
-A parametric blocky typeface, 36 glyphs (A–Z, 0–9), one definition each,
-rendered on any grid. See `/type/obese/`.
+You might gain few pounds over the vacation, so as the type.
 
 ![Obese preview](assets/obese-preview.gif)
 

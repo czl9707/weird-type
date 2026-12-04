@@ -106,12 +106,12 @@ body {
 }
 
 body[data-theme='dark'] {
-    --color-primary-background: 26 33 41;
-    --color-secondary-background: 75 75 75;
-    --color-primary-foreground: 222 218 214;
-    --color-secondary-foreground: 180 180 180;
+    --color-primary-background: 30 23 19;
+    --color-secondary-background: 56 45 38;
+    --color-primary-foreground: 230 219 206;
+    --color-secondary-foreground: 178 160 145;
     --color-accent-foreground: 255 140 66;
-    --color-accent-background: 26 33 41;
+    --color-accent-background: 30 23 19;
 
     --border: 1px solid rgb(var(--color-primary-foreground) / 0.75);
     --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.5);

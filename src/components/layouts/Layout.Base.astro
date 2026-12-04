@@ -10,14 +10,15 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  image?: string;
 }
 
-const { title, description, noindex } = Astro.props;
+const { title, description, noindex, image } = Astro.props;
 ---
 
 <html lang="en">
   <head>
-    <BaseHead title={title} description={description} noindex={noindex} />
+    <BaseHead title={title} description={description} noindex={noindex} image={image} />
   </head>
   <body>
     <script is:inline>
