@@ -1,52 +1,35 @@
 # weird-type
 
 Experimental typefaces. Each type lives under `src/type/<name>/` (spec +
-renderer + type-specific components) with its pages at `/type/<name>/`.
-There is no home page yet.
+renderer + type-specific components) with a page at `/type/<name>/`; a home
+page comes later. No home page yet.
 
 ## Obese
 
 A parametric blocky typeface, distilled from Figma typography experiments into
 code. 36 glyphs (A–Z, 0–9), each ONE definition that renders on any grid.
 
-## End product
-
-Two pages, both under `/type/obese/`:
-
-1. **Landing page** — the idea, demonstrated. Words set in the type on screen,
-   starting on a uniform grid. As the cursor moves, the grid shifts: moving left
-   grows the left column (full width stays constant), same for up/down/right.
-   The type swells toward the cursor side — "obese" in part of the word.
-   Implementation shape: re-render the visible word's glyphs through
-   `src/type/obese/work/render.js` with grid boundary lines recomputed from the
-   cursor position each frame. The renderer already accepts arbitrary x/y
-   boundary tables and is fast enough if glyph paths are cached per grid step
-   (throttle cursor → grid updates, not per-pixel).
-
-2. **Web app** — sliders controlling grid density (column/row boundaries),
-   border radius (the two tokens), fill, and stroke; one or more glyphs shown
-   as live preview. Same consumption path: mutate the grid tables / radius
-   tokens, call `renderSvg`, display the SVG.
-
-Both pages consume exactly two things: `src/type/obese/work/spec.json` (the 36
-glyph definitions + default grid tables) and `src/type/obese/work/render.js`
-(spec → SVG). Nothing else ships.
+One page at `/type/obese/` (`src/pages/type/obese/index.astro` +
+`src/type/obese/components/GlyphPlayground.astro`): a hero plate with
+"OBESE TYPE" on a cursor-reactive grid — the grid's boundary tables are
+recomputed from the cursor each frame (quadratic progression, quantized with
+hysteresis to avoid flicker) and the glyphs re-render live — plus draggable
+spec cards and a glyph playground (all 36 glyphs, sliders for col/row density
+and the S/L radii). Everything on the page consumes exactly two things:
+`src/type/obese/work/spec.json` and `src/type/obese/work/render.js`. Nothing
+else ships.
 
 ## Core (necessary)
 
 - `src/type/obese/work/spec.json` — THE artifact. `grids`: boundary tables for the
-  three reference grids. `chars`: 36 definitions, grid-independent,
+  reference grids. `chars`: 36 definitions, grid-independent,
   ADDS-ONLY, pure tokens. Model: `{ adds: [{rect:{x0,x1,y0,y1}, corners:{tl,tr,br,bl}}] }`,
   rects in grid units 0–5 (fractions = mid-grid snaps), corner tokens
   `'L'` = local token (default 100px) / `'S'` = small token (default 30px).
-  The definitions are decoded from the designer's own decomposition export
-  `Breakdown.svg` (kept next to it on the designer's machine; the decoder
-  lives in gitignored `scratch/decode-breakdown.js`; glyph order there is
-  A–Z then 1–9, 0 last). The designer has since hand-changed T, I and J in
-  Figma (stems widened to 1.5–3.5; J's hook to 3.5), and later replaced Y
-  wholesale from a fresh export (`Group 1.svg`: arms shortened to rows 0–2,
-  full-width bar on row 2 with L bottom corners, L outer shoulders) — the
-  spec carries the NEW design. Sole off-grid edges: glyph S (see Edge rule).
+  The definitions were decoded from the designer's own Figma decomposition
+  export; T, I, J and Y carry the designer's later Figma revisions. The spec is
+  the current design — don't "correct" it against old exports. Sole off-grid
+  edges: glyph S (see Edge rule).
 - `src/type/obese/work/render.js` — the renderer. Char-agnostic and grid-agnostic is
   principle #1: no per-char or per-grid branching, ever. Two-stage rounding,
   mirroring Figma:
@@ -90,6 +73,6 @@ y1=1.5944 in the spec) with arcs pinned there.
 - Never modify the renderer to special-case a char or a grid (principle #1).
 - Never add a third radius token or per-grid spec overrides without explicit
   user direction.
-- `scratch/` is gitignored; the ref exports the old IoU gates compared
-  against were deleted (2026-12), along with the test harness — there is no
-  automated verification left; verify changes by eye on the pages.
+- `scratch/` is gitignored; the old IoU gates and test harness were deleted
+  (2026-12) — there is no automated verification left; verify changes by eye
+  on the pages.
