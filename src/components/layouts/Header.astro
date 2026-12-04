@@ -42,6 +42,9 @@ const brand = [..."OBESE"].map(ch =>
         z-index: 50;
         border-bottom: var(--border);
         background-color: rgb(var(--color-primary-background));
+        /* the container side rules sit outside the 1200px column; below the
+           container width they must clip at the viewport, not widen the page */
+        overflow: clip;
     }
     /* container side rules duplicated here: the page-level fixed ones run under
        this opaque bar, so the header carries its own copies of the same lines */

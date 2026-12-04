@@ -210,14 +210,15 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
     .Plate {
         display: grid;
         grid-template-columns: var(--grid-col) repeat(6, 0.6rem var(--grid-col));
-        /* ring rows absorb the slack; the glyph rows take the svg height */
+        /* ring rows absorb the slack; the glyph rows take the svg height.
+           Hero fills the first screen exactly: viewport minus the rendered header. */
         grid-template-rows: 1fr 0.6rem auto 0.6rem auto 0.6rem 1fr;
-        min-height: 80svh;
+        min-height: calc(100svh - var(--size-header-height) * 0.6 - 2px);
         /* each container draws only its bottom rule (primary level, like the header's);
            the header's bottom rule is the top edge. Rules inside the container stay secondary. */
         border-bottom: var(--border);
     }
-    .PCell { min-height: 9rem; }
+
 
     .Pattern {
         background-image: radial-gradient(rgb(var(--color-primary-foreground) / 0.22) 1px, transparent 1px);
@@ -244,6 +245,12 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
     .DotR1 { left: calc(50% + 600px + min(var(--grid-col), 50% - 600px - 12px)); }
     .DotR2 { left: calc(50% + 600px + 2 * var(--grid-col)); }
     .DotR3 { left: calc(50% + 600px + 3 * var(--grid-col)); }
+    /* the dotted columns live in the margin between viewport edge and container
+       (12px minimum); below ~1224px of client width that margin does not exist,
+       so the dots would land inside the container — hide them instead */
+    @media (max-width: 1240px) {
+        .RuleDot { display: none; }
+    }
 
     .Draggable {
         position: absolute;
@@ -266,6 +273,11 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
         letter-spacing: 0.08em;
         white-space: nowrap;
         color: rgb(var(--color-primary-foreground));
+    }
+    /* a nowrap phrase overflows its percent-offset card on phones and widens
+       the page; let it wrap there (drag clamp keeps cards inside the plate) */
+    @media (--smaller-than-sm) {
+        .Phrase { white-space: normal; }
     }
     .CardMetrics {
         font-family: var(--typography-code-fontFamily);

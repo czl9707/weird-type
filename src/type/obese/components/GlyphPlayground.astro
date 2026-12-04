@@ -5,7 +5,9 @@
 // draws two full-span rules per gap (one per side, e2e). Each cell also carries
 // its own construction-grid hairlines, toggleable from the panel. Right =
 // control panel (right 2/7 of the container), split by an edge-to-edge left
-// border rule, sticky below the page header. Tunables: col/row density bias,
+// border rule, sticky below the page header. Below --breakpoint-sm the split
+// goes top/bottom: dense two-column controls pinned under the page header,
+// the glyph grid scrolling past underneath. Tunables: col/row density bias,
 // S/L radii.
 const ORDER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const CELLS = ORDER.split("");
@@ -32,20 +34,30 @@ const CELLS = ORDER.split("");
                     <span>Cell Hairline</span>
                     <input type="checkbox" class="GlyphPlaygroundSwitch" data-k="hl" checked />
                 </label>
-                <label class="GlyphPlaygroundRow"><span>Presets</span></label>
+                <div class="GlyphPlaygroundRow GlyphPlaygroundPresetsRow"><span>Presets</span></div>
                 <div class="GlyphPlaygroundPresets">
                     <button type="button" data-preset="uniform">Uniform</button>
                     <button type="button" data-preset="lb">Left Bottom</button>
                     <button type="button" data-preset="rt">Right Top</button>
                 </div>
-                <label class="GlyphPlaygroundRow"><span>Col Density</span><output data-out="col">0</output></label>
-                <input type="range" data-k="col" min="-100" max="100" step="1" value="0" />
-                <label class="GlyphPlaygroundRow"><span>Row Density</span><output data-out="row">0</output></label>
-                <input type="range" data-k="row" min="-100" max="100" step="1" value="0" />
-                <label class="GlyphPlaygroundRow"><span>Radius SM</span><output data-out="rs">30</output></label>
-                <input type="range" data-k="rs" min="0" max="150" step="1" value="30" />
-                <label class="GlyphPlaygroundRow"><span>Radius LG</span><output data-out="rl">100</output></label>
-                <input type="range" data-k="rl" min="0" max="150" step="1" value="100" />
+                <div class="GlyphPlaygroundControls">
+                    <label class="GlyphPlaygroundField">
+                        <span class="GlyphPlaygroundFieldHead"><span>Col Density</span><output data-out="col">0</output></span>
+                        <input type="range" data-k="col" min="-100" max="100" step="1" value="0" />
+                    </label>
+                    <label class="GlyphPlaygroundField">
+                        <span class="GlyphPlaygroundFieldHead"><span>Row Density</span><output data-out="row">0</output></span>
+                        <input type="range" data-k="row" min="-100" max="100" step="1" value="0" />
+                    </label>
+                    <label class="GlyphPlaygroundField">
+                        <span class="GlyphPlaygroundFieldHead"><span>Radius SM</span><output data-out="rs">30</output></span>
+                        <input type="range" data-k="rs" min="0" max="150" step="1" value="30" />
+                    </label>
+                    <label class="GlyphPlaygroundField">
+                        <span class="GlyphPlaygroundFieldHead"><span>Radius LG</span><output data-out="rl">100</output></span>
+                        <input type="range" data-k="rl" min="0" max="150" step="1" value="100" />
+                    </label>
+                </div>
             </aside>
         </div>
     </div>
@@ -113,11 +125,17 @@ const CELLS = ORDER.split("");
     // every gap reads as two full-span rules, one per side.
     const CELL_PX = 112;
     const PANEL_MIN_REM = 20;
+    // matches the --smaller-than-sm breakpoint in the styles below, where the
+    // panel stacks above the preview and no longer takes a fixed slice
+    const vertical = matchMedia("(max-width: 720px)");
     let ruleEls: HTMLElement[] = [];
     function relayout() {
         const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
         const gap = rem * 0.6;
-        const available = Math.max(CELL_PX, split.clientWidth - PANEL_MIN_REM * rem);
+        const available = Math.max(
+            CELL_PX,
+            vertical.matches ? split.clientWidth : split.clientWidth - PANEL_MIN_REM * rem,
+        );
         const cell = Math.min(CELL_PX, available);
         const cols = Math.max(1, Math.floor((available + gap) / (cell + gap)));
         const rows = Math.ceil(cells.length / cols);
@@ -152,6 +170,7 @@ const CELLS = ORDER.split("");
         }
     }
     new ResizeObserver(relayout).observe(split);
+    vertical.addEventListener("change", relayout);
     relayout();
 
     function render() {
@@ -283,10 +302,53 @@ const CELLS = ORDER.split("");
     }
     .GlyphPlaygroundRow output { font-variant-numeric: tabular-nums; }
 
+    .GlyphPlaygroundControls { display: grid; }
+    .GlyphPlaygroundField { display: block; margin-top: 0.9rem; }
+    .GlyphPlaygroundFieldHead {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+    .GlyphPlaygroundFieldHead output { font-variant-numeric: tabular-nums; }
+
     input[type="range"] {
         width: 100%;
         accent-color: rgb(var(--color-primary-foreground));
         margin: 0.25rem 0 0;
+    }
+
+    /* small screens: the control panel stacks above the grid, packed two
+       columns wide, and sticks below the page header while the glyph wall
+       scrolls past underneath — the vertical mirror of the desktop split.
+       (The wall itself must stay in flow: it is taller than the viewport, so
+       a bottom-pinned copy could never reveal its top rows.) */
+    @media (--smaller-than-sm) {
+        .GlyphPlaygroundSplit { grid-template-columns: 1fr; }
+        .GlyphPlaygroundRail {
+            order: -1;
+            position: sticky;
+            top: calc(var(--size-header-height) * 0.6);
+            z-index: 5;
+            border-left: none;
+            border-bottom: var(--border);
+            background-color: rgb(var(--color-primary-background));
+        }
+        .GlyphPlaygroundPanel {
+            position: static;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 1.5rem;
+            padding: 0.9rem 1rem;
+        }
+        .GlyphPlaygroundSwitchRow { grid-column: 1 / -1; margin: 0; }
+        .GlyphPlaygroundPresetsRow { display: none; }
+        .GlyphPlaygroundPresets { grid-column: 1 / -1; margin-top: 0.5rem; }
+        .GlyphPlaygroundControls {
+            grid-column: 1 / -1;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 1.5rem;
+        }
+        .GlyphPlaygroundField { margin-top: 0.6rem; }
     }
 
     .GlyphPlaygroundSwitchRow { margin-top: 0; }

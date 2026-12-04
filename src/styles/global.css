@@ -32,8 +32,10 @@ body {
     --spacing-component: 2.5rem;
     --spacing-paragraph: 1rem;
 
-    /* one type grid column: 7 columns + 6 gap tracks fill the 1200px container */
-    --grid-col: calc((min(100vw, 1200px) - 6 * 0.6rem) / 7);
+    /* one type grid column: 7 columns + 6 gap tracks fill the 1200px container.
+       100% (not 100vw): 100vw includes the scrollbar, which made the plate wider
+       than the layout viewport and produced a horizontal scrollbar. */
+    --grid-col: calc((min(100%, 1200px) - 6 * 0.6rem) / 7);
 
     --breakpoint-xs: 450px;
     --breakpoint-sm: 720px;
