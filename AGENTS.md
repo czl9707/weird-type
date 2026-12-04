@@ -43,8 +43,10 @@ glyph definitions + default grid tables) and `src/type/obese/work/render.js`
   `Breakdown.svg` (kept next to it on the designer's machine; the decoder
   lives in gitignored `scratch/decode-breakdown.js`; glyph order there is
   A–Z then 1–9, 0 last). The designer has since hand-changed T, I and J in
-  Figma (stems widened to 1.5–3.5; J's hook to 3.5) — the spec carries the
-  NEW design. Sole off-grid edges: glyph S (see Edge rule).
+  Figma (stems widened to 1.5–3.5; J's hook to 3.5), and later replaced Y
+  wholesale from a fresh export (`Group 1.svg`: arms shortened to rows 0–2,
+  full-width bar on row 2 with L bottom corners, L outer shoulders) — the
+  spec carries the NEW design. Sole off-grid edges: glyph S (see Edge rule).
 - `src/type/obese/work/render.js` — the renderer. Char-agnostic and grid-agnostic is
   principle #1: no per-char or per-grid branching, ever. Two-stage rounding,
   mirroring Figma:
@@ -71,9 +73,6 @@ glyph definitions + default grid tables) and `src/type/obese/work/render.js`
   raster tracing.
   API: `renderSvg(charSpec, ux, uy, radii = {S, L})`, `RADII`, `makeMapper`,
   `resolveShape`.
-- `src/pages/type/obese/prototype/spec-pieces.astro` — throwaway spec inspector
-  (stage-1-only pieces over the union), the surface for tuning spec pieces
-  against the designer's intent.
 - Coincident corners: overlapping decomposition pieces can share one visual
   corner. The renderer unifies them to the max radius (one corner, one disc)
   and drops the inkless slivers that a unified disc can leave when it
@@ -93,5 +92,4 @@ y1=1.5944 in the spec) with arcs pinned there.
   user direction.
 - `scratch/` is gitignored; the ref exports the old IoU gates compared
   against were deleted (2026-12), along with the test harness — there is no
-  automated verification left; verify changes by eye on the pages and the
-  spec inspector.
+  automated verification left; verify changes by eye on the pages.
