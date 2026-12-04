@@ -2,8 +2,8 @@
 import Layout from "@/components/layouts/Layout.Base.astro";
 import Container from "@/components/ui/Container.astro";
 import GlyphPlayground from "@/components/GlyphPlayground.astro";
-import { renderSvg } from "obese-type-core";
-import spec from "obese-type-core/spec.json";
+import { renderSvg } from "../work/render.js";
+import spec from "../work/spec.json";
 
 const G = spec.grids["uniform-grid"];
 
@@ -79,7 +79,7 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
 
     <footer class="PageFooter">
         <p class="FooterMain">The Page Is On A Diet.</p>
-        <p class="FooterMeta"><a href="https://zane-portfolio.kiyo-n-zane.com/" target="_blank" rel="noopener">Zane Chen</a> · 2026 · Not Really Obese</p>
+        <p class="FooterMeta"><a href="https://zane-portfolio.kiyo-n-zane.com/" target="_blank" rel="noopener">Zane Chen</a> · <a href="https://github.com/czl9707/obese" target="_blank" rel="noopener">GitHub</a> · 2026 · Not Really Obese</p>
     </footer>
 </Layout>
 
@@ -129,8 +129,8 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
     // from the plate center sets x linearly in [0, X_MAX] (uniform at center, the tuned
     // look at the edges) and reverses the progression on the far side, so the type
     // swells away from the cursor. Screen y points down, hence the sign flip on y.
-    import { renderSvg } from "obese-type-core";
-    import spec from "obese-type-core/spec.json";
+    import { renderSvg } from "../work/render.js";
+    import spec from "../work/spec.json";
 
     const cells = Array.from(document.querySelectorAll<HTMLElement>(".PCell[data-ch]")).map(el => ({
         ch: el.dataset.ch as string,

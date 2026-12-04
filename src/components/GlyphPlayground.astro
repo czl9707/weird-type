@@ -52,13 +52,12 @@ const CELLS = ORDER.split("");
 </div>
 
 <script>
-    // Grid boundaries reuse the plate's quadratic progression. RADII is mutated
-    // and restored around each synchronous renderSvg call so the plate section
-    // and everything else on the page keeps the stock 30/100 tokens.
-    import { renderSvg, RADII } from "obese-type-core";
-    import spec from "obese-type-core/spec.json";
+    // Grid boundaries reuse the plate's quadratic progression. Radius tokens
+    // pass through renderSvg's radii argument, so the rest of the page keeps
+    // the stock 30/100 tokens.
+    import { renderSvg } from "../work/render.js";
+    import spec from "../work/spec.json";
 
-    const STOCK = { S: 30, L: 100 };
     const PRESETS: Record<string, { col: number; row: number }> = {
         uniform: { col: 0, row: 0 },
         lb: { col: -100, row: 100 },
@@ -86,9 +85,7 @@ const CELLS = ORDER.split("");
         const key = `${ch}|${ux}|${uy}|${rs}|${rl}`;
         let d = cache.get(key);
         if (!d) {
-            RADII.S = rs; RADII.L = rl;
-            d = renderSvg(spec.chars[ch], ux, uy).match(/ d="([^"]+)"/)![1];
-            RADII.S = STOCK.S; RADII.L = STOCK.L;
+            d = renderSvg(spec.chars[ch], ux, uy, { S: rs, L: rl }).match(/ d="([^"]+)"/)![1];
             cache.set(key, d);
         }
         return d;
