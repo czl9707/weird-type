@@ -22,5 +22,5 @@ npm run deploy   # build + wrangler deploy
 ```
 
 The type pages are plain Astro + a small dependency-free renderer
-(`src/type/<name>/work/render.js`) that turns each glyph's spec into one SVG
+(`src/type/<name>/work/render.ts`) that turns each glyph's spec into one SVG
 path. See `AGENTS.md` for the design constraints.
