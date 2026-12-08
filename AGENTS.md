@@ -16,7 +16,7 @@ recomputed from the cursor each frame (quadratic progression, quantized with
 hysteresis to avoid flicker) and the glyphs re-render live — plus draggable
 spec cards and a glyph playground (all 36 glyphs, sliders for col/row density
 and the S/L radii). Everything on the page consumes exactly two things:
-`src/type/obese/work/spec.json` and `src/type/obese/work/render.js`. Nothing
+`src/type/obese/work/spec.json` and `src/type/obese/work/render.ts`. Nothing
 else ships.
 
 ## Core (necessary)
@@ -30,7 +30,7 @@ else ships.
   export; T, I, J and Y carry the designer's later Figma revisions. The spec is
   the current design — don't "correct" it against old exports. Sole off-grid
   edges: glyph S (see Edge rule).
-- `src/type/obese/work/render.js` — the renderer. Char-agnostic and grid-agnostic is
+- `src/type/obese/work/render.ts` — the renderer. Char-agnostic and grid-agnostic is
   principle #1: no per-char or per-grid branching, ever. Two-stage rounding,
   mirroring Figma:
   1. *Stage 1 (local)*: every tokened corner of every add gets its token

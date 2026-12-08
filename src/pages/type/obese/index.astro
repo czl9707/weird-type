@@ -2,7 +2,7 @@
 import Layout from "@/components/layouts/Layout.Base.astro";
 import Container from "@/components/ui/Container.astro";
 import GlyphPlayground from "@/type/obese/components/GlyphPlayground.astro";
-import { renderSvg } from "@/type/obese/work/render.js";
+import { renderSvg } from "@/type/obese/work/render.ts";
 import spec from "@/type/obese/work/spec.json";
 
 const G = spec.grids["uniform-grid"];
@@ -129,7 +129,7 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
     // from the plate center sets x linearly in [0, X_MAX] (uniform at center, the tuned
     // look at the edges) and reverses the progression on the far side, so the type
     // swells away from the cursor. Screen y points down, hence the sign flip on y.
-    import { renderSvg } from "@/type/obese/work/render.js";
+    import { renderSvg } from "@/type/obese/work/render.ts";
     import spec from "@/type/obese/work/spec.json";
 
     const cells = Array.from(document.querySelectorAll<HTMLElement>(".PCell[data-ch]")).map(el => ({
