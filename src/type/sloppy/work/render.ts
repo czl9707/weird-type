@@ -28,9 +28,9 @@
 // away from the cursor).
 
 export type Dir = 'CW' | 'CCW';
-export type SpillNode = { col: number; row: number; dir: Dir };
-export type SpillPathSpec = { nodes: SpillNode[] };
-export type SpillCharSpec = SpillPathSpec[];
+export type SloppyNode = { col: number; row: number; dir: Dir };
+export type SloppyPathSpec = { nodes: SloppyNode[] };
+export type SloppyCharSpec = SloppyPathSpec[];
 export type Circle = { col: number; row: number; key: string; x: number; y: number; r: number };
 
 const TWO_PI = Math.PI * 2;
@@ -87,7 +87,7 @@ function getCircleAt(circles: Circle[], col: number, row: number): Circle | null
 }
 
 // one closed node loop → path d, or !valid when any bitangent degenerates
-export function compileClosedLoop(nodes: SpillNode[], circles: Circle[]) {
+export function compileClosedLoop(nodes: SloppyNode[], circles: Circle[]) {
   if (!nodes || nodes.length < 2) return { valid: false, d: '', arcs: [] as unknown[] };
 
   // a loop that visits one circle twice is the circle itself
@@ -105,7 +105,7 @@ export function compileClosedLoop(nodes: SpillNode[], circles: Circle[]) {
     return { valid: true, isSingleCircle: true, d, edges: [] as unknown[], arcs: [] as unknown[] };
   }
 
-  type TNode = SpillNode & { circle: Circle };
+  type TNode = SloppyNode & { circle: Circle };
   const resolved: (TNode | null)[] = nodes.map((n) => {
     const circle = getCircleAt(circles, n.col, n.row);
     return circle ? { ...n, circle } : null;
@@ -172,7 +172,7 @@ export function compileClosedLoop(nodes: SpillNode[], circles: Circle[]) {
 }
 
 // all loop d strings for one char, empty when any loop fails to compile
-export function compileChar(charPaths: SpillPathSpec[], circles: Circle[]): { valid: boolean; ds: string[] } {
+export function compileChar(charPaths: SloppyPathSpec[], circles: Circle[]): { valid: boolean; ds: string[] } {
   const ds: string[] = [];
   for (const p of charPaths) {
     const compiled = compileClosedLoop(p.nodes, circles);
@@ -183,7 +183,7 @@ export function compileChar(charPaths: SpillPathSpec[], circles: Circle[]): { va
 }
 
 // char col extent: highest node col + 1 (M/W 5, most 4)
-export function extentOf(charSpec: SpillCharSpec): number {
+export function extentOf(charSpec: SloppyCharSpec): number {
   let maxCol = 0;
   for (const p of charSpec) for (const n of p.nodes) if (n.col > maxCol) maxCol = n.col;
   return maxCol + 1;
