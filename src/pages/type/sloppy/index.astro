@@ -50,6 +50,18 @@ const rows = ROW_TEXT.map((word, idx) => {
 if (rows[0].total !== ROW_CELLS) throw new Error("SLOPPY should span " + ROW_CELLS + " cells, got " + rows[0].total);
 if (rows[1].total !== ROW_CELLS - 4) throw new Error("TYPE + side cols should span " + (ROW_CELLS - 4) + ", got " + rows[1].total);
 
+// favicon: the O under the left-bottom bias (fat left + fat bottom circles)
+// at the hero's rest radius
+function faviconSvg() {
+    const cols = extentOf(spec["O"]);
+    const xs = makeLattice(cols, 1, 1, cols);
+    const ys = makeLattice(CHAR_ROWS, -1, 1, CHAR_ROWS);
+    const circles = makeLatticeCircles(xs, ys, R_MAX, 0);
+    const { valid, ds } = compileChar(spec["O"], circles);
+    if (!valid) throw new Error("favicon glyph failed to compile: O");
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cols} ${CHAR_ROWS}"><style>path{fill:#e6dbce}@media (prefers-color-scheme:light){path{fill:#212529}}</style><path d="${ds.join(" ")}" fill-rule="evenodd"/></svg>`;
+}
+
 // Single char inline in a mono text run — ink only, no construction grid.
 function glyphSvg(ch: string) {
   const cols = extentOf(spec[ch]);
@@ -62,7 +74,7 @@ function glyphSvg(ch: string) {
 }
 ---
 
-<Layout title="Sloppy Type" description="Coffee sloshed over a circle grid — ripples follow the cursor">
+<Layout title="Sloppy Type" description="Coffee sloshed over a circle grid — ripples follow the cursor" icon={faviconSvg()}>
     <Fragment slot="brand">
         <Brand />
     </Fragment>

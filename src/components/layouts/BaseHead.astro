@@ -6,16 +6,20 @@ interface Props {
 	description: string;
 	noindex?: boolean;
 	image?: string;
+	/** full SVG document for the page's favicon; falls back to /favicon.svg */
+	icon?: string;
 }
 
-const { title, description, noindex = false, image } = Astro.props;
+const { title, description, noindex = false, image, icon } = Astro.props;
 ---
 
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+{icon
+    ? <link rel="icon" type="image/svg+xml" href={`data:image/svg+xml,${encodeURIComponent(icon)}`} />
+    : <link rel="icon" type="image/svg+xml" href="/favicon.svg" />}
 <link rel="manifest" href="/site.webmanifest">
 
 {noindex && <meta name="robots" content="noindex, follow" />}

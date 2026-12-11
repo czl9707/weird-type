@@ -11,14 +11,16 @@ interface Props {
   description: string;
   noindex?: boolean;
   image?: string;
+  /** full SVG document for the page's favicon; falls back to /favicon.svg */
+  icon?: string;
 }
 
-const { title, description, noindex, image } = Astro.props;
+const { title, description, noindex, image, icon } = Astro.props;
 ---
 
 <html lang="en">
   <head>
-    <BaseHead title={title} description={description} noindex={noindex} image={image} />
+    <BaseHead title={title} description={description} noindex={noindex} image={image} icon={icon} />
   </head>
   <body>
     <script is:inline>
