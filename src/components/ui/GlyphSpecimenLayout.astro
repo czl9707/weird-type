@@ -1,21 +1,21 @@
 ---
 // Left/right tuning-section structure shared by the type pages: section head
 // rule + label, content-sized preview wall, control rail. The proportion is
-// locked by one JS constant — RAIL_MIN_REM in src/scripts/type-rail.ts —
+// locked by one JS constant — RAIL_MIN_REM in src/scripts/specimen-rail.ts —
 // which sets the rail's floor here and is what every wall script measures,
 // so all types share the same preview/rail split.
-import { RAIL_MIN_REM } from "@/scripts/type-rail.ts";
+import { RAIL_MIN_REM } from "@/scripts/specimen-rail.ts";
 const { label } = Astro.props;
 ---
 
-<div class="TypeSplit">
-    <div class="TypeSplitHead"><div class="TypeSplitHeadLabel">{label}</div></div>
-    <div class="TypeSplitBody">
-        <div class="TypeSplitPreview">
+<div class="GlyphSpecimenLayout">
+    <div class="GlyphSpecimenLayoutHead"><div class="GlyphSpecimenLayoutHeadLabel">{label}</div></div>
+    <div class="GlyphSpecimenLayoutBody">
+        <div class="GlyphSpecimenLayoutPreview">
             <slot />
         </div>
-        <div class="TypeSplitRail" style={`min-width: ${RAIL_MIN_REM}rem`}>
-            <aside class="TypeSplitPanel">
+        <div class="GlyphSpecimenLayoutRail" style={`min-width: ${RAIL_MIN_REM}rem`}>
+            <aside class="GlyphSpecimenLayoutPanel">
                 <slot name="panel" />
             </aside>
         </div>
@@ -23,15 +23,15 @@ const { label } = Astro.props;
 </div>
 
 <style>
-    .TypeSplit {
+    .GlyphSpecimenLayout {
         max-width: 1200px;
         margin: 0 auto;
     }
 
-    .TypeSplitHead {
+    .GlyphSpecimenLayoutHead {
         border-bottom: var(--border);
     }
-    .TypeSplitHeadLabel {
+    .GlyphSpecimenLayoutHeadLabel {
         padding: 8rem 2rem;
         text-align: center;
         font-family: var(--typography-code-fontFamily);
@@ -44,21 +44,21 @@ const { label } = Astro.props;
        panel takes everything left — the panel's left rule always touches the
        last glyph. The rail's left rule runs e2e from the head rule down to
        the bottom rule. */
-    .TypeSplitBody {
+    .GlyphSpecimenLayoutBody {
         display: grid;
         grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
         border-bottom: var(--border);
     }
 
-    .TypeSplitPreview {
+    .GlyphSpecimenLayoutPreview {
         min-width: 0;
     }
 
-    .TypeSplitRail {
+    .GlyphSpecimenLayoutRail {
         /* the floor comes from RAIL_MIN_REM via the inline style above */
         border-left: var(--border);
     }
-    .TypeSplitPanel {
+    .GlyphSpecimenLayoutPanel {
         position: sticky;
         top: calc(var(--size-header-height) * 0.6);
         padding: 1.25rem;
@@ -70,8 +70,8 @@ const { label } = Astro.props;
     /* small screens: the rail stacks above the wall and sticks below the page
        header while the wall scrolls past underneath */
     @media (--smaller-than-sm) {
-        .TypeSplitBody { grid-template-columns: 1fr; }
-        .TypeSplitRail {
+        .GlyphSpecimenLayoutBody { grid-template-columns: 1fr; }
+        .GlyphSpecimenLayoutRail {
             order: -1;
             position: sticky;
             top: calc(var(--size-header-height) * 0.6);
@@ -80,8 +80,11 @@ const { label } = Astro.props;
             border-bottom: var(--border);
             background-color: rgb(var(--color-primary-background));
         }
-        .TypeSplitPanel {
+        .GlyphSpecimenLayoutPanel {
             position: static;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 1.5rem;
             padding: 0.9rem 1rem;
         }
     }
