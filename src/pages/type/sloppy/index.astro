@@ -1,11 +1,15 @@
 ---
 import Layout from "@/components/layouts/Layout.Base.astro";
 import Container from "@/components/ui/Container.astro";
+import PageRules from "@/components/ui/PageRules.astro";
+import PageFooter from "@/components/ui/PageFooter.astro";
+import GlyphTuning from "@/type/sloppy/components/GlyphTuning.astro";
 import Brand from "@/type/sloppy/components/Brand.astro";
 import {
   makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX,
 } from "@/type/sloppy/work/render.ts";
 import spec from "@/type/sloppy/work/spec.json";
+import "@/components/ui/cards.css";
 
 const ROW_TEXT = ["SLOPPY", "TYPE"];
 // rest state sits low on the radius factor so the wave has room to swell
@@ -59,16 +63,7 @@ function glyphSvg(ch: string) {
     <Fragment slot="brand">
         <Brand />
     </Fragment>
-    <div class="PageRules" aria-hidden="true">
-        <i class="RuleEdge EdgeL" />
-        <i class="RuleEdge EdgeR" />
-        <i class="RuleDot DotL1" />
-        <i class="RuleDot DotL2" />
-        <i class="RuleDot DotL3" />
-        <i class="RuleDot DotR1" />
-        <i class="RuleDot DotR2" />
-        <i class="RuleDot DotR3" />
-    </div>
+    <PageRules />
 
     <Container class="PlateWrap">
         <div class="Plate">
@@ -110,6 +105,10 @@ function glyphSvg(ch: string) {
             <div class="CardRow"><span>circle</span><span>0.2 rest · 0.48 wave max</span></div>
         </div>
     </Container>
+
+    <GlyphTuning />
+
+    <PageFooter main="Someone Spilled On The Page." note="Not Really Sloppy" />
 </Layout>
 
 <script>
@@ -352,40 +351,10 @@ function glyphSvg(ch: string) {
 </script>
 
 <script>
-    // draggable cards, clamped to the container bounds; pointer events on the
-    // sliders belong to the sliders, not the drag
-    for (const el of document.querySelectorAll<HTMLElement>(".Draggable")) {
-        el.addEventListener("pointerdown", (e) => {
-            if ((e.target as HTMLElement).closest("input")) return;
-            const host = el.parentElement as HTMLElement;
-            const elRect = el.getBoundingClientRect();
-            const dx = e.clientX - elRect.left, dy = e.clientY - elRect.top;
-            el.setPointerCapture(e.pointerId);
-            el.classList.add("Dragging");
-            const move = (ev: PointerEvent) => {
-                const hostRect = host.getBoundingClientRect();
-                const x = Math.max(0, Math.min(ev.clientX - hostRect.left - dx, hostRect.width - elRect.width));
-                const y = Math.max(0, Math.min(ev.clientY - hostRect.top - dy, hostRect.height - elRect.height));
-                el.style.right = "auto";
-                el.style.bottom = "auto";
-                el.style.left = x + "px";
-                el.style.top = y + "px";
-            };
-            const up = () => {
-                el.classList.remove("Dragging");
-                el.removeEventListener("pointermove", move);
-                el.removeEventListener("pointerup", up);
-            };
-            el.addEventListener("pointermove", move);
-            el.addEventListener("pointerup", up);
-        });
-    }
+    import "@/scripts/drag-cards.ts";
 </script>
 
 <style>
-    .PlateWrap {
-        position: relative;
-    }
     .Plate {
         position: relative;
         display: grid;
@@ -423,73 +392,16 @@ function glyphSvg(ch: string) {
         grid-template-columns: repeat(24, 1fr);
     }
 
-    /* page-level vertical rules: container edges (solid, primary) + decorative
-       dotted columns marching outward at one grid-column spacing; fixed so they
-       hold while scrolling. Offscreen ones simply clip away. */
-    .PageRules { position: fixed; inset: 0; pointer-events: none; }
-    .PageRules i { position: absolute; top: 0; bottom: 0; width: 0; }
-    .RuleEdge { border-left: var(--border); }
-    .EdgeL { left: calc(50% - 601px); }
-    .EdgeR { left: calc(50% + 600px); }
-    .RuleDot { border-left: 1px dotted rgb(var(--color-primary-foreground) / 0.35); }
-    .DotL1 { left: calc(50% - 601px - min(var(--grid-col), 50% - 601px - 12px)); }
-    .DotL2 { left: calc(50% - 601px - 2 * var(--grid-col)); }
-    .DotL3 { left: calc(50% - 601px - 3 * var(--grid-col)); }
-    .DotR1 { left: calc(50% + 600px + min(var(--grid-col), 50% - 600px - 12px)); }
-    .DotR2 { left: calc(50% + 600px + 2 * var(--grid-col)); }
-    .DotR3 { left: calc(50% + 600px + 3 * var(--grid-col)); }
-    /* the dotted columns live in the margin between viewport edge and container
-       (12px minimum); below ~1224px of client width that margin does not exist,
-       so the dots would land inside the container — hide them instead */
-    @media (max-width: 1240px) {
-        .RuleDot { display: none; }
-    }
-
-    /* draggable spec cards, straight from the obese page */
-    .Draggable {
-        position: absolute;
-        cursor: grab;
-        user-select: none;
-        touch-action: none;
-        z-index: 10;
-    }
-    .Dragging { cursor: grabbing; }
-    .Card {
-        background-color: rgb(var(--color-primary-background));
-        border: var(--border);
-        box-shadow: 3px 3px 0 rgb(var(--color-primary-foreground) / 0.25);
-    }
-    .CardPhrase { padding: 0.55rem 0.8rem; }
-    .Phrase {
-        font-family: var(--typography-code-fontFamily);
-        font-size: 0.7rem;
-        font-weight: 500;
-        letter-spacing: 0.08em;
-        white-space: nowrap;
-        color: rgb(var(--color-primary-foreground));
-    }
-    /* a nowrap phrase overflows its percent-offset card on phones and widens
-       the page; let it wrap there (drag clamp keeps cards inside the plate) */
-    @media (--smaller-than-sm) {
-        .Phrase { white-space: normal; }
-    }
-    .CardMetrics, .CardCtl {
+    .CardCtl {
         font-family: var(--typography-code-fontFamily);
         font-size: 0.7rem;
         min-width: 15rem;
     }
-    .CardMetrics .CardTitle, .CardCtl .CardTitle {
+    .CardCtl .CardTitle {
         border-bottom: var(--border-secondary);
         padding: 0.3rem 0.6rem;
         letter-spacing: 0.08em;
     }
-    .CardMetrics .CardRow {
-        display: flex;
-        justify-content: space-between;
-        gap: 2rem;
-        padding: 0.25rem 0.6rem;
-    }
-    .CardMetrics .CardRow span:first-child { color: rgb(var(--color-secondary-foreground)); }
     .CardCtl label {
         display: grid;
         grid-template-columns: 6.5rem 1fr 2.6rem;

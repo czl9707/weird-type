@@ -1,0 +1,88 @@
+---
+// Left/right tuning-section structure shared by the type pages: section head
+// rule + label, content-sized preview wall, control rail. The proportion is
+// locked by one JS constant — RAIL_MIN_REM in src/scripts/type-rail.ts —
+// which sets the rail's floor here and is what every wall script measures,
+// so all types share the same preview/rail split.
+import { RAIL_MIN_REM } from "@/scripts/type-rail.ts";
+const { label } = Astro.props;
+---
+
+<div class="TypeSplit">
+    <div class="TypeSplitHead"><div class="TypeSplitHeadLabel">{label}</div></div>
+    <div class="TypeSplitBody">
+        <div class="TypeSplitPreview">
+            <slot />
+        </div>
+        <div class="TypeSplitRail" style={`min-width: ${RAIL_MIN_REM}rem`}>
+            <aside class="TypeSplitPanel">
+                <slot name="panel" />
+            </aside>
+        </div>
+    </div>
+</div>
+
+<style>
+    .TypeSplit {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .TypeSplitHead {
+        border-bottom: var(--border);
+    }
+    .TypeSplitHeadLabel {
+        padding: 8rem 2rem;
+        text-align: center;
+        font-family: var(--typography-code-fontFamily);
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        color: rgb(var(--color-primary-foreground));
+    }
+
+    /* preview shrinks to its exact track sum (the wall scripts set it), the
+       panel takes everything left — the panel's left rule always touches the
+       last glyph. The rail's left rule runs e2e from the head rule down to
+       the bottom rule. */
+    .TypeSplitBody {
+        display: grid;
+        grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+        border-bottom: var(--border);
+    }
+
+    .TypeSplitPreview {
+        min-width: 0;
+    }
+
+    .TypeSplitRail {
+        /* the floor comes from RAIL_MIN_REM via the inline style above */
+        border-left: var(--border);
+    }
+    .TypeSplitPanel {
+        position: sticky;
+        top: calc(var(--size-header-height) * 0.6);
+        padding: 1.25rem;
+        font-family: var(--typography-code-fontFamily);
+        font-size: 0.7rem;
+        color: rgb(var(--color-primary-foreground));
+    }
+
+    /* small screens: the rail stacks above the wall and sticks below the page
+       header while the wall scrolls past underneath */
+    @media (--smaller-than-sm) {
+        .TypeSplitBody { grid-template-columns: 1fr; }
+        .TypeSplitRail {
+            order: -1;
+            position: sticky;
+            top: calc(var(--size-header-height) * 0.6);
+            z-index: 5;
+            border-left: none;
+            border-bottom: var(--border);
+            background-color: rgb(var(--color-primary-background));
+        }
+        .TypeSplitPanel {
+            position: static;
+            padding: 0.9rem 1rem;
+        }
+    }
+</style>
