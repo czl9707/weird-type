@@ -45,6 +45,26 @@ const HPI = Math.PI / 2;
 
 type Mapper = (u: number) => number;
 
+// Quadratic boundary progression of the obese grid: five column weights
+// (N + i*step)^2 normalized to total — the same shape as the reference
+// grids in spec.json. bias in [-1, 1]: 0 is uniform, negative mirrors the
+// weights (fat left / fat bottom), positive the opposite side. stepMax
+// scales the deflection; the hero and playground run the tuned 40, the
+// Brand wordmark pulls 25.
+const PROGRESSION_N = 150;
+const PROGRESSION_STEP = 40;
+function progression(bias: number, total: number, stepMax = PROGRESSION_STEP): number[] {
+  const step = stepMax * Math.abs(bias);
+  let w = [0, 1, 2, 3, 4].map(i => Math.pow(PROGRESSION_N + i * step, 2));
+  if (bias < 0) w = w.reverse();
+  const sum = w.reduce((a, b) => a + b, 0);
+  w = w.map(v => v * total / sum);
+  const b = [0];
+  for (let i = 0; i < 4; i++) b.push(b[i] + w[i]);
+  b.push(total);
+  return b;
+}
+
 function makeMapper(lines: number[]): Mapper {
   if (!Array.isArray(lines) || lines.length < 2) throw new Error('grid boundaries: need >= 2 values');
   for (let k = 0; k < lines.length; k++) {
@@ -879,12 +899,18 @@ function unionPath(charSpec: CharSpec, X: Mapper, Y: Mapper, R: Radii): string {
   return parts.join(' ');
 }
 
-function renderSvg(charSpec: CharSpec, ux: number[], uy: number[], radii: Radii = RADII): string {
+// path-only API: every consumer wraps the ink in its own svg, so the path
+// is the real product; renderSvg below is the document wrapper for callers
+// that want a full <svg>
+function charPath(charSpec: CharSpec, ux: number[], uy: number[], radii: Radii = RADII): string {
   if (!radii || !Number.isFinite(radii.S) || !Number.isFinite(radii.L)) throw new Error('radii must be {S, L} in px');
-  const X = makeMapper(ux), Y = makeMapper(uy);
+  return unionPath(charSpec, makeMapper(ux), makeMapper(uy), radii);
+}
+
+function renderSvg(charSpec: CharSpec, ux: number[], uy: number[], radii: Radii = RADII): string {
   const W = ux[ux.length - 1], H = uy[uy.length - 1];
-  const d = unionPath(charSpec, X, Y, radii);
+  const d = charPath(charSpec, ux, uy, radii);
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none" xmlns="http://www.w3.org/2000/svg">\n<path d="${d}" fill="black"/>\n</svg>\n`;
 }
 
-export { RADII, makeMapper, renderSvg, resolveShape };
+export { RADII, makeMapper, renderSvg, resolveShape, charPath, progression };

@@ -41,7 +41,14 @@ const EPS = 1e-6;
 // leaving a margin at every factor/emphasis setting
 export const R_MAX = 0.48;
 
-// obese progression constants (tuned: N=150, X_MAX=40 — see obese render hero)
+// ripple wave floor: the rest state sits at the R_MAX ceiling; the passing
+// wave shrinks each circle toward WAVE_MIN × cell size, so ripples read as
+// dips in the ink. Smaller sums only loosen the bitangent bound, so every
+// ripple state stays valid.
+export const WAVE_MIN = 0.2;
+
+// obese progression constants (tuned: N=150, X_MAX=40 — matches
+// progression() in src/type/obese/work/render.ts)
 const N0 = 150;
 const X_MAX = 40;
 export const CHAR_ROWS = 4;
@@ -200,8 +207,9 @@ function checkBoundaries(lines: number[], name: string): void {
 // warped grid boundaries [0..total] for `cols` cells: quadratic weights
 // (N + i·step)² normalized to total; |off| in [0, 1] sets the step (0 =
 // uniform), and off > 0 reverses the weights so the fattest cells land on
-// the side away from the cursor's side — traced from the obese code, not
-// its comments. Returns cols + 1 boundaries spanning [0, total].
+// the side away from the cursor's side — same quadratic as the obese grid
+// progression (src/type/obese/work/render.ts, progression()). Returns
+// cols + 1 boundaries spanning [0, total].
 export function makeLattice(cols: number, off: number, warp: number, total: number): number[] {
   if (!Number.isInteger(cols) || cols < 1) throw new Error('lattice cols: need >= 1');
   if (!Number.isFinite(off) || off < -1 || off > 1) throw new Error('lattice offset out of [-1, 1]: ' + off);

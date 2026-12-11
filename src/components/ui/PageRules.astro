@@ -19,15 +19,15 @@
     .PageRules { position: fixed; inset: 0; pointer-events: none; }
     .PageRules i { position: absolute; top: 0; bottom: 0; width: 0; }
     .RuleEdge { border-left: var(--border); }
-    .EdgeL { left: calc(50% - 601px); }
-    .EdgeR { left: calc(50% + 600px); }
+    .EdgeL { left: var(--container-edge-l); }
+    .EdgeR { left: var(--container-edge-r); }
     .RuleDot { border-left: 1px dotted rgb(var(--color-primary-foreground) / 0.35); }
-    .DotL1 { left: calc(50% - 601px - min(var(--grid-col), 50% - 601px - 12px)); }
-    .DotL2 { left: calc(50% - 601px - 2 * var(--grid-col)); }
-    .DotL3 { left: calc(50% - 601px - 3 * var(--grid-col)); }
-    .DotR1 { left: calc(50% + 600px + min(var(--grid-col), 50% - 600px - 12px)); }
-    .DotR2 { left: calc(50% + 600px + 2 * var(--grid-col)); }
-    .DotR3 { left: calc(50% + 600px + 3 * var(--grid-col)); }
+    .DotL1 { left: calc(var(--container-edge-l) - min(var(--grid-col), var(--container-edge-l) - 12px)); }
+    .DotL2 { left: calc(var(--container-edge-l) - 2 * var(--grid-col)); }
+    .DotL3 { left: calc(var(--container-edge-l) - 3 * var(--grid-col)); }
+    .DotR1 { left: calc(var(--container-edge-r) + min(var(--grid-col), var(--container-edge-inset) - 12px)); }
+    .DotR2 { left: calc(var(--container-edge-r) + 2 * var(--grid-col)); }
+    .DotR3 { left: calc(var(--container-edge-r) + 3 * var(--grid-col)); }
     /* the dotted columns live in the margin between viewport edge and container
        (12px minimum); below ~1224px of client width that margin does not exist,
        so the dots would land inside the container — hide them instead */

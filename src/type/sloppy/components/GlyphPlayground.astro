@@ -54,12 +54,8 @@ const FIELDS = [
     // every adjacent pair stays valid at any bias/factor combination.
     import { makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX } from "@/type/sloppy/work/render.ts";
     import spec from "@/type/sloppy/work/spec.json";
-
-    const PRESETS: Record<string, { col: number; row: number }> = {
-        uniform: { col: 0, row: 0 },
-        lb: { col: -100, row: 100 },
-        rt: { col: 100, row: -100 },
-    };
+    import { railStackQuery } from "@/scripts/specimen-rail.ts";
+    import { bindSpecimenControls } from "@/scripts/specimen-controls.ts";
 
     interface State { col: number; row: number; factor: number; }
     const state: State = { col: 0, row: 0, factor: 0.4 };
@@ -108,8 +104,7 @@ const FIELDS = [
     // Band boundaries keep the obese double rule: a 0.6rem gap with one rule
     // on each side. Wider previews fit more unit columns, narrower fewer.
     const UNIT = 36; // px per lattice unit
-    const GAP_REM = 0.6;
-    const vertical = matchMedia("(max-width: 720px)");
+    const vertical = matchMedia(railStackQuery());
     const NS = "http://www.w3.org/2000/svg";
     const dummies: { w: number; hair: SVGPathElement; dot: SVGPathElement; knobs: SVGCircleElement[]; first: boolean }[] = [];
 
@@ -156,7 +151,14 @@ const FIELDS = [
 
     function relayout() {
         const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-        const gap = GAP_REM * rem;
+        // the band gap is the plate's gap track, owned by --gap-track in
+        // styles/global.css; the rem spelling is converted here for the
+        // band-height arithmetic
+        const rawGap = getComputedStyle(document.body).getPropertyValue("--gap-track").trim();
+        if (!rawGap.endsWith("rem") || !Number.isFinite(parseFloat(rawGap))) {
+            throw new Error('bad --gap-track: ' + JSON.stringify(rawGap));
+        }
+        const gap = parseFloat(rawGap) * rem;
         let avail;
         if (vertical.matches) {
             avail = split.clientWidth;
@@ -255,32 +257,7 @@ const FIELDS = [
         }
     }
 
-    function syncInputs() {
-        for (const [k, v] of Object.entries(state)) {
-            const input = root.querySelector<HTMLInputElement>(`[data-k="${k}"]`);
-            if (input) input.value = String(v);
-        }
-    }
-
-    const hlSwitch = root.querySelector<HTMLInputElement>('[data-k="hl"]')!;
-    hlSwitch.addEventListener("change", () => {
-        glyphs.dataset.hairline = hlSwitch.checked ? "on" : "off";
-    });
-
-    for (const input of root.querySelectorAll<HTMLInputElement>('input[type="range"][data-k]')) {
-        input.addEventListener("input", () => {
-            const k = input.dataset.k as keyof State;
-            state[k] = Number(input.value);
-            render();
-        });
-    }
-    for (const btn of root.querySelectorAll<HTMLButtonElement>("[data-preset]")) {
-        btn.addEventListener("click", () => {
-            Object.assign(state, PRESETS[btn.dataset.preset!]);
-            syncInputs();
-            render();
-        });
-    }
+    bindSpecimenControls(root, glyphs, state, render);
 
     render();
 </script>

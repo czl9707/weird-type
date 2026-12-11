@@ -15,9 +15,6 @@ import "@/type/sloppy/work/tokens.css";
 import "@/components/ui/cards.css";
 
 const ROW_TEXT = ["SLOPPY", "TYPE"];
-// rest state sits at the R_MAX ceiling; the passing wave shrinks each circle
-// toward the wave floor, so ripples read as dips in the ink
-const WAVE_MIN = 0.2;
 // the merged char area: one shared pitch grid, both text rows divide into
 // ROW_CELLS equal tracks (SLOPPY fills 24, TYPE 16 + 4 vacant each side)
 const ROW_CELLS = 24;
@@ -133,7 +130,7 @@ function glyphSvg(ch: string) {
     // circles stay in their cells and every adjacent pair stays valid at any
     // ripple state (smaller sums only loosen the bitangent bound).
     // The frame loop runs only while a ripple is alive.
-    import { makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX } from "@/type/sloppy/work/render.ts";
+    import { makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX, WAVE_MIN } from "@/type/sloppy/work/render.ts";
     import spec from "@/type/sloppy/work/spec.json";
 
     const SPEED = 280;   // wave front, px/s
@@ -150,8 +147,6 @@ function glyphSvg(ch: string) {
     const MAX_RIPPLES = 20;
     const TRACKS = 24;
     const NS = "http://www.w3.org/2000/svg";
-
-    const WAVE_MIN = 0.2;
 
     const plate = document.querySelector<HTMLElement>(".Plate");
     const charRow = document.querySelector<HTMLElement>(".CharRow")!;
@@ -348,13 +343,13 @@ function glyphSvg(ch: string) {
         /* 3.5 pitches of sheet padding per side (3 full + 1 cropped column)
            around the 24-track char area. Fluid columns: the whole plate
            scales with the viewport, like the obese hero. */
-        grid-template-columns: 3.5fr 0.6rem 24fr 0.6rem 3.5fr;
+        grid-template-columns: 3.5fr var(--gap-track) 24fr var(--gap-track) 3.5fr;
         justify-content: center;
         overflow: hidden;
         /* ring rows absorb the slack; the two char bands stack directly —
            4 + 4 cells tall, sharing the boundary rule between them.
            Hero fills the first screen exactly: viewport minus the rendered header. */
-        grid-template-rows: 1fr 0.6rem auto auto 0.6rem 1fr;
+        grid-template-rows: 1fr var(--gap-track) auto auto var(--gap-track) 1fr;
         min-height: calc(100svh - var(--size-header-height) * 0.6 - 2px);
         /* each container draws only its bottom rule (primary level, like the header's);
            the header's bottom rule is the top edge. Rules inside the container stay secondary. */

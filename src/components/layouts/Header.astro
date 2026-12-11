@@ -32,8 +32,8 @@ import ThemeToggle from "@/components/layouts/ThemeToggle.astro";
         width: 0;
         border-left: var(--border);
     }
-    .SideL { left: calc(50% - 601px); }
-    .SideR { left: calc(50% + 600px); }
+    .SideL { left: var(--container-edge-l); }
+    .SideR { left: var(--container-edge-r); }
     .TopBarInner {
         /* border-box here: the site's containers are content-box, so plain padding
            would be auto-centered outside the 1200px column and visually vanish */

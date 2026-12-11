@@ -27,6 +27,16 @@ p,h1,h2,h3,h4,h5,h6,span {
 
 
 body {
+    /* the page column and the gap track between grid columns. The header and
+       page-rule edges derive from --container-width, so both sides of the
+       column can never drift apart (the -1px sits the left rule just outside
+       the column). */
+    --container-width: 1200px;
+    --container-edge-inset: calc(50% - var(--container-width) / 2);
+    --container-edge-l: calc(var(--container-edge-inset) - 1px);
+    --container-edge-r: calc(50% + var(--container-width) / 2);
+    --gap-track: 0.6rem;
+
     --spacing-block: 12rem;
     --spacing-group: 4rem;
     --spacing-component: 2.5rem;
@@ -35,7 +45,7 @@ body {
     /* one type grid column: 7 columns + 6 gap tracks fill the 1200px container.
        100% (not 100vw): 100vw includes the scrollbar, which made the plate wider
        than the layout viewport and produced a horizontal scrollbar. */
-    --grid-col: calc((min(100%, 1200px) - 6 * 0.6rem) / 7);
+    --grid-col: calc((min(100%, var(--container-width)) - 6 * var(--gap-track)) / 7);
 
     --breakpoint-xs: 450px;
     --breakpoint-sm: 720px;

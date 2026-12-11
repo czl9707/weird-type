@@ -1,141 +1,30 @@
-type ThemeNode = {
-    [key: string]: ThemeNode
-} | string | number
-type ThemeToken = {
-    [key: string]: ThemeNode
+// Color tokens that components must reference as computed var() strings
+// (Button's mask/blend math can't stay in plain CSS). styles/global.css owns
+// the values; the names here exist so every reference is spelled one way —
+// keep the two in sync when renaming a token.
+type ColorToken = { background: string; foreground: string };
+
+type VarNode<T> = T extends object ? { [K in keyof T]: VarNode<T[K]> } : string;
+
+function objToVars<T extends object>(obj: T, path: string[] = []): VarNode<T> {
+    return Object.fromEntries(
+        Object.entries(obj).map(([key, value]) => [
+            key,
+            typeof value === "object"
+                ? objToVars(value, [...path, key])
+                : `var(--${[...path, key].join("-")})`,
+        ])
+    ) as VarNode<T>;
 }
 
-
-interface ColorToken extends ThemeToken {
-    background: string,
-    foreground: string,
-}
-interface TypographyToken extends ThemeToken {
-    fontFamily: string,
-    fontSize: string,
-    fontWeight: string,
-    lineHeight: number,
-}
-
-
-interface Theme extends ThemeToken {
-    color: {
-        primary: ColorToken,
-        secondary: ColorToken,
-        accent: ColorToken,
-    },
-    breakpoint: {
-        xs: string,
-        sm: string,
-        md: string,
-        lg: string,
-    },
-    typographies: {
-        h1: TypographyToken,
-        h2: TypographyToken,
-        h3: TypographyToken,
-        h4: TypographyToken,
-        h5: TypographyToken,
-        h6: TypographyToken,
-        button: TypographyToken,
-        body1: TypographyToken,
-        body2: TypographyToken,
-        code: TypographyToken,
-    },
-    spacing: {
-        block: string,
-        group: string,
-        component: string,
-        paragraph: string,
-    },
-    transition: {
-        short: string,
-        long: string,
-    },
-    size: {
-        header: {
-            height: string,
-        },
-        border: {
-            radius: string,
-        },
-        sidePanel: {
-            width: string,
-        }
-    },
-}
-
-type ColorVariation = keyof Theme["color"];
-type TypographyVariation = keyof Theme["typographies"]
-type SpacingVariation = keyof Theme["spacing"]
-
-export type {
-    ColorVariation, TypographyVariation, SpacingVariation
-}
-
-
-// vars generator
-const theme: Theme = {
+const themeVars = objToVars({
     color: {
         primary: { background: "", foreground: "" },
         secondary: { background: "", foreground: "" },
         accent: { background: "", foreground: "" },
     },
-    breakpoint: {
-        xs: "",
-        sm: "",
-        md: "",
-        lg: "",
-    },
-    typographies: {
-        h1: { fontFamily: "", fontSize: "", fontWeight: "", lineHeight: 0 },
-        h2: { fontFamily: "", fontSize: "", fontWeight: "", lineHeight: 0 },
-        h3: { fontFamily: "", fontSize: "", fontWeight: "", lineHeight: 0 },
-        h4: { fontFamily: "", fontSize: "", fontWeight: "", lineHeight: 0 },
-        h5: { fontFamily: "", fontSize: "", fontWeight: "", lineHeight: 0 },
-        h6: { fontFamily: "", fontSize: "", fontWeight: "", lineHeight: 0 },
-        button: { fontFamily: "", fontSize: "", fontWeight: "", lineHeight: 0 },
-        body1: { fontFamily: "", fontSize: "", fontWeight: "", lineHeight: 0 },
-        body2: { fontFamily: "", fontSize: "", fontWeight: "", lineHeight: 0 },
-        code: { fontFamily: "", fontSize: "", fontWeight: "", lineHeight: 0 },
-    },
-    spacing: {
-        block: "",
-        group: "",
-        component: "",
-        paragraph: "",
-    },
-    transition: {
-        short: "",
-        long: "",
-    },
-    size: {
-        header: {
-            height: "",
-        },
-        border: {
-            radius: "",
-        },
-        sidePanel: {
-            width: "",
-        }
-    },
-}
+});
 
-type VarNode<T> = T extends object ? { [K in keyof T]: VarNode<T[K]> } : string;
+type ColorVariation = keyof (typeof themeVars)["color"];
 
-function objToVars<T extends ThemeNode>(obj: T, path: string[] = []): VarNode<T> {
-    if (typeof obj === "object") {
-        return Object.fromEntries(
-            Object.entries(obj).map(([key, value]) => [
-                key, objToVars(value, [...path, key])
-            ])
-        ) as VarNode<T>;
-    }
-    else {
-        return `var(--${[path.join("-")]})` as VarNode<T>;
-    }
-}
-
-const themeVars = objToVars(theme);
-export { themeVars };
+export { themeVars, type ColorVariation };

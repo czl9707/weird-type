@@ -12,7 +12,7 @@ const { class: className, ...others } = Astro.props;
 <style>
     /* container sides live on the page-level fixed rules, not here */
     .Container {
-        max-width: 1200px;
+        max-width: var(--container-width);
         margin: 0 auto;
     }
 </style>

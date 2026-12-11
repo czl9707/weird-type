@@ -9,19 +9,14 @@ import { MoonIcon, SunIcon } from "@radix-ui/react-icons";
 </Button>
 
 <script>
-    function initTheme() {
-        const storedTheme = localStorage.getItem("theme") || "dark";
-        document.body.setAttribute("data-theme", storedTheme);
-    }
-
+    // theme init (localStorage or dark) is owned by the inline script in
+    // Layout.Base.astro, which runs before this
     function toggleTheme() {
         const currentTheme = document.body.getAttribute("data-theme");
         const newTheme = currentTheme === "dark" ? "light" : "dark";
         document.body.setAttribute("data-theme", newTheme);
         localStorage.setItem("theme", newTheme);
     }
-
-    initTheme();
 
     const toggleButton = document.getElementById("theme-toggle");
     toggleButton?.addEventListener("click", toggleTheme);

@@ -11,6 +11,7 @@
 // preview/rail proportion is the shared GlyphSpecimenLayout structure.
 import GlyphSpecimenLayout from "@/components/ui/GlyphSpecimenLayout.astro";
 import SpecimenPanel from "@/components/ui/SpecimenPanel.astro";
+import "@/type/obese/work/tokens.css";
 
 const ORDER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const CELLS = ORDER.split("");
@@ -40,41 +41,23 @@ const FIELDS = [
 
 <script>
     // Grid boundaries reuse the plate's quadratic progression. Radius tokens
-    // pass through renderSvg's radii argument, so the rest of the page keeps
+    // pass through charPath's radii argument, so the rest of the page keeps
     // the stock 30/100 tokens.
-    import { renderSvg } from "@/type/obese/work/render.ts";
+    import { charPath, progression } from "@/type/obese/work/render.ts";
     import spec from "@/type/obese/work/spec.json";
     import { layoutGlyphWall } from "@/scripts/glyph-wall.ts";
-    import { RAIL_MIN_REM } from "@/scripts/specimen-rail.ts";
-
-    const PRESETS: Record<string, { col: number; row: number }> = {
-        uniform: { col: 0, row: 0 },
-        lb: { col: -100, row: 100 },
-        rt: { col: 100, row: -100 },
-    };
+    import { RAIL_MIN_REM, railStackQuery } from "@/scripts/specimen-rail.ts";
+    import { bindSpecimenControls } from "@/scripts/specimen-controls.ts";
 
     interface State { col: number; row: number; rs: number; rl: number; }
 
     const cache = new Map<string, string>();
 
-    // negative bias: fat left (cols) / fat bottom (rows); positive: the mirror
-    function progression(bias: number, total: number) {
-        const x = 40 * (Math.abs(bias) / 100);
-        let w = [0, 1, 2, 3, 4].map(i => Math.pow(150 + i * x, 2));
-        if (bias < 0) w = w.reverse();
-        const sum = w.reduce((a, b) => a + b, 0);
-        w = w.map(v => v * total / sum);
-        const b = [0];
-        for (let i = 0; i < 4; i++) b.push(b[i] + w[i]);
-        b.push(total);
-        return b;
-    }
-
     function inkD(ch: string, ux: number[], uy: number[], rs: number, rl: number) {
         const key = `${ch}|${ux}|${uy}|${rs}|${rl}`;
         let d = cache.get(key);
         if (!d) {
-            d = renderSvg(spec.chars[ch], ux, uy, { S: rs, L: rl }).match(/ d="([^"]+)"/)![1];
+            d = charPath(spec.chars[ch], ux, uy, { S: rs, L: rl });
             cache.set(key, d);
         }
         return d;
@@ -102,7 +85,7 @@ const FIELDS = [
     // an empty padding track on each side instead: the wall stays centered and
     // the rules read as if the padding were more cells.
     const CELL_PX = 112;
-    const vertical = matchMedia("(max-width: 720px)");
+    const vertical = matchMedia(railStackQuery());
     function relayout() {
         layoutGlyphWall({
             split,
@@ -118,8 +101,8 @@ const FIELDS = [
     relayout();
 
     function render() {
-        const ux = progression(state.col, 600);
-        const uy = progression(state.row, 900);
+        const ux = progression(state.col / 100, 600);
+        const uy = progression(state.row / 100, 900);
         const hl = hairlineD(ux, uy);
         for (const c of cells) {
             c.ink.setAttribute("d", inkD(c.ch, ux, uy, state.rs, state.rl));
@@ -131,32 +114,7 @@ const FIELDS = [
         }
     }
 
-    function syncInputs() {
-        for (const [k, v] of Object.entries(state)) {
-            const input = root.querySelector<HTMLInputElement>(`[data-k="${k}"]`);
-            if (input) input.value = String(v);
-        }
-    }
-
-    const hlSwitch = root.querySelector<HTMLInputElement>('[data-k="hl"]')!;
-    hlSwitch.addEventListener("change", () => {
-        glyphs.dataset.hairline = hlSwitch.checked ? "on" : "off";
-    });
-
-    for (const input of root.querySelectorAll<HTMLInputElement>('input[type="range"][data-k]')) {
-        input.addEventListener("input", () => {
-            const k = input.dataset.k as keyof State;
-            state[k] = Number(input.value);
-            render();
-        });
-    }
-    for (const btn of root.querySelectorAll<HTMLButtonElement>("[data-preset]")) {
-        btn.addEventListener("click", () => {
-            Object.assign(state, PRESETS[btn.dataset.preset!]);
-            syncInputs();
-            render();
-        });
-    }
+    bindSpecimenControls(root, glyphs, state, render);
 
     render();
 </script>
@@ -185,7 +143,7 @@ const FIELDS = [
     }
     .GlyphPlaygroundCell .hairline {
         fill: none;
-        stroke: rgb(var(--color-primary-foreground) / 0.14);
+        stroke: rgb(var(--color-primary-foreground) / var(--obese-hairline));
         stroke-width: 1;
     }
     .GlyphPlaygroundGlyphs[data-hairline="off"] .GlyphPlaygroundCell .hairline { display: none; }

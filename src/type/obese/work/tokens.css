@@ -1,0 +1,6 @@
+/* Stroke strengths of the obese construction lines — one place to tune.
+   Alpha values applied over --color-primary-foreground. */
+:root {
+    --obese-hairline: 0.14;
+    --obese-pattern-dot: 0.22;
+}

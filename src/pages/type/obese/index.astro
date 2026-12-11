@@ -7,15 +7,16 @@ import GlyphPlayground from "@/type/obese/components/GlyphPlayground.astro";
 import Brand from "@/type/obese/components/Brand.astro";
 import PhraseCard from "@/components/ui/PhraseCard.astro";
 import MetricsCard from "@/components/ui/MetricsCard.astro";
-import { renderSvg } from "@/type/obese/work/render.ts";
+import { charPath } from "@/type/obese/work/render.ts";
 import spec from "@/type/obese/work/spec.json";
 import "@/components/ui/cards.css";
+import "@/type/obese/work/tokens.css";
 
 const G = spec.grids["uniform-grid"];
 
 // One glyph cell: the char's own 5x5 construction grid as hairlines + the ink.
 function cellSvg(ch: string) {
-    const d = renderSvg(spec.chars[ch], G.x, G.y).match(/ d="([^"]+)"/)![1];
+    const d = charPath(spec.chars[ch], G.x, G.y);
     const v = [120, 240, 360, 480].map(x => `M${x} 0V900`).join('');
     const h = [180, 360, 540, 720].map(y => `M0 ${y}H600`).join('');
     return `<svg class="cell" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet"><path class="hairline" d="${v}${h}" vector-effect="non-scaling-stroke"/><path class="ink" d="${d}"/></svg>`;
@@ -23,7 +24,7 @@ function cellSvg(ch: string) {
 
 // Single char inline in a mono text run — ink only, no construction grid.
 function glyphSvg(ch: string) {
-    const d = renderSvg(spec.chars[ch], G.x, G.y).match(/ d="([^"]+)"/)![1];
+    const d = charPath(spec.chars[ch], G.x, G.y);
     return `<svg class="tglyph" viewBox="0 0 600 900"><path class="ink" d="${d}"/></svg>`;
 }
 
@@ -86,7 +87,7 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
 <style is:global>
     /* glyphs render via set:html, so these must be global */
     svg.cell { display: block; width: 100%; height: auto; }
-    svg.cell .hairline { fill: none; stroke: rgb(var(--color-primary-foreground) / 0.14); stroke-width: 1; }
+    svg.cell .hairline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--obese-hairline)); stroke-width: 1; }
     svg.cell .ink { fill: rgb(var(--color-primary-foreground)); }
     /* single char inline in a mono text run; shares the line's height */
     svg.tglyph { display: inline-block; height: 1.05em; width: auto; vertical-align: -0.18em; }
@@ -97,10 +98,11 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
     // Cursor-reactive plate (validated in the work/ prototype rounds): the five column
     // widths follow the quadratic progression (N + i*x)^2, i = 0..4, normalized to the
     // 600-unit canvas; rows use the same progression scaled to 900. The cursor offset
-    // from the plate center sets x linearly in [0, X_MAX] (uniform at center, the tuned
-    // look at the edges) and reverses the progression on the far side, so the type
-    // swells away from the cursor. Screen y points down, hence the sign flip on y.
-    import { renderSvg } from "@/type/obese/work/render.ts";
+    // from the plate center sets the progression bias linearly in [-1, 1] (uniform at
+    // center, the tuned look at the edges) and reverses the progression on the far
+    // side, so the type swells away from the cursor. Screen y points down, hence the
+    // sign flip on y.
+    import { charPath, progression } from "@/type/obese/work/render.ts";
     import spec from "@/type/obese/work/spec.json";
 
     const cells = Array.from(document.querySelectorAll<HTMLElement>(".PCell[data-ch]")).map(el => ({
@@ -111,8 +113,6 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
 
     const plate = document.querySelector<HTMLElement>(".Plate")!;
 
-    const N = 150;
-    const X_MAX = 40;
     const clamp = (v: number) => Math.max(-1, Math.min(1, v));
     // Quantized weight with hysteresis: without it, cursor wiggle near a clamp edge
     // flips the grid between adjacent steps and the plate visibly flickers.
@@ -122,23 +122,11 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
     const target = { x: 0, y: 0 };
     const cache = new Map<string, string>();
 
-    function progression(o: number, total: number) {
-        const step = X_MAX * Math.abs(o);
-        let w = [0, 1, 2, 3, 4].map(i => Math.pow(N + i * step, 2));
-        if (o < 0) w = w.reverse();
-        const sum = w.reduce((a, b) => a + b, 0);
-        w = w.map(v => v * total / sum);
-        const b = [0];
-        for (let i = 0; i < 4; i++) b.push(b[i] + w[i]);
-        b.push(total);
-        return b;
-    }
-
     function inkD(ch: string, ux: number[], uy: number[]) {
         const key = `${ch}|${qx}|${qy}`;
         let d = cache.get(key);
         if (!d) {
-            d = renderSvg(spec.chars[ch], ux, uy).match(/ d="([^"]+)"/)![1];
+            d = charPath(spec.chars[ch], ux, uy);
             cache.set(key, d);
         }
         return d;
@@ -179,10 +167,10 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
 <style>
     .Plate {
         display: grid;
-        grid-template-columns: var(--grid-col) repeat(6, 0.6rem var(--grid-col));
+        grid-template-columns: var(--grid-col) repeat(6, var(--gap-track) var(--grid-col));
         /* ring rows absorb the slack; the glyph rows take the svg height.
            Hero fills the first screen exactly: viewport minus the rendered header. */
-        grid-template-rows: 1fr 0.6rem auto 0.6rem auto 0.6rem 1fr;
+        grid-template-rows: 1fr var(--gap-track) auto var(--gap-track) auto var(--gap-track) 1fr;
         min-height: calc(100svh - var(--size-header-height) * 0.6 - 2px);
         /* each container draws only its bottom rule (primary level, like the header's);
            the header's bottom rule is the top edge. Rules inside the container stay secondary. */
@@ -191,7 +179,7 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
 
 
     .Pattern {
-        background-image: radial-gradient(rgb(var(--color-primary-foreground) / 0.22) 1px, transparent 1px);
+        background-image: radial-gradient(rgb(var(--color-primary-foreground) / var(--obese-pattern-dot)) 1px, transparent 1px);
         background-size: 10px 10px;
     }
 
