@@ -14,9 +14,9 @@ import spec from "@/type/sloppy/work/spec.json";
 import "@/components/ui/cards.css";
 
 const ROW_TEXT = ["SLOPPY", "TYPE"];
-// rest state sits low on the radius factor so the wave has room to swell
-// each circle up to the R_MAX ceiling as it passes
-const FACTOR = 0.2;
+// rest state sits at the R_MAX ceiling; the passing wave shrinks each circle
+// toward the wave floor, so ripples read as dips in the ink
+const WAVE_MIN = 0.2;
 // the merged char area: one shared pitch grid, both text rows divide into
 // ROW_CELLS equal tracks (SLOPPY fills 24, TYPE 16 + 4 vacant each side)
 const ROW_CELLS = 24;
@@ -28,7 +28,7 @@ function cellSvg(ch: string) {
   const cols = extentOf(spec[ch]);
   const xs = makeLattice(cols, 0, 0, cols);
   const ys = makeLattice(CHAR_ROWS, 0, 0, CHAR_ROWS);
-  const circles = makeLatticeCircles(xs, ys, FACTOR, 0);
+  const circles = makeLatticeCircles(xs, ys, R_MAX, 0);
   const { valid, ds } = compileChar(spec[ch], circles);
   if (!valid) throw new Error("SSR glyph failed to compile: " + ch);
   return `<svg class="cell" viewBox="0 0 ${cols} ${CHAR_ROWS}" preserveAspectRatio="xMidYMid meet"><path class="ink" d="${ds.join(" ")}" fill-rule="evenodd"/></svg>`;
@@ -54,7 +54,7 @@ function glyphSvg(ch: string) {
   const cols = extentOf(spec[ch]);
   const xs = makeLattice(cols, 0, 0, cols);
   const ys = makeLattice(CHAR_ROWS, 0, 0, CHAR_ROWS);
-  const circles = makeLatticeCircles(xs, ys, FACTOR, 0);
+  const circles = makeLatticeCircles(xs, ys, R_MAX, 0);
   const { valid, ds } = compileChar(spec[ch], circles);
   if (!valid) throw new Error("card glyph failed to compile: " + ch);
   return `<svg class="tglyph" viewBox="0 0 ${cols} ${CHAR_ROWS}"><path class="ink" d="${ds.join(" ")}" fill-rule="evenodd"/></svg>`;
@@ -97,7 +97,7 @@ function glyphSvg(ch: string) {
             ["canvas", "extent × 4 / cell"],
             ["grid", "2–4 × 4 cells"],
             ["unit", "1 pitch"],
-            ["circle", "0.2 rest · 0.48 wave max"],
+            ["circle", "0.48 rest · 0.2 wave min"],
         ]} />
     </Container>
 
@@ -115,9 +115,10 @@ function glyphSvg(ch: string) {
     //
     // Cursor movement drops ripples on the surface: every SWELL_DIST of
     // travel spawns one ripple at the cursor; each ripple is an expanding
-    // ring that swells the circle radii as its front passes, decaying with
-    // age. Radii only ever grow toward R_MAX × cell size, so circles stay in
-    // their cells and every adjacent pair stays valid at any ripple state.
+    // ring that thins the circle radii as its front passes, decaying with
+    // age. Radii only ever shrink toward the 0.2 floor × cell size, so
+    // circles stay in their cells and every adjacent pair stays valid at any
+    // ripple state (smaller sums only loosen the bitangent bound).
     // The frame loop runs only while a ripple is alive.
     import { makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX } from "@/type/sloppy/work/render.ts";
     import spec from "@/type/sloppy/work/spec.json";
@@ -137,7 +138,7 @@ function glyphSvg(ch: string) {
     const TRACKS = 24;
     const NS = "http://www.w3.org/2000/svg";
 
-    const FACTOR = 0.2;
+    const WAVE_MIN = 0.2;
 
     const plate = document.querySelector<HTMLElement>(".Plate");
     const charRow = document.querySelector<HTMLElement>(".CharRow")!;
@@ -207,7 +208,7 @@ function glyphSvg(ch: string) {
         // sheet at all (center within one radius of the edge).
         bgEls = [];
         bgPos = [];
-        const edge = pitch * FACTOR;
+        const edge = pitch * R_MAX;
         for (let l = ky0 - 1; l <= ky1; l++) {
             for (let k = kx0 - 1; k <= kx1; k++) {
                 const x = gx + (k + 0.5) * pitch;
@@ -239,11 +240,11 @@ function glyphSvg(ch: string) {
     let running = false;
 
     function render(t: number | null) {
-        const rest = pitch * FACTOR;
-        const amp = pitch * (R_MAX - FACTOR);
+        const rest = pitch * R_MAX;
+        const amp = pitch * (R_MAX - WAVE_MIN);
         const band = pitch * 0.5;
-        const cap = pitch * R_MAX;
-        // the sheet swells under every passing front
+        const cap = pitch * WAVE_MIN;
+        // the sheet thins under every passing front
         const cs = bgPos.map((p) => ({ x: p.x, y: p.y, r: rest }));
         if (t !== null) {
             for (const k of ripples) {
@@ -252,7 +253,7 @@ function glyphSvg(ch: string) {
                 const fade = Math.exp(-age * DECAY);
                 for (const c of cs) {
                     const dist = Math.hypot(c.x - k.at.x, c.y - k.at.y);
-                    c.r = Math.min(c.r + amp * Math.exp(-(((dist - front) / band) ** 2)) * fade, cap);
+                    c.r = Math.max(c.r - amp * Math.exp(-(((dist - front) / band) ** 2)) * fade, cap);
                 }
             }
         }
@@ -263,7 +264,7 @@ function glyphSvg(ch: string) {
         for (const b of boxes) {
             const xs = makeLattice(b.cols, 0, 0, b.cols * pitch);
             const ys = makeLattice(CHAR_ROWS, 0, 0, CHAR_ROWS * pitch);
-            const local = makeLatticeCircles(xs, ys, FACTOR, 0);
+            const local = makeLatticeCircles(xs, ys, R_MAX, 0);
             if (t !== null) {
                 for (const k of ripples) {
                     const age = t - k.t0;
@@ -271,7 +272,7 @@ function glyphSvg(ch: string) {
                     const fade = Math.exp(-age * DECAY);
                     for (const c of local) {
                         const dist = Math.hypot(b.bx + c.x - k.at.x, b.by + c.y - k.at.y);
-                        c.r = Math.min(c.r + amp * Math.exp(-(((dist - front) / band) ** 2)) * fade, cap);
+                        c.r = Math.max(c.r - amp * Math.exp(-(((dist - front) / band) ** 2)) * fade, cap);
                     }
                 }
             }
@@ -363,9 +364,9 @@ function glyphSvg(ch: string) {
     /* glyphs render via set:html and client DOM, so these must be global */
     svg.cell { display: block; width: 100%; height: auto; }
     svg.cell .ink { fill: rgb(var(--color-primary-foreground)); }
-    svg.GridBg .hairline { fill: none; stroke: rgb(var(--color-primary-foreground) / 0.25); stroke-width: 1; }
+    svg.GridBg .hairline { fill: none; stroke: rgb(var(--color-primary-foreground) / 0.1); stroke-width: 1; }
     svg.GridBg .dotline { fill: none; stroke: rgb(var(--color-primary-foreground) / 0.8); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
-    svg.GridBg .whisperline { fill: none; stroke: rgb(var(--color-primary-foreground) / 0.15); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
+    svg.GridBg .whisperline { fill: none; stroke: rgb(var(--color-primary-foreground) / 0.2); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
     svg.tglyph { display: inline-block; height: 1.05em; width: auto; vertical-align: -0.18em; }
     svg.tglyph .ink { fill: rgb(var(--color-primary-foreground)); }
 </style>
