@@ -1,0 +1,21 @@
+---
+// Section head for the type specimen layouts: a centered mono label on a
+// rule, built from a list of strings joined with " · ".
+const { items } = Astro.props as { items: string[] };
+---
+
+<div class="SpecimenHead"><div class="SpecimenHeadLabel">{items.join(" · ")}</div></div>
+
+<style>
+    .SpecimenHead {
+        border-bottom: var(--border);
+    }
+    .SpecimenHeadLabel {
+        padding: 8rem 2rem;
+        text-align: center;
+        font-family: var(--typography-code-fontFamily);
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        color: rgb(var(--color-primary-foreground));
+    }
+</style>

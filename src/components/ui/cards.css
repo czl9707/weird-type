@@ -1,6 +1,6 @@
-/* Draggable overlay cards shared by the type pages: phrase cards and the
-   metrics card. Imported globally — the glyphs inside phrases render via
-   set:html and client DOM. */
+/* Draggable overlay card chrome shared by the type pages. The card bodies
+   live in PhraseCard / MetricsCard; this file carries only what the drag
+   interaction and the card chrome need. */
 
 .PlateWrap { position: relative; }
 
@@ -17,34 +17,3 @@
     border: var(--border);
     box-shadow: 3px 3px 0 rgb(var(--color-primary-foreground) / 0.25);
 }
-.CardPhrase { padding: 0.55rem 0.8rem; }
-.Phrase {
-    font-family: var(--typography-code-fontFamily);
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    white-space: nowrap;
-    color: rgb(var(--color-primary-foreground));
-}
-/* a nowrap phrase overflows its percent-offset card on phones and widens
-   the page; let it wrap there (drag clamp keeps cards inside the plate) */
-@media (--smaller-than-sm) {
-    .Phrase { white-space: normal; }
-}
-.CardMetrics {
-    font-family: var(--typography-code-fontFamily);
-    font-size: 0.7rem;
-    min-width: 15rem;
-}
-.CardMetrics .CardTitle {
-    border-bottom: var(--border-secondary);
-    padding: 0.3rem 0.6rem;
-    letter-spacing: 0.08em;
-}
-.CardMetrics .CardRow {
-    display: flex;
-    justify-content: space-between;
-    gap: 2rem;
-    padding: 0.25rem 0.6rem;
-}
-.CardMetrics .CardRow span:first-child { color: rgb(var(--color-secondary-foreground)); }

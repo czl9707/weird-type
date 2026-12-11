@@ -3,7 +3,9 @@ import Layout from "@/components/layouts/Layout.Base.astro";
 import Container from "@/components/ui/Container.astro";
 import PageRules from "@/components/ui/PageRules.astro";
 import PageFooter from "@/components/ui/PageFooter.astro";
-import GlyphTuning from "@/type/sloppy/components/GlyphTuning.astro";
+import GlyphPlayground from "@/type/sloppy/components/GlyphPlayground.astro";
+import PhraseCard from "@/components/ui/PhraseCard.astro";
+import MetricsCard from "@/components/ui/MetricsCard.astro";
 import Brand from "@/type/sloppy/components/Brand.astro";
 import {
   makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX,
@@ -82,33 +84,26 @@ function glyphSvg(ch: string) {
             </div>
         </div>
 
-        <div class="Draggable Card CardPhrase" style="left:4%;top:5%">
-            <span class="Phrase">Coffee Spilled Everywhere! <Fragment set:html={glyphSvg('C')} /> What You Did!</span>
-        </div>
-        <div class="Draggable Card CardPhrase" style="left:56%;top:4%">
-            <span class="Phrase"><Fragment set:html={glyphSvg('U')} />, Clean This up!</span>
-        </div>
-        <div class="Draggable Card CardPhrase" style="left:5%;top:84%">
-            <span class="Phrase"><Fragment set:html={glyphSvg('Y')} /> Making These Stupid Type? Just For Fun!</span>
-        </div>
-        <div class="Draggable Card CardCtl" style="right:3%;top:6%">
-            <div class="CardTitle">INK STRENGTH</div>
-            <label><span>circles</span><input id="ctl-circle" type="range" min="0" max="1" step="0.01" value="0.25" /><em data-out="ctl-circle">0.25</em></label>
-            <label><span>frame rule</span><input id="ctl-frame" type="range" min="0" max="1" step="0.01" value="0.8" /><em data-out="ctl-frame">0.8</em></label>
-            <label><span>whisper grid</span><input id="ctl-whisper" type="range" min="0" max="1" step="0.01" value="0.15" /><em data-out="ctl-whisper">0.15</em></label>
-        </div>
-        <div class="Draggable Card CardMetrics" style="right:3%;bottom:5%">
-            <div class="CardTitle">METRICS / UNITS</div>
-            <div class="CardRow"><span>canvas</span><span>extent × 4 / cell</span></div>
-            <div class="CardRow"><span>grid</span><span>2–4 × 4 cells</span></div>
-            <div class="CardRow"><span>unit</span><span>1 pitch</span></div>
-            <div class="CardRow"><span>circle</span><span>0.2 rest · 0.48 wave max</span></div>
-        </div>
+        <PhraseCard style="left:4%;top:5%">
+            Coffee Spilled Everywhere! <Fragment set:html={glyphSvg('C')} /> What You Did!
+        </PhraseCard>
+        <PhraseCard style="left:56%;top:4%">
+            <Fragment set:html={glyphSvg('U')} />, Clean This up!
+        </PhraseCard>
+        <PhraseCard style="left:5%;top:84%">
+            <Fragment set:html={glyphSvg('Y')} /> Making These Stupid Type? Just For Fun!
+        </PhraseCard>
+        <MetricsCard style="right:3%;bottom:5%" rows={[
+            ["canvas", "extent × 4 / cell"],
+            ["grid", "2–4 × 4 cells"],
+            ["unit", "1 pitch"],
+            ["circle", "0.2 rest · 0.48 wave max"],
+        ]} />
     </Container>
 
-    <GlyphTuning />
+    <GlyphPlayground />
 
-    <PageFooter main="Someone Spilled On The Page." note="Not Really Sloppy" />
+    <PageFooter main="Someone Is Cleaning Up This Page." note="Not Really Sloppy" />
 </Layout>
 
 <script>
@@ -168,12 +163,6 @@ function glyphSvg(ch: string) {
     let bgPos: { x: number; y: number }[] = [];
 
     function layout() {
-        // lock the load-time scale: the plate's resolved tracks become fixed
-        // px, and justify-content:center + overflow:hidden turn the container
-        // into a crop frame for smaller screens
-        const tracks = getComputedStyle(plate).gridTemplateColumns.split(" ").map(parseFloat);
-        plate.style.setProperty("--lock-col", tracks[0] + "px");
-        plate.style.setProperty("--char-area", tracks[2] + "px");
         pitch = charRow.getBoundingClientRect().width / TRACKS;
         // the sheet fills the plate's padding box (border-bottom excluded), so
         // the sheet's own rect is the coordinate system everything is measured in
@@ -243,22 +232,6 @@ function glyphSvg(ch: string) {
             b.by = r.top - sy;
         }
         render(null);
-    }
-
-    // sliders drive the three ink strengths as custom properties on the sheet
-    for (const [id, prop] of [
-        ["ctl-circle", "--a-circle"],
-        ["ctl-frame", "--a-frame"],
-        ["ctl-whisper", "--a-whisper"],
-    ] as const) {
-        const input = document.getElementById(id) as HTMLInputElement;
-        const out = document.querySelector<HTMLElement>(`[data-out="${id}"]`)!;
-        const apply = () => {
-            bg.style.setProperty(prop, input.value);
-            out.textContent = input.value;
-        };
-        input.addEventListener("input", apply);
-        apply();
     }
 
     type Ripple = { at: { x: number; y: number }; t0: number };
@@ -358,17 +331,10 @@ function glyphSvg(ch: string) {
     .Plate {
         position: relative;
         display: grid;
-        /* pre-JS defaults; the client replaces them on first layout (--char-area
-           / --lock-col in px). Declared as properties rather than var()
-           fallbacks — the compiler inlines fallbacks and drops the var.
-           Ratio: 3.5 pitches of sheet padding per side (3 full + 1 cropped
-           column) around the 24-track char area. */
-        --lock-col: 3.5fr;
-        --char-area: 24fr;
-        /* the char area at its load-time width, flanked by the side columns at
-           theirs. Centered track run + overflow hidden: a smaller
-           viewport crops the sheet at both edges instead of shrinking it. */
-        grid-template-columns: var(--lock-col) 0.6rem var(--char-area) 0.6rem var(--lock-col);
+        /* 3.5 pitches of sheet padding per side (3 full + 1 cropped column)
+           around the 24-track char area. Fluid columns: the whole plate
+           scales with the viewport, like the obese hero. */
+        grid-template-columns: 3.5fr 0.6rem 24fr 0.6rem 3.5fr;
         justify-content: center;
         overflow: hidden;
         /* ring rows absorb the slack; the two char bands stack directly —
@@ -391,49 +357,15 @@ function glyphSvg(ch: string) {
         display: grid;
         grid-template-columns: repeat(24, 1fr);
     }
-
-    .CardCtl {
-        font-family: var(--typography-code-fontFamily);
-        font-size: 0.7rem;
-        min-width: 15rem;
-    }
-    .CardCtl .CardTitle {
-        border-bottom: var(--border-secondary);
-        padding: 0.3rem 0.6rem;
-        letter-spacing: 0.08em;
-    }
-    .CardCtl label {
-        display: grid;
-        grid-template-columns: 6.5rem 1fr 2.6rem;
-        align-items: center;
-        gap: 0.6rem;
-        padding: 0.3rem 0.6rem;
-    }
-    .CardCtl label > span { color: rgb(var(--color-secondary-foreground)); }
-    .CardCtl em {
-        font-style: normal;
-        text-align: right;
-        font-variant-numeric: tabular-nums;
-    }
-    .CardCtl input[type="range"] {
-        width: 100%;
-        accent-color: rgb(var(--color-primary-foreground));
-    }
 </style>
 
 <style is:global>
     /* glyphs render via set:html and client DOM, so these must be global */
     svg.cell { display: block; width: 100%; height: auto; }
     svg.cell .ink { fill: rgb(var(--color-primary-foreground)); }
-    svg.GridBg {
-        /* sheet ink strengths; the sliders override at runtime */
-        --a-circle: 0.25;
-        --a-frame: 0.8;
-        --a-whisper: 0.15;
-    }
-    svg.GridBg .hairline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--a-circle)); stroke-width: 1; }
-    svg.GridBg .dotline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--a-frame)); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
-    svg.GridBg .whisperline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--a-whisper)); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
+    svg.GridBg .hairline { fill: none; stroke: rgb(var(--color-primary-foreground) / 0.25); stroke-width: 1; }
+    svg.GridBg .dotline { fill: none; stroke: rgb(var(--color-primary-foreground) / 0.8); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
+    svg.GridBg .whisperline { fill: none; stroke: rgb(var(--color-primary-foreground) / 0.15); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
     svg.tglyph { display: inline-block; height: 1.05em; width: auto; vertical-align: -0.18em; }
     svg.tglyph .ink { fill: rgb(var(--color-primary-foreground)); }
 </style>

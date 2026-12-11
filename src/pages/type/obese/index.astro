@@ -5,6 +5,8 @@ import PageRules from "@/components/ui/PageRules.astro";
 import PageFooter from "@/components/ui/PageFooter.astro";
 import GlyphPlayground from "@/type/obese/components/GlyphPlayground.astro";
 import Brand from "@/type/obese/components/Brand.astro";
+import PhraseCard from "@/components/ui/PhraseCard.astro";
+import MetricsCard from "@/components/ui/MetricsCard.astro";
 import { renderSvg } from "@/type/obese/work/render.ts";
 import spec from "@/type/obese/work/spec.json";
 import "@/components/ui/cards.css";
@@ -55,22 +57,21 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
             {[2, 3, 4, 5, 6, 7].map(r => <i class="RuleH" style={`grid-row: ${r}; grid-column: 1 / 14`} />)}
         </div>
 
-        <div class="Draggable Card CardPhrase" style="left:4%;top:5%">
-            <span class="Phrase"><Fragment set:html={glyphSvg('U')} />, Stop Snacking!</span>
-        </div>
-        <div class="Draggable Card CardPhrase" style="left:56%;top:4%">
-            <span class="Phrase">The Type Is Obese. <Fragment set:html={glyphSvg('R')} /> You?</span>
-        </div>
-        <div class="Draggable Card CardPhrase" style="left:5%;top:84%">
-            <span class="Phrase"><Fragment set:html={glyphSvg('Y')} /> Making These Stupid Type? Just For Fun!</span>
-        </div>
-        <div class="Draggable Card CardMetrics" style="right:3%;bottom:5%">
-            <div class="CardTitle">METRICS / UNITS</div>
-            <div class="CardRow"><span>canvas</span><span>600 × 900</span></div>
-            <div class="CardRow"><span>grid</span><span>5 × 5</span></div>
-            <div class="CardRow"><span>unit</span><span>120 × 180</span></div>
-            <div class="CardRow"><span>radii</span><span>S 30 · L 100</span></div>
-        </div>
+        <PhraseCard style="left:4%;top:5%">
+            <Fragment set:html={glyphSvg('U')} />, Stop Snacking!
+        </PhraseCard>
+        <PhraseCard style="left:56%;top:4%">
+            The Type Is Obese. <Fragment set:html={glyphSvg('R')} /> You?
+        </PhraseCard>
+        <PhraseCard style="left:5%;top:84%">
+            <Fragment set:html={glyphSvg('Y')} /> Making These Stupid Type? Just For Fun!
+        </PhraseCard>
+        <MetricsCard style="right:3%;bottom:5%" rows={[
+            ["canvas", "600 × 900"],
+            ["grid", "5 × 5"],
+            ["unit", "120 × 180"],
+            ["radii", "S 30 · L 100"],
+        ]} />
     </Container>
 
     <GlyphPlayground />

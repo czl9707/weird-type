@@ -5,11 +5,12 @@
 // which sets the rail's floor here and is what every wall script measures,
 // so all types share the same preview/rail split.
 import { RAIL_MIN_REM } from "@/scripts/specimen-rail.ts";
-const { label } = Astro.props;
+import SpecimenHeadLabel from "@/components/ui/SpecimenHeadLabel.astro";
+const { label } = Astro.props as { label: string[] };
 ---
 
 <div class="GlyphSpecimenLayout">
-    <div class="GlyphSpecimenLayoutHead"><div class="GlyphSpecimenLayoutHeadLabel">{label}</div></div>
+    <SpecimenHeadLabel items={label} />
     <div class="GlyphSpecimenLayoutBody">
         <div class="GlyphSpecimenLayoutPreview">
             <slot />
@@ -26,18 +27,6 @@ const { label } = Astro.props;
     .GlyphSpecimenLayout {
         max-width: 1200px;
         margin: 0 auto;
-    }
-
-    .GlyphSpecimenLayoutHead {
-        border-bottom: var(--border);
-    }
-    .GlyphSpecimenLayoutHeadLabel {
-        padding: 8rem 2rem;
-        text-align: center;
-        font-family: var(--typography-code-fontFamily);
-        font-size: 0.7rem;
-        letter-spacing: 0.08em;
-        color: rgb(var(--color-primary-foreground));
     }
 
     /* preview shrinks to its exact track sum (the wall scripts set it), the

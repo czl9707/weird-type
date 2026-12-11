@@ -1,0 +1,34 @@
+---
+// Draggable metrics card: a titled key/value table. Position it with the
+// `style` prop like the plate cards do; drag chrome comes from cards.css.
+const { style, title = "METRICS / UNITS", rows } = Astro.props as {
+    style?: string;
+    title?: string;
+    rows: [string, string][];
+};
+---
+
+<div class="Draggable Card CardMetrics" style={style}>
+    <div class="CardTitle">{title}</div>
+    {rows.map(([k, v]) => <div class="CardRow"><span>{k}</span><span>{v}</span></div>)}
+</div>
+
+<style>
+    .CardMetrics {
+        font-family: var(--typography-code-fontFamily);
+        font-size: 0.7rem;
+        min-width: 15rem;
+    }
+    .CardMetrics .CardTitle {
+        border-bottom: var(--border-secondary);
+        padding: 0.3rem 0.6rem;
+        letter-spacing: 0.08em;
+    }
+    .CardMetrics .CardRow {
+        display: flex;
+        justify-content: space-between;
+        gap: 2rem;
+        padding: 0.25rem 0.6rem;
+    }
+    .CardMetrics .CardRow span:first-child { color: rgb(var(--color-secondary-foreground)); }
+</style>
