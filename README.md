@@ -13,6 +13,12 @@ You might gain few pounds over the vacation, so as the type.
 
 ![Obese preview](assets/obese-preview.gif)
 
+### Sloppy
+
+Coffee sloshed over a circle grid — ripples follow the cursor.
+
+![Sloppy preview](assets/sloppy-preview.gif)
+
 ## Develop
 
 ```sh
