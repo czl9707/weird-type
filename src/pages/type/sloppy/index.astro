@@ -11,6 +11,7 @@ import {
   makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX,
 } from "@/type/sloppy/work/render.ts";
 import spec from "@/type/sloppy/work/spec.json";
+import "@/type/sloppy/work/tokens.css";
 import "@/components/ui/cards.css";
 
 const ROW_TEXT = ["SLOPPY", "TYPE"];
@@ -364,9 +365,9 @@ function glyphSvg(ch: string) {
     /* glyphs render via set:html and client DOM, so these must be global */
     svg.cell { display: block; width: 100%; height: auto; }
     svg.cell .ink { fill: rgb(var(--color-primary-foreground)); }
-    svg.GridBg .hairline { fill: none; stroke: rgb(var(--color-primary-foreground) / 0.1); stroke-width: 1; }
-    svg.GridBg .dotline { fill: none; stroke: rgb(var(--color-primary-foreground) / 0.8); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
-    svg.GridBg .whisperline { fill: none; stroke: rgb(var(--color-primary-foreground) / 0.2); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
+    svg.GridBg .hairline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--sloppy-circle)); stroke-width: 1; }
+    svg.GridBg .dotline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-frame)); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
+    svg.GridBg .whisperline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-whisper)); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
     svg.tglyph { display: inline-block; height: 1.05em; width: auto; vertical-align: -0.18em; }
     svg.tglyph .ink { fill: rgb(var(--color-primary-foreground)); }
 </style>

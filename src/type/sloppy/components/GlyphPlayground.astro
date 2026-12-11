@@ -13,6 +13,7 @@
 // circles.
 import { makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX } from "@/type/sloppy/work/render.ts";
 import spec from "@/type/sloppy/work/spec.json";
+import "@/type/sloppy/work/tokens.css";
 import GlyphSpecimenLayout from "@/components/ui/GlyphSpecimenLayout.astro";
 import SpecimenPanel from "@/components/ui/SpecimenPanel.astro";
 
@@ -33,6 +34,7 @@ const FIELDS = [
                 <div class="GlyphPlaygroundCell" data-ch={ch}>
                     <svg viewBox={`0 0 ${extentOf(spec[ch])} ${CHAR_ROWS}`} preserveAspectRatio="xMidYMid meet">
                         <path class="hairline" vector-effect="non-scaling-stroke" />
+                        <path class="dotline" vector-effect="non-scaling-stroke" />
                         <g class="lattice">
                             {Array.from({ length: BOX_COLS * CHAR_ROWS }, () => <circle class="lattice-circle" r="0" />)}
                         </g>
@@ -46,7 +48,7 @@ const FIELDS = [
 </div>
 
 <script>
-    // col density negative = fat left → lattice off > 0; row density negative
+    // col density negative = fat left → lattice off > 0; row density positive
     // = fat bottom → lattice off < 0 (makeLattice reverses its weights on a
     // positive offset). Radii come from makeLatticeCircles' scale ceiling, so
     // every adjacent pair stays valid at any bias/factor combination.
@@ -63,19 +65,22 @@ const FIELDS = [
     const state: State = { col: 0, row: 0, factor: 0.4 };
 
     const BOX_COLS = 5;
-    const cache = new Map<string, { xs: number[]; ys: number[]; circles: ReturnType<typeof makeLatticeCircles> }>();
+    const cache = new Map<string, { cols: number; xs: number[]; ys: number[]; circles: ReturnType<typeof makeLatticeCircles> }>();
 
-    function cellLattice(ch: string, col: number, row: number, factor: number) {
-        const key = `${ch}|${col}|${row}|${factor}`;
+    function latticeOf(cols: number, col: number, row: number, factor: number) {
+        const key = `${cols}|${col}|${row}|${factor}`;
         let lat = cache.get(key);
         if (!lat) {
-            const cols = extentOf(spec[ch]);
             const xs = makeLattice(cols, -col / 100, 1, cols);
-            const ys = makeLattice(CHAR_ROWS, row / 100, 1, CHAR_ROWS);
+            const ys = makeLattice(CHAR_ROWS, -row / 100, 1, CHAR_ROWS);
             lat = { cols, xs, ys, circles: makeLatticeCircles(xs, ys, factor, 0) };
             cache.set(key, lat);
         }
         return lat;
+    }
+
+    function cellLattice(ch: string, col: number, row: number, factor: number) {
+        return latticeOf(extentOf(spec[ch]), col, row, factor);
     }
 
     const root = document.querySelector<HTMLElement>(".GlyphPlayground")!;
@@ -89,8 +94,11 @@ const FIELDS = [
         extent: extentOf(spec[el.dataset.ch as string]),
         ink: el.querySelector("svg .ink") as SVGPathElement,
         hairline: el.querySelector("svg .hairline") as SVGPathElement,
+        dotline: el.querySelector("svg .dotline") as SVGPathElement,
         circles: Array.from(el.querySelectorAll("circle.lattice-circle")) as SVGCircleElement[],
+        first: false,
     }));
+    const cellByEl = new Map(cells.map(c => [c.el, c]));
 
     // The wall is horizontal bands of one unit lattice — the obese wall's
     // proportion (content-sized preview, panel takes the rest), but no
@@ -103,7 +111,7 @@ const FIELDS = [
     const GAP_REM = 0.6;
     const vertical = matchMedia("(max-width: 720px)");
     const NS = "http://www.w3.org/2000/svg";
-    const dummies: SVGCircleElement[][] = [];
+    const dummies: { w: number; hair: SVGPathElement; dot: SVGPathElement; knobs: SVGCircleElement[]; first: boolean }[] = [];
 
     function rule(y: number) {
         const r = document.createElement("i");
@@ -112,8 +120,8 @@ const FIELDS = [
         glyphs.appendChild(r);
     }
 
-    // continuous lattice strip of `w` unit columns, no ink: interior rules +
-    // one knob per cell
+    // continuous lattice strip of `w` unit columns, no ink: construction only,
+    // same warped lattice as the chars — rebuilt per state in render()
     function addDummy(x: number, top: number, w: number) {
         const div = document.createElement("div");
         div.className = "GlyphPlaygroundDummy";
@@ -127,26 +135,23 @@ const FIELDS = [
         const hair = document.createElementNS(NS, "path");
         hair.setAttribute("class", "hairline");
         hair.setAttribute("vector-effect", "non-scaling-stroke");
-        let d = "";
-        for (let i = 1; i < w; i++) d += `M${i} 0V${CHAR_ROWS}`;
-        for (let j = 1; j < CHAR_ROWS; j++) d += `M0 ${j}H${w}`;
-        hair.setAttribute("d", d);
         svg.appendChild(hair);
+        const dot = document.createElementNS(NS, "path");
+        dot.setAttribute("class", "dotline");
+        dot.setAttribute("vector-effect", "non-scaling-stroke");
+        svg.appendChild(dot);
         const knobs: SVGCircleElement[] = [];
         for (let j = 0; j < CHAR_ROWS; j++) {
             for (let i = 0; i < w; i++) {
                 const c = document.createElementNS(NS, "circle");
                 c.setAttribute("class", "lattice-circle");
-                c.setAttribute("cx", String(i + 0.5));
-                c.setAttribute("cy", String(j + 0.5));
-                c.setAttribute("r", state.factor.toFixed(4));
                 svg.appendChild(c);
                 knobs.push(c);
             }
         }
         div.appendChild(svg);
         glyphs.appendChild(div);
-        dummies.push(knobs);
+        dummies.push({ w, hair, dot, knobs, first: x === 0 });
     }
 
     function relayout() {
@@ -180,7 +185,6 @@ const FIELDS = [
         const wallH = bands.length * bandH + (bands.length - 1) * gap;
         glyphs.style.width = wallW + "px";
         glyphs.style.height = wallH + "px";
-        for (const d of dummies) d.length = 0;
         dummies.length = 0;
         for (const el of glyphs.querySelectorAll(".GlyphPlaygroundDummy")) el.remove();
         for (const r of glyphs.querySelectorAll("i.WallRule")) r.remove();
@@ -193,6 +197,7 @@ const FIELDS = [
                 p.el.style.top = top + "px";
                 p.el.style.width = p.e * UNIT + "px";
                 p.el.style.height = bandH + "px";
+                cellByEl.get(p.el)!.first = p.x === 0;
             }
             if (bi < bands.length - 1) {
                 // the obese double rule: one rule on each side of the gap
@@ -202,6 +207,9 @@ const FIELDS = [
             const usedBand = b.reduce((a, p) => a + p.e, 0);
             if (usedBand < cols) addDummy(usedBand, top, cols - usedBand);
         });
+        // dummies carry no static drawing — the knobs and rules come from
+        // render(), including on the ResizeObserver's initial fire
+        render();
     }
     new ResizeObserver(relayout).observe(split);
     vertical.addEventListener("change", relayout);
@@ -215,6 +223,9 @@ const FIELDS = [
             for (const x of lat.xs.slice(1, -1)) d += `M${x.toFixed(4)} 0V${CHAR_ROWS}`;
             for (const y of lat.ys.slice(1, -1)) d += `M0 ${y.toFixed(4)}H${lat.cols}`;
             c.hairline.setAttribute("d", d);
+            // char-box boundary rule, hero dotline strength: each piece draws
+            // its left edge, band-start pieces border the wall edge and skip
+            c.dotline.setAttribute("d", c.first ? "" : `M0 0V${CHAR_ROWS}`);
             lat.circles.forEach((cir, k) => {
                 c.circles[k].setAttribute("cx", cir.x.toFixed(4));
                 c.circles[k].setAttribute("cy", cir.y.toFixed(4));
@@ -225,8 +236,18 @@ const FIELDS = [
             if (!res.valid) throw new Error("tuning glyph failed to compile: " + c.ch);
             c.ink.setAttribute("d", res.ds.join(" "));
         }
-        for (const knobs of dummies) {
-            for (const c of knobs) c.setAttribute("r", state.factor.toFixed(4));
+        for (const d of dummies) {
+            const lat = latticeOf(d.w, state.col, state.row, state.factor);
+            let dstr = "";
+            for (const x of lat.xs.slice(1, -1)) dstr += `M${x.toFixed(4)} 0V${CHAR_ROWS}`;
+            for (const y of lat.ys.slice(1, -1)) dstr += `M0 ${y.toFixed(4)}H${d.w}`;
+            d.hair.setAttribute("d", dstr);
+            d.dot.setAttribute("d", d.first ? "" : `M0 0V${CHAR_ROWS}`);
+            lat.circles.forEach((cir, k) => {
+                d.knobs[k].setAttribute("cx", cir.x.toFixed(4));
+                d.knobs[k].setAttribute("cy", cir.y.toFixed(4));
+                d.knobs[k].setAttribute("r", cir.r.toFixed(4));
+            });
         }
         for (const [k, v] of Object.entries(state)) {
             const out = root.querySelector<HTMLOutputElement>(`[data-out="${k}"]`);
@@ -290,12 +311,21 @@ const FIELDS = [
     }
     .GlyphPlaygroundGlyphs :global(.GlyphPlaygroundDummy .hairline) {
         fill: none;
-        stroke: rgb(var(--color-primary-foreground) / 0.15);
+        stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-whisper));
         stroke-width: 1;
+        stroke-dasharray: 0.027778 0.111111;
+        stroke-linecap: round;
+    }
+    .GlyphPlaygroundGlyphs :global(.GlyphPlaygroundDummy .dotline) {
+        fill: none;
+        stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-whisper));
+        stroke-width: 1;
+        stroke-dasharray: 0.027778 0.111111;
+        stroke-linecap: round;
     }
     .GlyphPlaygroundGlyphs :global(.GlyphPlaygroundDummy .lattice-circle) {
         fill: none;
-        stroke: rgb(var(--color-primary-foreground) / 0.25);
+        stroke: rgb(var(--color-primary-foreground) / var(--sloppy-circle));
         stroke-width: 1;
         vector-effect: non-scaling-stroke;
     }
@@ -310,20 +340,31 @@ const FIELDS = [
         width: 100%;
         height: 100%;
     }
-    /* knob styling matches the hero sheet: hairline circles at the hero's
-       circle strength, rules at the whisper strength; non-scaling stroke
-       keeps widths in px — the cell viewBox is unit space */
+    /* knob styling matches the hero sheet: circles solid at the hero's
+       circle strength, interior rules dotted at the whisper strength, the
+       char-box boundary rules dotted at the dotline strength; non-scaling
+       stroke keeps widths in px — the cell viewBox is unit space at exactly
+       UNIT px per unit, so the hero's 1px/4px dashes are 1/36 and 4/36 here */
     .GlyphPlaygroundCell .hairline {
         fill: none;
-        stroke: rgb(var(--color-primary-foreground) / 0.15);
+        stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-whisper));
         stroke-width: 1;
+        stroke-dasharray: 0.027778 0.111111;
+        stroke-linecap: round;
+    }
+    .GlyphPlaygroundCell .dotline {
+        fill: none;
+        stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-whisper));
+        stroke-width: 1;
+        stroke-dasharray: 0.027778 0.111111;
+        stroke-linecap: round;
     }
     .GlyphPlaygroundCell .lattice-circle {
         fill: none;
-        stroke: rgb(var(--color-primary-foreground) / 0.25);
+        stroke: rgb(var(--color-primary-foreground) / var(--sloppy-circle));
         stroke-width: 1;
         vector-effect: non-scaling-stroke;
     }
-    .GlyphPlaygroundGlyphs[data-hairline="off"] .GlyphPlaygroundCell :is(.hairline, .lattice-circle) { display: none; }
+    .GlyphPlaygroundGlyphs[data-hairline="off"] .GlyphPlaygroundCell :is(.hairline, .dotline, .lattice-circle) { display: none; }
     .GlyphPlaygroundCell .ink { fill: rgb(var(--color-primary-foreground)); }
 </style>
