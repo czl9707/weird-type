@@ -68,6 +68,15 @@ subtraction-motivated edges must be integers. Sole exception: glyph S — the
 original drawing itself has off-grid edges (rect edges x1=2.05, y0=3.4056,
 y1=1.5944 in the spec) with arcs pinned there.
 
+## Preview images
+
+Per type: og image + README gif. The og image is a Playwright screenshot of
+the built page, dark theme, no cursor in the frame: viewport 1536×864 at
+deviceScaleFactor 1.25 (true 125% zoom, 1920×1080 output), saved to
+`public/<type>-preview.png` and wired as the Layout `image` prop. Never
+extract the og frame from a gif export — gif captures carry the cursor. The
+README preview is a live capture gif at `assets/<type>-preview.gif`.
+
 ## Working rules
 
 - Never modify the renderer to special-case a char or a grid (principle #1).
