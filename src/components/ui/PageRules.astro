@@ -1,0 +1,37 @@
+---
+// Page-level vertical rules: container edges (solid, primary) + decorative
+// dotted columns marching outward at one grid-column spacing; fixed so they
+// hold while scrolling. Offscreen ones simply clip away.
+---
+
+<div class="PageRules" aria-hidden="true">
+    <i class="RuleEdge EdgeL" />
+    <i class="RuleEdge EdgeR" />
+    <i class="RuleDot DotL1" />
+    <i class="RuleDot DotL2" />
+    <i class="RuleDot DotL3" />
+    <i class="RuleDot DotR1" />
+    <i class="RuleDot DotR2" />
+    <i class="RuleDot DotR3" />
+</div>
+
+<style>
+    .PageRules { position: fixed; inset: 0; pointer-events: none; }
+    .PageRules i { position: absolute; top: 0; bottom: 0; width: 0; }
+    .RuleEdge { border-left: var(--border); }
+    .EdgeL { left: calc(50% - 601px); }
+    .EdgeR { left: calc(50% + 600px); }
+    .RuleDot { border-left: 1px dotted rgb(var(--color-primary-foreground) / 0.35); }
+    .DotL1 { left: calc(50% - 601px - min(var(--grid-col), 50% - 601px - 12px)); }
+    .DotL2 { left: calc(50% - 601px - 2 * var(--grid-col)); }
+    .DotL3 { left: calc(50% - 601px - 3 * var(--grid-col)); }
+    .DotR1 { left: calc(50% + 600px + min(var(--grid-col), 50% - 600px - 12px)); }
+    .DotR2 { left: calc(50% + 600px + 2 * var(--grid-col)); }
+    .DotR3 { left: calc(50% + 600px + 3 * var(--grid-col)); }
+    /* the dotted columns live in the margin between viewport edge and container
+       (12px minimum); below ~1224px of client width that margin does not exist,
+       so the dots would land inside the container — hide them instead */
+    @media (max-width: 1240px) {
+        .RuleDot { display: none; }
+    }
+</style>

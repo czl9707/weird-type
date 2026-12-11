@@ -1,0 +1,385 @@
+---
+import Layout from "@/components/layouts/Layout.Base.astro";
+import Container from "@/components/ui/Container.astro";
+import PageRules from "@/components/ui/PageRules.astro";
+import PageFooter from "@/components/ui/PageFooter.astro";
+import GlyphPlayground from "@/type/sloppy/components/GlyphPlayground.astro";
+import PhraseCard from "@/components/ui/PhraseCard.astro";
+import MetricsCard from "@/components/ui/MetricsCard.astro";
+import Brand from "@/type/sloppy/components/Brand.astro";
+import {
+  makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX,
+} from "@/type/sloppy/work/render.ts";
+import spec from "@/type/sloppy/work/spec.json";
+import "@/type/sloppy/work/tokens.css";
+import "@/components/ui/cards.css";
+
+const ROW_TEXT = ["SLOPPY", "TYPE"];
+// rest state sits at the R_MAX ceiling; the passing wave shrinks each circle
+// toward the wave floor, so ripples read as dips in the ink
+const WAVE_MIN = 0.2;
+// the merged char area: one shared pitch grid, both text rows divide into
+// ROW_CELLS equal tracks (SLOPPY fills 24, TYPE 16 + 4 vacant each side)
+const ROW_CELLS = 24;
+
+// One char box: ink only — the construction (rules + circles) lives on the
+// full-plate background sheet, which continues the same pitch rhythm through
+// every vacant area. SSR ships the glyphs so the page reads before JS.
+function cellSvg(ch: string) {
+  const cols = extentOf(spec[ch]);
+  const xs = makeLattice(cols, 0, 0, cols);
+  const ys = makeLattice(CHAR_ROWS, 0, 0, CHAR_ROWS);
+  const circles = makeLatticeCircles(xs, ys, R_MAX, 0);
+  const { valid, ds } = compileChar(spec[ch], circles);
+  if (!valid) throw new Error("SSR glyph failed to compile: " + ch);
+  return `<svg class="cell" viewBox="0 0 ${cols} ${CHAR_ROWS}" preserveAspectRatio="xMidYMid meet"><path class="ink" d="${ds.join(" ")}" fill-rule="evenodd"/></svg>`;
+}
+
+// second row carries four empty cell columns on each side, so both rows sit
+// on the same 24-track grid; empty columns hold their track, no svg
+const rows = ROW_TEXT.map((word, idx) => {
+  let c0 = idx === 1 ? 4 : 0;
+  const cells = [...word].map((ch) => {
+    const cols = extentOf(spec[ch]);
+    const cell = { ch, c0, cols };
+    c0 += cols;
+    return cell;
+  });
+  return { word, cells, total: c0 };
+});
+if (rows[0].total !== ROW_CELLS) throw new Error("SLOPPY should span " + ROW_CELLS + " cells, got " + rows[0].total);
+if (rows[1].total !== ROW_CELLS - 4) throw new Error("TYPE + side cols should span " + (ROW_CELLS - 4) + ", got " + rows[1].total);
+
+// favicon: the O under the left-bottom bias (fat left + fat bottom circles)
+// at the hero's rest radius
+function faviconSvg() {
+    const cols = extentOf(spec["O"]);
+    const xs = makeLattice(cols, 1, 1, cols);
+    const ys = makeLattice(CHAR_ROWS, -1, 1, CHAR_ROWS);
+    const circles = makeLatticeCircles(xs, ys, R_MAX, 0);
+    const { valid, ds } = compileChar(spec["O"], circles);
+    if (!valid) throw new Error("favicon glyph failed to compile: O");
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cols} ${CHAR_ROWS}"><style>path{fill:#e6dbce}@media (prefers-color-scheme:light){path{fill:#212529}}</style><path d="${ds.join(" ")}" fill-rule="evenodd"/></svg>`;
+}
+
+// Single char inline in a mono text run — ink only, no construction grid.
+function glyphSvg(ch: string) {
+  const cols = extentOf(spec[ch]);
+  const xs = makeLattice(cols, 0, 0, cols);
+  const ys = makeLattice(CHAR_ROWS, 0, 0, CHAR_ROWS);
+  const circles = makeLatticeCircles(xs, ys, R_MAX, 0);
+  const { valid, ds } = compileChar(spec[ch], circles);
+  if (!valid) throw new Error("card glyph failed to compile: " + ch);
+  return `<svg class="tglyph" viewBox="0 0 ${cols} ${CHAR_ROWS}"><path class="ink" d="${ds.join(" ")}" fill-rule="evenodd"/></svg>`;
+}
+---
+
+<Layout title="Sloppy Type" description="Coffee sloshed over a circle grid — ripples follow the cursor" icon={faviconSvg()}>
+    <Fragment slot="brand">
+        <Brand />
+    </Fragment>
+    <PageRules />
+
+    <Container class="PlateWrap">
+        <div class="Plate">
+            <svg class="GridBg" aria-hidden="true"></svg>
+            <div class="CharRow" style="grid-row:3;grid-column:3">
+                {rows[0].cells.map(cell => (
+                    <div class="PCell" data-ch={cell.ch} style={`grid-column:${cell.c0 + 1} / span ${cell.cols}`} set:html={cellSvg(cell.ch)} />
+                ))}
+            </div>
+            <div class="CharRow" style="grid-row:4;grid-column:3">
+                <div class="PCell" data-empty style="grid-column:1 / span 4" />
+                {rows[1].cells.map(cell => (
+                    <div class="PCell" data-ch={cell.ch} style={`grid-column:${cell.c0 + 1} / span ${cell.cols}`} set:html={cellSvg(cell.ch)} />
+                ))}
+                <div class="PCell" data-empty style="grid-column:21 / span 4" />
+            </div>
+        </div>
+
+        <PhraseCard style="left:4%;top:5%">
+            Coffee Spilled Everywhere! <Fragment set:html={glyphSvg('C')} /> What You Did!
+        </PhraseCard>
+        <PhraseCard style="left:56%;top:4%">
+            <Fragment set:html={glyphSvg('U')} />, Clean This up!
+        </PhraseCard>
+        <PhraseCard style="left:5%;top:84%">
+            <Fragment set:html={glyphSvg('Y')} /> Making These Stupid Type? Just For Fun!
+        </PhraseCard>
+        <MetricsCard style="right:3%;bottom:5%" rows={[
+            ["canvas", "extent × 4 / cell"],
+            ["grid", "2–4 × 4 cells"],
+            ["unit", "1 pitch"],
+            ["circle", "0.48 rest · 0.2 wave min"],
+        ]} />
+    </Container>
+
+    <GlyphPlayground />
+
+    <PageFooter main="Someone Is Cleaning Up This Page." note="Not Really Sloppy" />
+</Layout>
+
+<script>
+    // One continuous construction sheet under the whole plate — the same pitch
+    // rhythm as the char area, rules and circles at every cell center across
+    // all vacant space — and the ripple travels that full sheet. The plate
+    // locks its load-time track widths, so a smaller screen crops the sheet
+    // instead of shrinking the type.
+    //
+    // Cursor movement drops ripples on the surface: every SWELL_DIST of
+    // travel spawns one ripple at the cursor; each ripple is an expanding
+    // ring that thins the circle radii as its front passes, decaying with
+    // age. Radii only ever shrink toward the 0.2 floor × cell size, so
+    // circles stay in their cells and every adjacent pair stays valid at any
+    // ripple state (smaller sums only loosen the bitangent bound).
+    // The frame loop runs only while a ripple is alive.
+    import { makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX } from "@/type/sloppy/work/render.ts";
+    import spec from "@/type/sloppy/work/spec.json";
+
+    const SPEED = 280;   // wave front, px/s
+    const DECAY = 1.1;   // amplitude falloff, 1/s
+    const LIFE = 4;      // s, exp(-DECAY·LIFE) < 0.02 — safe to cut off
+    const SWELL_DIST = 130;  // px of cursor travel between ripple spawns
+    const SWELL_EVERY = 0.22; // s minimum between spawns: a fast sweep crosses
+    // SWELL_DIST several times per frame, so distance alone can spawn a burst
+    // of ripples at once and evict in-flight ones from the cap — every spawn
+    // drops the oldest instantly, visible as a ripple popping out mid-flight.
+    // Time-gating spaces the spawns; with LIFE 4s the alive count peaks under
+    // 19, so MAX_RIPPLES is only a memory safety net, never reached.
+    const SWELL_EVERY_MS = SWELL_EVERY * 1000;
+    const MAX_RIPPLES = 20;
+    const TRACKS = 24;
+    const NS = "http://www.w3.org/2000/svg";
+
+    const WAVE_MIN = 0.2;
+
+    const plate = document.querySelector<HTMLElement>(".Plate");
+    const charRow = document.querySelector<HTMLElement>(".CharRow")!;
+    const bg = document.querySelector<SVGSVGElement>(".GridBg")!;
+
+    const boxes = Array.from(document.querySelectorAll<HTMLElement>(".PCell[data-ch]")).map((el) => {
+        const ch = el.dataset.ch as string;
+        const svg = el.firstElementChild as SVGSVGElement;
+        return {
+            ch,
+            cols: extentOf(spec[ch]),
+            svg,
+            ink: svg.querySelector(".ink") as SVGPathElement,
+            bx: 0,
+            by: 0,
+        };
+    });
+
+    let pitch = 0;
+    let bgEls: SVGCircleElement[] = [];
+    // background circle centers in plate coordinates: one continuous sheet;
+    // radii are computed per render from the ripple state
+    let bgPos: { x: number; y: number }[] = [];
+
+    function layout() {
+        pitch = charRow.getBoundingClientRect().width / TRACKS;
+        // the sheet fills the plate's padding box (border-bottom excluded), so
+        // the sheet's own rect is the coordinate system everything is measured in
+        const sr = bg.getBoundingClientRect();
+        const sx = sr.left, sy = sr.top;
+
+        bg.setAttribute("viewBox", `0 0 ${sr.width} ${sr.height}`);
+        // the sheet's grid origin is the char area top-left, so its rules and
+        // circles line up exactly with the char cells
+        const b0 = boxes[0].svg.getBoundingClientRect();
+        const gx = b0.left - sx;
+        const gy = b0.top - sy;
+        const kx0 = Math.ceil(-gx / pitch - 1e-6);
+        const kx1 = Math.floor((sr.width - gx) / pitch + 1e-6);
+        const ky0 = Math.ceil(-gy / pitch - 1e-6);
+        const ky1 = Math.floor((sr.height - gy) / pitch + 1e-6);
+
+        const sheet = document.createElementNS(NS, "g");
+        // whisper dotted grid across the whole sheet
+        const gridEl = document.createElementNS(NS, "path");
+        gridEl.setAttribute("class", "whisperline");
+        gridEl.setAttribute("vector-effect", "non-scaling-stroke");
+        let d = "";
+        for (let k = kx0; k <= kx1; k++) d += `M${gx + k * pitch} 0V${sr.height}`;
+        for (let l = ky0; l <= ky1; l++) d += `M0 ${gy + l * pitch}H${sr.width}`;
+        gridEl.setAttribute("d", d);
+        sheet.appendChild(gridEl);
+        // dotted bounding rules at the char rect edges, running edge to edge
+        // of the sheet
+        const frameEl = document.createElementNS(NS, "path");
+        frameEl.setAttribute("class", "dotline");
+        frameEl.setAttribute("vector-effect", "non-scaling-stroke");
+        frameEl.setAttribute("d",
+            `M${gx} 0V${sr.height}` +
+            `M${gx + TRACKS * pitch} 0V${sr.height}` +
+            `M0 ${gy}H${sr.width}` +
+            `M0 ${gy + 2 * CHAR_ROWS * pitch}H${sr.width}`);
+        sheet.appendChild(frameEl);
+        // circles one cell past the outermost rules on every side: the edge
+        // cells clipped by the frame keep their circles, so the grid reads as
+        // continuing past the crop. A circle survives when it intersects the
+        // sheet at all (center within one radius of the edge).
+        bgEls = [];
+        bgPos = [];
+        const edge = pitch * R_MAX;
+        for (let l = ky0 - 1; l <= ky1; l++) {
+            for (let k = kx0 - 1; k <= kx1; k++) {
+                const x = gx + (k + 0.5) * pitch;
+                const y = gy + (l + 0.5) * pitch;
+                if (x < -edge || x > sr.width + edge || y < -edge || y > sr.height + edge) continue;
+                const el = document.createElementNS(NS, "circle");
+                el.setAttribute("class", "hairline");
+                el.setAttribute("cx", String(x));
+                el.setAttribute("cy", String(y));
+                sheet.appendChild(el);
+                bgEls.push(el);
+                bgPos.push({ x, y });
+            }
+        }
+        bg.replaceChildren(sheet);
+
+        for (const b of boxes) {
+            // ink compiles in px, so each box's viewport is its pixel size
+            b.svg.setAttribute("viewBox", `0 0 ${b.cols * pitch} ${CHAR_ROWS * pitch}`);
+            const r = b.svg.getBoundingClientRect();
+            b.bx = r.left - sx;
+            b.by = r.top - sy;
+        }
+        render(null);
+    }
+
+    type Ripple = { at: { x: number; y: number }; t0: number };
+    let ripples: Ripple[] = [];
+    let running = false;
+
+    function render(t: number | null) {
+        const rest = pitch * R_MAX;
+        const amp = pitch * (R_MAX - WAVE_MIN);
+        const band = pitch * 0.5;
+        const cap = pitch * WAVE_MIN;
+        // the sheet thins under every passing front
+        const cs = bgPos.map((p) => ({ x: p.x, y: p.y, r: rest }));
+        if (t !== null) {
+            for (const k of ripples) {
+                const age = t - k.t0;
+                const front = age * SPEED;
+                const fade = Math.exp(-age * DECAY);
+                for (const c of cs) {
+                    const dist = Math.hypot(c.x - k.at.x, c.y - k.at.y);
+                    c.r = Math.max(c.r - amp * Math.exp(-(((dist - front) / band) ** 2)) * fade, cap);
+                }
+            }
+        }
+        cs.forEach((c, i) => bgEls[i].setAttribute("r", String(c.r)));
+
+        // char ink: the same sheet restricted to the box, compiled in the
+        // box's own pixel space
+        for (const b of boxes) {
+            const xs = makeLattice(b.cols, 0, 0, b.cols * pitch);
+            const ys = makeLattice(CHAR_ROWS, 0, 0, CHAR_ROWS * pitch);
+            const local = makeLatticeCircles(xs, ys, R_MAX, 0);
+            if (t !== null) {
+                for (const k of ripples) {
+                    const age = t - k.t0;
+                    const front = age * SPEED;
+                    const fade = Math.exp(-age * DECAY);
+                    for (const c of local) {
+                        const dist = Math.hypot(b.bx + c.x - k.at.x, b.by + c.y - k.at.y);
+                        c.r = Math.max(c.r - amp * Math.exp(-(((dist - front) / band) ** 2)) * fade, cap);
+                    }
+                }
+            }
+            const { valid, ds } = compileChar(spec[b.ch], local);
+            if (!valid) throw new Error("glyph failed to compile under ripple: " + b.ch);
+            b.ink.setAttribute("d", ds.join(" "));
+        }
+    }
+
+    function frame(nowMs: number) {
+        const t = nowMs / 1000;
+        ripples = ripples.filter((k) => t - k.t0 < LIFE);
+        if (ripples.length === 0) {
+            render(null);
+            running = false;
+            return;
+        }
+        render(t);
+        requestAnimationFrame(frame);
+    }
+
+    function start() {
+        if (!running) {
+            running = true;
+            requestAnimationFrame(frame);
+        }
+    }
+
+    function spawn(cx: number, cy: number) {
+        const r = plate.getBoundingClientRect();
+        ripples.push({ at: { x: cx - r.left, y: cy - r.top }, t0: performance.now() / 1000 });
+        if (ripples.length > MAX_RIPPLES) ripples.shift();
+        start();
+    }
+
+    let lastSpawn: { x: number; y: number; t: number } | null = null;
+    window.addEventListener("pointermove", (e: PointerEvent) => {
+        const now = performance.now();
+        const far = !lastSpawn
+            || Math.hypot(e.clientX - lastSpawn.x, e.clientY - lastSpawn.y) >= SWELL_DIST;
+        const ready = !lastSpawn || now - lastSpawn.t >= SWELL_EVERY_MS;
+        if (far && ready) {
+            lastSpawn = { x: e.clientX, y: e.clientY, t: now };
+            spawn(e.clientX, e.clientY);
+        }
+    });
+    window.addEventListener("resize", () => { ripples = []; lastSpawn = null; layout(); });
+
+    layout();
+</script>
+
+<script>
+    import "@/scripts/drag-cards.ts";
+</script>
+
+<style>
+    .Plate {
+        position: relative;
+        display: grid;
+        /* 3.5 pitches of sheet padding per side (3 full + 1 cropped column)
+           around the 24-track char area. Fluid columns: the whole plate
+           scales with the viewport, like the obese hero. */
+        grid-template-columns: 3.5fr 0.6rem 24fr 0.6rem 3.5fr;
+        justify-content: center;
+        overflow: hidden;
+        /* ring rows absorb the slack; the two char bands stack directly —
+           4 + 4 cells tall, sharing the boundary rule between them.
+           Hero fills the first screen exactly: viewport minus the rendered header. */
+        grid-template-rows: 1fr 0.6rem auto auto 0.6rem 1fr;
+        min-height: calc(100svh - var(--size-header-height) * 0.6 - 2px);
+        /* each container draws only its bottom rule (primary level, like the header's);
+           the header's bottom rule is the top edge. Rules inside the container stay secondary. */
+        border-bottom: var(--border);
+    }
+    .GridBg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+    .CharRow {
+        display: grid;
+        grid-template-columns: repeat(24, 1fr);
+    }
+</style>
+
+<style is:global>
+    /* glyphs render via set:html and client DOM, so these must be global */
+    svg.cell { display: block; width: 100%; height: auto; }
+    svg.cell .ink { fill: rgb(var(--color-primary-foreground)); }
+    svg.GridBg .hairline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--sloppy-circle)); stroke-width: 1; }
+    svg.GridBg .dotline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-frame)); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
+    svg.GridBg .whisperline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-whisper)); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
+    svg.tglyph { display: inline-block; height: 1.05em; width: auto; vertical-align: -0.18em; }
+    svg.tglyph .ink { fill: rgb(var(--color-primary-foreground)); }
+</style>

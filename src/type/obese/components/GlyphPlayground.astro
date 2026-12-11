@@ -4,63 +4,38 @@
 // spacing is real gap tracks (0.6rem, same as the plate) and the layout script
 // draws two full-span rules per gap (one per side, e2e). Each cell also carries
 // its own construction-grid hairlines, toggleable from the panel. Right =
-// control panel (right 2/7 of the container), split by an edge-to-edge left
-// border rule, sticky below the page header. Below --breakpoint-sm the split
-// goes top/bottom: dense two-column controls pinned under the page header,
-// the glyph grid scrolling past underneath. Tunables: col/row density bias,
-// S/L radii.
+// control panel, split by an edge-to-edge left border rule, sticky below the
+// page header. Below --breakpoint-sm the split goes top/bottom: dense
+// two-column controls pinned under the page header, the glyph grid scrolling
+// past underneath. Tunables: col/row density bias, S/L radii. The
+// preview/rail proportion is the shared GlyphSpecimenLayout structure.
+import GlyphSpecimenLayout from "@/components/ui/GlyphSpecimenLayout.astro";
+import SpecimenPanel from "@/components/ui/SpecimenPanel.astro";
+
 const ORDER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const CELLS = ORDER.split("");
+const FIELDS = [
+    { k: "col", label: "Col Density", min: -100, max: 100, step: 1, value: 0, out: "0" },
+    { k: "row", label: "Row Density", min: -100, max: 100, step: 1, value: 0, out: "0" },
+    { k: "rs", label: "Radius SM", min: 0, max: 150, step: 1, value: 30, out: "30" },
+    { k: "rl", label: "Radius LG", min: 0, max: 150, step: 1, value: 100, out: "100" },
+];
 ---
 
-<div class="GlyphPlaygroundProto">
-    <div class="GlyphPlaygroundHead"><div class="GlyphPlaygroundHeadLabel">Glyphs · Grid · Playground</div></div>
-    <div class="GlyphPlaygroundSplit">
-        <div class="GlyphPlaygroundPreview">
-            <div class="GlyphPlaygroundGlyphs" data-hairline="on">
-                {CELLS.map(ch => (
-                    <div class="GlyphPlaygroundCell" data-ch={ch}>
-                        <svg viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet">
-                            <path class="hairline" vector-effect="non-scaling-stroke" />
-                            <path class="ink" />
-                        </svg>
-                    </div>
-                ))}
-            </div>
-        </div>
-        <div class="GlyphPlaygroundRail">
-            <aside class="GlyphPlaygroundPanel">
-                <label class="GlyphPlaygroundRow GlyphPlaygroundSwitchRow">
-                    <span>Cell Hairline</span>
-                    <input type="checkbox" class="GlyphPlaygroundSwitch" data-k="hl" checked />
-                </label>
-                <div class="GlyphPlaygroundRow GlyphPlaygroundPresetsRow"><span>Presets</span></div>
-                <div class="GlyphPlaygroundPresets">
-                    <button type="button" data-preset="uniform">Uniform</button>
-                    <button type="button" data-preset="lb">Left Bottom</button>
-                    <button type="button" data-preset="rt">Right Top</button>
+<div class="GlyphPlayground">
+    <GlyphSpecimenLayout label={["Glyphs", "Grid", "Playground"]}>
+        <div class="GlyphPlaygroundGlyphs" data-hairline="on">
+            {CELLS.map(ch => (
+                <div class="GlyphPlaygroundCell" data-ch={ch}>
+                    <svg viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet">
+                        <path class="hairline" vector-effect="non-scaling-stroke" />
+                        <path class="ink" />
+                    </svg>
                 </div>
-                <div class="GlyphPlaygroundControls">
-                    <label class="GlyphPlaygroundField">
-                        <span class="GlyphPlaygroundFieldHead"><span>Col Density</span><output data-out="col">0</output></span>
-                        <input type="range" data-k="col" min="-100" max="100" step="1" value="0" />
-                    </label>
-                    <label class="GlyphPlaygroundField">
-                        <span class="GlyphPlaygroundFieldHead"><span>Row Density</span><output data-out="row">0</output></span>
-                        <input type="range" data-k="row" min="-100" max="100" step="1" value="0" />
-                    </label>
-                    <label class="GlyphPlaygroundField">
-                        <span class="GlyphPlaygroundFieldHead"><span>Radius SM</span><output data-out="rs">30</output></span>
-                        <input type="range" data-k="rs" min="0" max="150" step="1" value="30" />
-                    </label>
-                    <label class="GlyphPlaygroundField">
-                        <span class="GlyphPlaygroundFieldHead"><span>Radius LG</span><output data-out="rl">100</output></span>
-                        <input type="range" data-k="rl" min="0" max="150" step="1" value="100" />
-                    </label>
-                </div>
-            </aside>
+            ))}
         </div>
-    </div>
+        <SpecimenPanel slot="panel" fields={FIELDS} />
+    </GlyphSpecimenLayout>
 </div>
 
 <script>
@@ -69,6 +44,8 @@ const CELLS = ORDER.split("");
     // the stock 30/100 tokens.
     import { renderSvg } from "@/type/obese/work/render.ts";
     import spec from "@/type/obese/work/spec.json";
+    import { layoutGlyphWall } from "@/scripts/glyph-wall.ts";
+    import { RAIL_MIN_REM } from "@/scripts/specimen-rail.ts";
 
     const PRESETS: Record<string, { col: number; row: number }> = {
         uniform: { col: 0, row: 0 },
@@ -108,8 +85,8 @@ const CELLS = ORDER.split("");
             + uy.slice(1, -1).map(y => `M0 ${y}H600`).join("");
     }
 
-    const root = document.querySelector<HTMLElement>(".GlyphPlaygroundProto")!;
-    const split = root.querySelector<HTMLElement>(".GlyphPlaygroundSplit")!;
+    const root = document.querySelector<HTMLElement>(".GlyphPlayground")!;
+    const split = root.querySelector<HTMLElement>(".GlyphSpecimenLayoutBody")!;
     const glyphs = root.querySelector<HTMLElement>(".GlyphPlaygroundGlyphs")!;
     const state: State = { col: 0, row: 0, rs: 30, rl: 100 };
     const cells = Array.from(root.querySelectorAll<HTMLElement>(".GlyphPlaygroundCell")).map(el => ({
@@ -120,83 +97,21 @@ const CELLS = ORDER.split("");
     }));
 
     // Responsive layout: fixed-size cells, column count follows the space left
-    // of the panel's 20rem minimum. Any slack goes to the panel (1fr), so the
-    // grid always touches the panel rule. Below --breakpoint-sm there is no
-    // panel beside the wall, so the slack becomes an empty padding track on
-    // each side instead: the wall stays centered and the rules read as if the
-    // padding were more cells. Rules follow the plate pattern — every gap
-    // reads as two full-span rules, one per side.
+    // of the rail (see the shared wall script + GlyphSpecimenLayout). Below
+    // --breakpoint-sm there is no rail beside the wall, so the slack becomes
+    // an empty padding track on each side instead: the wall stays centered and
+    // the rules read as if the padding were more cells.
     const CELL_PX = 112;
-    const PANEL_MIN_REM = 20;
-    // matches the --smaller-than-sm breakpoint in the styles below, where the
-    // panel stacks above the preview and no longer takes a fixed slice
     const vertical = matchMedia("(max-width: 720px)");
-    let ruleEls: HTMLElement[] = [];
     function relayout() {
-        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-        const gap = rem * 0.6;
-        const available = Math.max(
-            CELL_PX,
-            vertical.matches ? split.clientWidth : split.clientWidth - PANEL_MIN_REM * rem,
-        );
-        const cell = Math.min(CELL_PX, available);
-        const cols = Math.max(1, Math.floor((available + gap) / (cell + gap)));
-        const rows = Math.ceil(cells.length / cols);
-        // the pads sit a gap track off each wall edge, so the budget for the
-        // pads themselves is width minus wall minus those two gaps
-        const pad = vertical.matches
-            ? Math.max(0, (split.clientWidth - (cols * cell + (cols + 1) * gap)) / 2)
-            : 0;
-        const tracks = Array(cols).fill(`${cell}px`);
-        if (pad > 0) {
-            tracks.unshift(`${pad}px`);
-            tracks.push(`${pad}px`);
-        }
-        // track lists joined explicitly — repeat(0, ...) is invalid CSS at 1 column
-        glyphs.style.gridTemplateColumns = tracks.join(" 0.6rem ");
-        glyphs.style.gridTemplateRows = Array(rows).fill("auto").join(" 0.6rem ");
-        // with padding, tracks 1 / -1 are the pads and 2 / 2*cols+2 the gap
-        // rules flanking them
-        const colBase = pad > 0 ? 3 : 1;
-        cells.forEach((c, i) => {
-            c.el.style.gridRow = String(2 * Math.floor(i / cols) + 1);
-            c.el.style.gridColumn = String(colBase + 2 * (i % cols));
+        layoutGlyphWall({
+            split,
+            glyphs,
+            cells: cells.map(c => c.el),
+            cellPx: CELL_PX,
+            panelMinRem: RAIL_MIN_REM,
+            vertical,
         });
-        for (const r of ruleEls) r.remove();
-        ruleEls = [];
-        if (pad > 0) {
-            // every gap is two rules, one per side — the flank gaps are no
-            // exception: their right-side rules are the first cell track and
-            // the right pad track
-            for (const col of [2, 3, 2 * cols + 2, 2 * cols + 3]) {
-                const r = document.createElement("i");
-                r.className = "RuleV";
-                r.style.gridRow = "1 / -1";
-                r.style.gridColumn = String(col);
-                glyphs.appendChild(r);
-                ruleEls.push(r);
-            }
-        }
-        for (let g = 1; g < cols; g++) {
-            for (const col of [colBase + 2 * g - 1, colBase + 2 * g]) {
-                const r = document.createElement("i");
-                r.className = "RuleV";
-                r.style.gridRow = "1 / -1";
-                r.style.gridColumn = String(col);
-                glyphs.appendChild(r);
-                ruleEls.push(r);
-            }
-        }
-        for (let g = 1; g < rows; g++) {
-            for (const row of [2 * g, 2 * g + 1]) {
-                const r = document.createElement("i");
-                r.className = "RuleH";
-                r.style.gridRow = String(row);
-                r.style.gridColumn = "1 / -1";
-                glyphs.appendChild(r);
-                ruleEls.push(r);
-            }
-        }
     }
     new ResizeObserver(relayout).observe(split);
     vertical.addEventListener("change", relayout);
@@ -247,39 +162,7 @@ const CELLS = ORDER.split("");
 </script>
 
 <style>
-    .GlyphPlaygroundProto {
-        max-width: 1200px;
-        margin: 0 auto;
-    }
-
-    .GlyphPlaygroundHead {
-        border-bottom: var(--border);
-    }
-    .GlyphPlaygroundHeadLabel {
-        padding: 8rem 2rem;
-        text-align: center;
-        font-family: var(--typography-code-fontFamily);
-        font-size: 0.7rem;
-        letter-spacing: 0.08em;
-        color: rgb(var(--color-primary-foreground));
-    }
-
-    /* 5/7 preview + 2/7 panel; the rail's left rule runs e2e from the head rule
-       down to this bottom rule, and the head rule spans the full container so it
-       meets the page rules on both ends */
-    /* preview shrinks to its exact track sum (fixed-px tracks), the panel takes
-       everything left — the panel's left rule always touches the last glyph */
-    .GlyphPlaygroundSplit {
-        display: grid;
-        grid-template-columns: minmax(0, max-content) minmax(20rem, 1fr);
-        border-bottom: var(--border);
-    }
-
-    .GlyphPlaygroundPreview {
-        min-width: 0;
-    }
-
-    /* tracks and cell placement are set by the script's relayout(); the rules
+    /* tracks and cell placement come from the shared wall script; the rules
        are script-built elements, hence :global() */
     .GlyphPlaygroundGlyphs {
         display: grid;
@@ -307,120 +190,4 @@ const CELLS = ORDER.split("");
     }
     .GlyphPlaygroundGlyphs[data-hairline="off"] .GlyphPlaygroundCell .hairline { display: none; }
     .GlyphPlaygroundCell .ink { fill: rgb(var(--color-primary-foreground)); }
-
-    /* the rail stretches the full column so its left rule is e2e; the panel
-       itself sticks below the page header while the glyph grid scrolls past.
-       The header renders at 60% of the token (see Header.astro). */
-    .GlyphPlaygroundRail {
-        border-left: var(--border);
-    }
-    .GlyphPlaygroundPanel {
-        position: sticky;
-        top: calc(var(--size-header-height) * 0.6);
-        padding: 1.25rem;
-        font-family: var(--typography-code-fontFamily);
-        font-size: 0.7rem;
-        color: rgb(var(--color-primary-foreground));
-    }
-
-    .GlyphPlaygroundRow {
-        display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-        margin-top: 0.9rem;
-    }
-    .GlyphPlaygroundRow output { font-variant-numeric: tabular-nums; }
-
-    .GlyphPlaygroundControls { display: grid; }
-    .GlyphPlaygroundField { display: block; margin-top: 0.9rem; }
-    .GlyphPlaygroundFieldHead {
-        display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-    }
-    .GlyphPlaygroundFieldHead output { font-variant-numeric: tabular-nums; }
-
-    input[type="range"] {
-        width: 100%;
-        accent-color: rgb(var(--color-primary-foreground));
-        margin: 0.25rem 0 0;
-    }
-
-    /* small screens: the control panel stacks above the grid, packed two
-       columns wide, and sticks below the page header while the glyph wall
-       scrolls past underneath — the vertical mirror of the desktop split.
-       (The wall itself must stay in flow: it is taller than the viewport, so
-       a bottom-pinned copy could never reveal its top rows.) */
-    @media (--smaller-than-sm) {
-        .GlyphPlaygroundSplit { grid-template-columns: 1fr; }
-        .GlyphPlaygroundRail {
-            order: -1;
-            position: sticky;
-            top: calc(var(--size-header-height) * 0.6);
-            z-index: 5;
-            border-left: none;
-            border-bottom: var(--border);
-            background-color: rgb(var(--color-primary-background));
-        }
-        .GlyphPlaygroundPanel {
-            position: static;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            column-gap: 1.5rem;
-            padding: 0.9rem 1rem;
-        }
-        .GlyphPlaygroundSwitchRow { grid-column: 1 / -1; margin: 0; }
-        .GlyphPlaygroundPresetsRow { display: none; }
-        .GlyphPlaygroundPresets { grid-column: 1 / -1; margin-top: 0.5rem; }
-        .GlyphPlaygroundControls {
-            grid-column: 1 / -1;
-            grid-template-columns: 1fr 1fr;
-            column-gap: 1.5rem;
-        }
-        .GlyphPlaygroundField { margin-top: 0.6rem; }
-    }
-
-    .GlyphPlaygroundSwitchRow { margin-top: 0; }
-    .GlyphPlaygroundSwitch {
-        appearance: none;
-        width: 2rem;
-        height: 1.1rem;
-        margin: 0;
-        border: var(--border-secondary);
-        background: transparent;
-        cursor: pointer;
-        position: relative;
-    }
-    .GlyphPlaygroundSwitch::before {
-        content: "";
-        position: absolute;
-        left: 0.15rem;
-        top: 50%;
-        translate: 0 -50%;
-        width: 0.7rem;
-        height: 0.7rem;
-        background: rgb(var(--color-primary-foreground) / 0.4);
-        transition: translate 0.15s, background-color 0.15s;
-    }
-    .GlyphPlaygroundSwitch:checked::before {
-        translate: 0.9rem -50%;
-        background: rgb(var(--color-primary-foreground));
-    }
-
-    .GlyphPlaygroundPresets {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 0.4rem;
-        margin-top: 0.4rem;
-    }
-    .GlyphPlaygroundPresets button {
-        font-family: var(--typography-code-fontFamily);
-        font-size: 0.7rem;
-        padding: 0.35rem 0.4rem;
-        border: var(--border-secondary);
-        background: transparent;
-        color: rgb(var(--color-primary-foreground));
-        cursor: pointer;
-    }
-    .GlyphPlaygroundPresets button:hover { background: rgb(var(--color-primary-foreground) / 0.08); }
 </style>

@@ -1,0 +1,27 @@
+---
+// Draggable phrase card: a mono text run that can carry inline typeface
+// glyphs (slot content). Position it with the `style` prop like the plate
+// cards do; drag chrome comes from cards.css.
+const { style } = Astro.props as { style?: string };
+---
+
+<div class="Draggable Card CardPhrase" style={style}>
+    <span class="Phrase"><slot /></span>
+</div>
+
+<style>
+    .CardPhrase { padding: 0.55rem 0.8rem; }
+    .Phrase {
+        font-family: var(--typography-code-fontFamily);
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+        color: rgb(var(--color-primary-foreground));
+    }
+    /* a nowrap phrase overflows its percent-offset card on phones and widens
+       the page; let it wrap there (drag clamp keeps cards inside the plate) */
+    @media (--smaller-than-sm) {
+        .Phrase { white-space: normal; }
+    }
+</style>

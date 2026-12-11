@@ -1,0 +1,118 @@
+---
+// Control-rail content shared by the type specimen sections: the Cell
+// Hairline switch, the Uniform / Left Bottom / Right Top presets, and the
+// range fields. Sections bind their state logic by data-k / data-out /
+// data-preset, so this stays purely presentational.
+interface Field {
+    k: string;
+    label: string;
+    min: number;
+    max: number;
+    step: number;
+    value: number;
+    out: string;
+}
+const { fields } = Astro.props as { fields: Field[] };
+---
+
+<label class="SpecimenRow SpecimenSwitchRow">
+    <span>Cell Hairline</span>
+    <input type="checkbox" class="SpecimenSwitch" data-k="hl" checked />
+</label>
+<div class="SpecimenRow SpecimenPresetsRow"><span>Presets</span></div>
+<div class="SpecimenPresets">
+    <button type="button" data-preset="uniform">Uniform</button>
+    <button type="button" data-preset="lb">Left Bottom</button>
+    <button type="button" data-preset="rt">Right Top</button>
+</div>
+<div class="SpecimenControls">
+    {fields.map(f => (
+        <label class="SpecimenField">
+            <span class="SpecimenFieldHead"><span>{f.label}</span><output data-out={f.k}>{f.out}</output></span>
+            <input type="range" data-k={f.k} min={f.min} max={f.max} step={f.step} value={f.value} />
+        </label>
+    ))}
+</div>
+
+<style>
+    .SpecimenRow {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 0.9rem;
+    }
+    .SpecimenRow output { font-variant-numeric: tabular-nums; }
+
+    .SpecimenSwitchRow { margin-top: 0; }
+    .SpecimenSwitch {
+        appearance: none;
+        width: 2rem;
+        height: 1.1rem;
+        margin: 0;
+        border: var(--border-secondary);
+        background: transparent;
+        cursor: pointer;
+        position: relative;
+    }
+    .SpecimenSwitch::before {
+        content: "";
+        position: absolute;
+        left: 0.15rem;
+        top: 50%;
+        translate: 0 -50%;
+        width: 0.7rem;
+        height: 0.7rem;
+        background: rgb(var(--color-primary-foreground) / 0.4);
+        transition: translate 0.15s, background-color 0.15s;
+    }
+    .SpecimenSwitch:checked::before {
+        translate: 0.9rem -50%;
+        background: rgb(var(--color-primary-foreground));
+    }
+
+    .SpecimenPresets {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.4rem;
+        margin-top: 0.4rem;
+    }
+    .SpecimenPresets button {
+        font-family: var(--typography-code-fontFamily);
+        font-size: 0.7rem;
+        padding: 0.35rem 0.4rem;
+        border: var(--border-secondary);
+        background: transparent;
+        color: rgb(var(--color-primary-foreground));
+        cursor: pointer;
+    }
+    .SpecimenPresets button:hover { background: rgb(var(--color-primary-foreground) / 0.08); }
+
+    .SpecimenControls { display: grid; }
+    .SpecimenField { display: block; margin-top: 0.9rem; }
+    .SpecimenFieldHead {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+    .SpecimenFieldHead output { font-variant-numeric: tabular-nums; }
+
+    input[type="range"] {
+        width: 100%;
+        accent-color: rgb(var(--color-primary-foreground));
+        margin: 0.25rem 0 0;
+    }
+
+    /* small screens: the shared rail stacks above the wall and the panel packs
+       its controls two columns wide */
+    @media (--smaller-than-sm) {
+        .SpecimenSwitchRow { grid-column: 1 / -1; margin: 0; }
+        .SpecimenPresetsRow { display: none; }
+        .SpecimenPresets { grid-column: 1 / -1; margin-top: 0.5rem; }
+        .SpecimenControls {
+            grid-column: 1 / -1;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 1.5rem;
+        }
+        .SpecimenField { margin-top: 0.6rem; }
+    }
+</style>
