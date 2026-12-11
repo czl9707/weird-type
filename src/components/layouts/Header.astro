@@ -1,36 +1,13 @@
 ---
 import Container from "@/components/ui/Container.astro";
 import ThemeToggle from "@/components/layouts/ThemeToggle.astro";
-import { renderSvg } from "@/type/obese/work/render.ts";
-import spec from "@/type/obese/work/spec.json";
-
-// Brand glyphs set in the typeface itself, on the tuned dense grid at full deflection
-// (N=150, x=40 quadratic): reversed progression left-to-right (fat left, dense right)
-// and ascending top-to-bottom (fat bottom, dense top) — the dense top-right state.
-const N = 150;
-const X_MAX = 25;
-function progression(o: number, total: number) {
-    const step = X_MAX * Math.abs(o);
-    let w = [0, 1, 2, 3, 4].map(i => Math.pow(N + i * step, 2));
-    if (o < 0) w = w.reverse();
-    const sum = w.reduce((a, b) => a + b, 0);
-    w = w.map(v => v * total / sum);
-    const b = [0];
-    for (let i = 0; i < 4; i++) b.push(b[i] + w[i]);
-    b.push(total);
-    return b;
-}
-const UX = progression(-1, 600), UY = progression(1, 900);
-const brand = [..."OBESE"].map(ch =>
-    `<svg class="brandglyph" viewBox="0 0 600 900"><path d="${renderSvg(spec.chars[ch], UX, UY).match(/ d="([^"]+)"/)![1]}"/></svg>`
-).join('');
 ---
 
 <header class="TopBar">
     <i class="SideRule SideL" aria-hidden="true" />
     <i class="SideRule SideR" aria-hidden="true" />
     <Container class="TopBarInner">
-        <span class="Brand" set:html={brand} />
+        <slot />
         <ThemeToggle />
     </Container>
 </header>
@@ -66,17 +43,5 @@ const brand = [..."OBESE"].map(ch =>
         align-items: center;
         justify-content: space-between;
         padding-inline: 1rem;
-    }
-    .Brand {
-        display: flex;
-        gap: 0.09rem;
-    }
-    .Brand :global(svg.brandglyph) {
-        display: block;
-        height: 1.3rem;
-        width: auto;
-    }
-    .Brand :global(svg.brandglyph path) {
-        fill: rgb(var(--color-primary-foreground));
     }
 </style>

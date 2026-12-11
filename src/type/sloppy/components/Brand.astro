@@ -1,0 +1,40 @@
+---
+import {
+  makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS,
+} from "@/type/sloppy/work/render.ts";
+import spec from "@/type/sloppy/work/spec.json";
+
+// Brand glyphs set in the typeface itself: the uniform grid at the base
+// radius factor — no warp, no emphasis. Each glyph sits tight in its own
+// col extent of the lattice; the 4 rows span the full extent.
+const FACTOR = 0.25;
+
+function glyphSvg(ch: string) {
+  const cols = extentOf(spec[ch]);
+  const xs = makeLattice(cols, 0, 0, 4);
+  const ys = makeLattice(CHAR_ROWS, 0, 0, 4);
+  const circles = makeLatticeCircles(xs, ys, FACTOR, 0);
+  const { valid, ds } = compileChar(spec[ch], circles);
+  if (!valid) throw new Error("brand glyph failed to compile: " + ch);
+  return `<svg class="brandglyph" viewBox="0 0 4 4"><path d="${ds.join(" ")}" fill-rule="evenodd"/></svg>`;
+}
+
+const brand = [..."SLOPPY"].map(glyphSvg).join("");
+---
+
+<span class="Brand" set:html={brand} />
+
+<style>
+    .Brand {
+        display: flex;
+        gap: 0.09rem;
+    }
+    .Brand :global(svg.brandglyph) {
+        display: block;
+        height: 1.3rem;
+        width: auto;
+    }
+    .Brand :global(svg.brandglyph path) {
+        fill: rgb(var(--color-primary-foreground));
+    }
+</style>

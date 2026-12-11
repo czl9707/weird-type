@@ -2,6 +2,7 @@
 import Layout from "@/components/layouts/Layout.Base.astro";
 import Container from "@/components/ui/Container.astro";
 import GlyphPlayground from "@/type/obese/components/GlyphPlayground.astro";
+import Brand from "@/type/obese/components/Brand.astro";
 import { renderSvg } from "@/type/obese/work/render.ts";
 import spec from "@/type/obese/work/spec.json";
 
@@ -35,6 +36,9 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
 ---
 
 <Layout title="Obese Type" description="You might gain few pounds over the vacation, so as the type" image="/obese-preview.png">
+    <Fragment slot="brand">
+        <Brand />
+    </Fragment>
     <div class="PageRules" aria-hidden="true">
         <i class="RuleEdge EdgeL" />
         <i class="RuleEdge EdgeR" />

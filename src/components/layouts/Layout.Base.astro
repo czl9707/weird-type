@@ -25,7 +25,9 @@ const { title, description, noindex, image } = Astro.props;
       const theme = localStorage.getItem("theme") || "dark";
       document.body.setAttribute("data-theme", theme);
     </script>
-    <Header />
+    <Header>
+      <slot name="brand" />
+    </Header>
     <main>
       <slot />
     </main>
