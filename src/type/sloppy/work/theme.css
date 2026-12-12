@@ -1,13 +1,15 @@
-/* Page palette for body[data-type='sloppy']. Overwrites the global tokens;
-   the [data-theme='dark'] block mirrors body[data-theme='dark'] in global.css. */
-body[data-type='sloppy'] {
+/* Sloppy page palette. Bare body selectors: Astro bundles CSS per route, so
+   this file rewrites the tokens only on pages that import it — no attribute
+   hook. Must be imported after Layout (i.e. after global.css) in the page
+   frontmatter so the later-in-bundle rules win the cascade. */
+body {
     --color-primary-background: 229 222 214;
     --color-primary-foreground: 30 23 19;
     --color-secondary-background: 180 180 180;
     --color-secondary-foreground: 75 75 75;
 }
 
-body[data-type='sloppy'][data-theme='dark'] {
+body[data-theme='dark'] {
     --color-primary-background: 30 23 19;
     --color-primary-foreground: 230 219 206;
     --color-secondary-background: 56 45 38;
