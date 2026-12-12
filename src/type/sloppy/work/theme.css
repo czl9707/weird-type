@@ -4,7 +4,7 @@
    frontmatter so the later-in-bundle rules win the cascade. */
 body {
     --color-primary-background: 229 222 214;
-    --color-primary-foreground: 30 23 19;
+    --color-primary-foreground: 58 43 37;
     --color-secondary-background: 180 180 180;
     --color-secondary-foreground: 75 75 75;
 }
