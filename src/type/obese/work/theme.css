@@ -1,0 +1,16 @@
+/* Page palette for body[data-type='obese']. Overwrites the global tokens;
+   the [data-theme='dark'] block mirrors body[data-theme='dark'] in global.css. */
+body[data-type='obese'] {
+    --color-primary-background: 229 222 214;
+    --color-primary-foreground: 33 37 41;
+    --color-secondary-background: 180 180 180;
+    --color-secondary-foreground: 75 75 75;
+}
+
+/* Dark palette provisional — reverse of the light palette, pending decision. */
+body[data-type='obese'][data-theme='dark'] {
+    --color-primary-background: 33 37 41;
+    --color-primary-foreground: 229 222 214;
+    --color-secondary-background: 72 74 78;
+    --color-secondary-foreground: 170 172 175;
+}

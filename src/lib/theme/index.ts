@@ -22,7 +22,6 @@ interface Theme extends ThemeToken {
     color: {
         primary: ColorToken,
         secondary: ColorToken,
-        accent: ColorToken,
     },
     breakpoint: {
         xs: string,
@@ -79,7 +78,6 @@ const theme: Theme = {
     color: {
         primary: { background: "", foreground: "" },
         secondary: { background: "", foreground: "" },
-        accent: { background: "", foreground: "" },
     },
     breakpoint: {
         xs: "",

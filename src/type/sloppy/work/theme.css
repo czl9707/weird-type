@@ -1,0 +1,15 @@
+/* Page palette for body[data-type='sloppy']. Overwrites the global tokens;
+   the [data-theme='dark'] block mirrors body[data-theme='dark'] in global.css. */
+body[data-type='sloppy'] {
+    --color-primary-background: 229 222 214;
+    --color-primary-foreground: 30 23 19;
+    --color-secondary-background: 180 180 180;
+    --color-secondary-foreground: 75 75 75;
+}
+
+body[data-type='sloppy'][data-theme='dark'] {
+    --color-primary-background: 30 23 19;
+    --color-primary-foreground: 230 219 206;
+    --color-secondary-background: 56 45 38;
+    --color-secondary-foreground: 178 160 145;
+}

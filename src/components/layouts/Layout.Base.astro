@@ -13,16 +13,18 @@ interface Props {
   image?: string;
   /** full SVG document for the page's favicon; falls back to /favicon.svg */
   icon?: string;
+  /** type token whose page-level theme overrides scope to this page */
+  type?: string;
 }
 
-const { title, description, noindex, image, icon } = Astro.props;
+const { title, description, noindex, image, icon, type } = Astro.props;
 ---
 
 <html lang="en">
   <head>
     <BaseHead title={title} description={description} noindex={noindex} image={image} icon={icon} />
   </head>
-  <body>
+  <body data-type={type}>
     <script is:inline>
       const theme = localStorage.getItem("theme") || "dark";
       document.body.setAttribute("data-theme", theme);
