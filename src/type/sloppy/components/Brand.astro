@@ -1,22 +1,20 @@
 ---
 import {
-  makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS,
+  makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX,
 } from "@/type/sloppy/work/render.ts";
 import spec from "@/type/sloppy/work/spec.json";
 
-// Brand glyphs set in the typeface itself: the uniform grid at the base
-// radius factor — no warp, no emphasis. Each glyph sits tight in its own
-// col extent of the lattice; the 4 rows span the full extent.
-const FACTOR = 0.4;
-
+// Brand glyphs set in the typeface itself, at the hero's rest parameters —
+// uniform lattice, R_MAX radius, no emphasis. Each glyph sits tight in its
+// own col extent of the lattice; the 4 rows span the full extent.
 function glyphSvg(ch: string) {
   const cols = extentOf(spec[ch]);
-  const xs = makeLattice(cols, 0, 0, 4);
-  const ys = makeLattice(CHAR_ROWS, 0, 0, 4);
-  const circles = makeLatticeCircles(xs, ys, FACTOR, 0);
+  const xs = makeLattice(cols, 0, 0, cols);
+  const ys = makeLattice(CHAR_ROWS, 0, 0, CHAR_ROWS);
+  const circles = makeLatticeCircles(xs, ys, R_MAX, 0);
   const { valid, ds } = compileChar(spec[ch], circles);
   if (!valid) throw new Error("brand glyph failed to compile: " + ch);
-  return `<svg class="brandglyph" viewBox="0 0 4 4"><path d="${ds.join(" ")}" fill-rule="evenodd"/></svg>`;
+  return `<svg class="brandglyph" viewBox="0 0 ${cols} ${CHAR_ROWS}"><path d="${ds.join(" ")}" fill-rule="evenodd"/></svg>`;
 }
 
 const brand = [..."SLOPPY"].map(glyphSvg).join("");
