@@ -2,15 +2,15 @@
 
 // Tangent-arc renderer for the sloppy type.
 //
-// Spec model: char = [{ nodes: [{ col, row, dir }] }] — closed node loops on a
-// lattice of circles (the JSON carries extra per-path display fields; only
-// nodes matter here). Every consecutive pair of nodes joins by the exact
-// bitangent line under their wrap directions, and each node carries a
-// circular arc from its incoming tangent point to its outgoing one; a loop
-// compiles to one path. Inner loops are counters — render the char's loops as
-// ONE path with fill-rule="evenodd" so they punch holes (compositing several
-// antialiased shapes multiplies coverages at shared edges and produces gray
-// ghost hairlines at fractional display scales).
+// Spec model: char = [loop, ...], loop = [{ col, row, dir }, ...] — closed
+// node loops on a lattice of circles. Every consecutive pair of nodes joins
+// by the exact bitangent line under their wrap directions, and each node
+// carries a circular arc from its incoming tangent point to its outgoing
+// one; a loop compiles to one path. A loop drawn inside another loop
+// subtracts: the char's loops render as ONE path with fill-rule="evenodd",
+// so containment alone punches the hole — no color, no flag. (Compositing
+// several antialiased shapes multiplies coverages at shared edges and
+// produces gray ghost hairlines at fractional display scales.)
 //
 // Grid model: the grid is CELLS — boundaries xs/ys (strictly increasing,
 // spanning the box edge to edge) define the cells, and each cell holds one
@@ -29,8 +29,7 @@
 
 export type Dir = 'CW' | 'CCW';
 export type SloppyNode = { col: number; row: number; dir: Dir };
-export type SloppyPathSpec = { nodes: SloppyNode[] };
-export type SloppyCharSpec = SloppyPathSpec[];
+export type SloppyCharSpec = SloppyNode[][];
 export type Circle = { col: number; row: number; key: string; x: number; y: number; r: number };
 
 const TWO_PI = Math.PI * 2;
@@ -172,10 +171,10 @@ export function compileClosedLoop(nodes: SloppyNode[], circles: Circle[]) {
 }
 
 // all loop d strings for one char, empty when any loop fails to compile
-export function compileChar(charPaths: SloppyPathSpec[], circles: Circle[]): { valid: boolean; ds: string[] } {
+export function compileChar(charSpec: SloppyCharSpec, circles: Circle[]): { valid: boolean; ds: string[] } {
   const ds: string[] = [];
-  for (const p of charPaths) {
-    const compiled = compileClosedLoop(p.nodes, circles);
+  for (const nodes of charSpec) {
+    const compiled = compileClosedLoop(nodes, circles);
     if (!compiled.valid) return { valid: false, ds: [] };
     ds.push(compiled.d);
   }
@@ -185,7 +184,7 @@ export function compileChar(charPaths: SloppyPathSpec[], circles: Circle[]): { v
 // char col extent: highest node col + 1 (M/W 5, most 4)
 export function extentOf(charSpec: SloppyCharSpec): number {
   let maxCol = 0;
-  for (const p of charSpec) for (const n of p.nodes) if (n.col > maxCol) maxCol = n.col;
+  for (const nodes of charSpec) for (const n of nodes) if (n.col > maxCol) maxCol = n.col;
   return maxCol + 1;
 }
 
