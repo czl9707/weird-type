@@ -1,0 +1,32 @@
+---
+// Home index as a vertical document — the same grammar as the type pages:
+// sticky container header, full-viewport hero, card grid, footer.
+import "@/styles/global.css";
+import "@/type/sloppy/work/tokens.css";
+import Layout from "@/components/layouts/Layout.Base.astro";
+import PageRules from "@/components/ui/PageRules.astro";
+import Container from "@/components/ui/Container.astro";
+import PageFooter from "@/components/ui/PageFooter.astro";
+import SiteBrand from "@/components/home/SiteBrand.astro";
+import Hero from "@/components/home/Hero.astro";
+import IndexBelt from "@/components/home/IndexBelt.astro";
+import PlatesGrid from "@/components/home/PlatesGrid.astro";
+---
+
+<Layout title="Weird Type" description="Experimental typefaces. Most fonts are polite, but they also can be...">
+    <Fragment slot="brand">
+        <SiteBrand />
+    </Fragment>
+    <PageRules />
+
+    <Container>
+        <Hero />
+    </Container>
+    <Container>
+        <IndexBelt />
+        <PlatesGrid />
+    </Container>
+    <Container>
+        <PageFooter main="The Series Grows. Slowly." note="Weird Type" />
+    </Container>
+</Layout>

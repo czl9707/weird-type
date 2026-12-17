@@ -1,0 +1,90 @@
+---
+// The index section opener — a ruled band ≥1/3 viewport tall. The issue
+// number sits left in Red Hat Mono as an outlined cutout (background fill +
+// ink text-stroke, paper.design/mono's heading treatment) with its drop
+// shadow rendered as a dot field clipped to the glyph — screen-space pitch,
+// like their dither shader. Section word bottom-right in the same mono.
+---
+
+<section class="Belt">
+    <div class="NumWrap" aria-hidden="true">
+        <span class="NumShadow">1</span>
+        <span class="Num">1</span>
+    </div>
+    <div class="Right">
+        <p class="Meta">Vol. 01 Impolite Fonts</p>
+        <p class="Word">COLLECTION</p>
+    </div>
+</section>
+
+<style>
+    .Belt {
+        --num-scale: 1.23;
+        --num-x: -4%;
+        --num-y: -22%;
+        --sh-x: 1rem;
+        --sh-y: 1rem;
+        --dot-px: 3.3px;
+        --num-dot-o: 0.5;
+        position: relative;
+        box-sizing: border-box;
+        min-height: max(34svh, 19rem);
+        /* no top rule: the hero stage's own border-bottom closes the hero */
+        border-bottom: var(--border);
+        overflow: hidden;
+        display: flex;
+    }
+    .NumWrap {
+        position: absolute;
+        left: var(--num-x);
+        bottom: var(--num-y);
+        font-size: calc(max(34svh, 19rem) * var(--num-scale));
+        line-height: 1;
+        font-family: var(--typography-code-fontFamily);
+        font-weight: 700;
+    }
+    .NumWrap span {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+    }
+    .NumShadow {
+        translate: var(--sh-x) var(--sh-y);
+        color: transparent;
+        background-image: radial-gradient(
+            circle,
+            rgb(var(--color-primary-foreground) / var(--num-dot-o)) 0 calc(var(--dot-px) * 0.3),
+            transparent calc(var(--dot-px) * 0.45)
+        );
+        background-size: var(--dot-px) var(--dot-px);
+        -webkit-background-clip: text;
+        background-clip: text;
+    }
+    .Num {
+        color: rgb(var(--color-primary-background));
+        -webkit-text-stroke: 1px rgb(var(--color-primary-foreground));
+        paint-order: stroke fill;
+    }
+    .Right {
+        margin-left: auto;
+        align-self: flex-end;
+        text-align: right;
+        padding: 2rem 2.5rem 2rem 0;
+    }
+    .Meta {
+        font-family: var(--typography-code-fontFamily);
+        font-size: 0.65rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgb(var(--color-secondary-foreground));
+        margin: 0 0 1.25rem;
+    }
+    .Word {
+        font-family: var(--typography-code-fontFamily);
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: clamp(2rem, 4.5vw, 4rem);
+        line-height: 1;
+        margin: 0;
+    }
+</style>
