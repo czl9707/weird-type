@@ -1,11 +1,10 @@
 ---
-// The catalog hero: the line in EB Garamond italic above the foundry's
-// names set enormous: "More Type is Coming!" / OBESE, SLOPPY. The names sit
-// on a full-width baseline hairline closed by an annotation cap — the
-// page's habit of seating text on rules. A real face proves itself on
-// hover: its favicon slides in left of the name as the mark, the other name
-// blurs out, and its preview gif rotates in bottom-right in the per-type
-// page card chrome — venice.inc's hero mechanics, our faces.
+// The catalog hero: the sentence wrapped around the foundry's names set
+// enormous in EB Garamond: "Most Fonts are Polite, but they also Can Be" /
+// OBESE, SLOPPY. A real face proves itself on hover: its favicon slides in
+// left of the name as the mark, the other name blurs out, and its preview
+// gif rotates in bottom-right in the per-type page card chrome —
+// venice.inc's hero mechanics, our faces.
 import "@fontsource-variable/eb-garamond";
 import "@/components/ui/cards.css";
 import fs from "node:fs";
@@ -44,7 +43,7 @@ const FACES = [
 ---
 
 <section class="Cat" data-cat>
-  <p class="Line">More Type is Coming!</p>
+  <p class="Line"> Most fonts are polite, but they also can be</p>
     <div class="List" data-cat-list>
         {FACES.map((f, i) => (
             <a class="Item" href={f.href} data-face={f.id}>
@@ -55,7 +54,7 @@ const FACES = [
         ))}
     </div>
     <div class="Baseline">
-        <span class="Note">TWO FACES — MORE WHEN THEY HAPPEN</span>
+        <span class="BaselineNote">MORE TYPE IS COMING</span>
     </div>
     <div class="PvWrap" aria-hidden="true">
         {FACES.map((f) => (
@@ -114,29 +113,31 @@ const FACES = [
         justify-content: center;
         padding: 4rem;
     }
-    /* the line above the names, in the names' own serif */
+    /* the sentence speaks the hero's own serif, in italics */
+    /* the sentence halves around the catalog */
     .Cat .Line {
-        margin: 0 0 1.6rem;
+        margin: 0;
         font-family: "EB Garamond Variable", serif;
         font-style: italic;
         font-size: 1.35rem;
         color: rgb(var(--color-primary-foreground));
     }
     .Cat .Line:first-of-type {
-        margin-bottom: 1.6rem;
+        margin-bottom: 1.4rem;
     }
     .Cat .LineEnd {
         margin-top: 1.4rem;
     }
-    /* the baseline the names sit on, closed by an annotation cap */
+    /* the names' baseline hairline, closed right by the annotation note —
+       the same seat-on-a-rule gesture as the rest of the page */
     .Cat .Baseline {
-        border-bottom: var(--border-secondary);
+        border-bottom: 1px solid rgb(var(--color-primary-foreground) / 0.25);
         display: flex;
         justify-content: flex-end;
         padding-top: 0.9rem;
     }
-    .Cat .Note {
-        font-family: var(--typography-body1-fontFamily);
+    .Cat .BaselineNote {
+        font-family: var(--typography-code-fontFamily);
         font-size: 0.6rem;
         letter-spacing: 0.14em;
         color: rgb(var(--color-primary-foreground) / 0.55);
