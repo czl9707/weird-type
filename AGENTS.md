@@ -64,8 +64,7 @@ Keep new types on this shape.
   produces gray ghost hairlines at fractional display scales. Do not regress
   this to a mask or multi-path construction, and do not reintroduce per-cell
   raster tracing.
-  API: `renderSvg(charSpec, ux, uy, radii = {S, L})`, `RADII`, `makeMapper`,
-  `resolveShape`.
+  API: `renderSvg(charSpec, ux, uy, radii = {S, L})`, `RADII`.
 - Coincident corners: overlapping decomposition pieces can share one visual
   corner. The renderer unifies them to the max radius (one corner, one disc)
   and drops the inkless slivers that a unified disc can leave when it

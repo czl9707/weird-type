@@ -852,4 +852,4 @@ function renderSvg(charSpec: CharSpec, ux: number[], uy: number[], radii: Radii 
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none" xmlns="http://www.w3.org/2000/svg">\n<path d="${d}" fill="black"/>\n</svg>\n`;
 }
 
-export { RADII, makeMapper, renderSvg, resolveShape };
+export { RADII, renderSvg };

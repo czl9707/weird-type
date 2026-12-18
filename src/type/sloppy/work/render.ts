@@ -18,10 +18,10 @@
 // size (u = m / mMax) — nothing ever drops below its base radius. The
 // boundary progression follows the obese quadratic.
 
-export type Dir = 'CW' | 'CCW';
-export type SloppyNode = { col: number; row: number; dir: Dir };
-export type SloppyCharSpec = SloppyNode[][];
-export type Circle = { col: number; row: number; key: string; x: number; y: number; r: number };
+type Dir = 'CW' | 'CCW';
+type SloppyNode = { col: number; row: number; dir: Dir };
+type SloppyCharSpec = SloppyNode[][];
+type Circle = { col: number; row: number; key: string; x: number; y: number; r: number };
 
 const TWO_PI = Math.PI * 2;
 const EPS = 1e-6;
@@ -76,7 +76,7 @@ function getCircleAt(circles: Circle[], col: number, row: number): Circle | null
   return circles.find((c) => c.col === col && c.row === row) ?? null;
 }
 
-export function compileClosedLoop(nodes: SloppyNode[], circles: Circle[]) {
+function compileClosedLoop(nodes: SloppyNode[], circles: Circle[]) {
   if (!nodes || nodes.length < 2) return { valid: false, d: '', arcs: [] as unknown[] };
 
   // a loop that visits one circle twice is the circle itself
