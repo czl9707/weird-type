@@ -1,19 +1,13 @@
 // The obese reactive-grid scene, shared by the hero page's cursor plate and
 // the home card's scripted round: the deflected boundary tables (quadratic
 // progression), the pose cache, and the ink/hairline re-render per pose.
-// Markup lives in components/ObesePlate.astro; this module is renderer- and
-// grid-agnostic — every knob arrives as a parameter, nothing reads CSS.
+// Markup lives in components/ObesePlate.astro, SSR helpers in ssr.ts; this
+// module is renderer- and grid-agnostic — every knob arrives as a
+// parameter, nothing reads CSS.
 import { renderSvg } from "@/type/obese/work/render.ts";
 import specJson from "@/type/obese/work/spec.json";
 
 const spec = specJson as Record<string, any>;
-
-const UNIFORM = spec.grids["uniform-grid"];
-
-// ink path of one char on the uniform reference grid
-export function obeseGlyphD(ch: string): string {
-    return renderSvg(spec.chars[ch], UNIFORM.x, UNIFORM.y).match(/ d="([^"]+)"/)![1];
-}
 
 // Deflected obese lattices — the quadratic progression the reactive grid
 // drives: o in [-1, 1] bunches the five cells toward the start (o < 0) or
@@ -34,15 +28,6 @@ export function obeseProgression(o: number, total: number, xMax: number, n = 150
 export function obeseHairD(ux: number[], uy: number[]): string {
     return ux.slice(1, -1).map((x) => `M${x} 0V900`).join("")
         + uy.slice(1, -1).map((y) => `M0 ${y}H600`).join("");
-}
-
-// Glyph ink + interior hairlines at a deflected pose — the SSR rest state
-// and the client engine's apply() share this one path.
-export function obesePose(ch: string, qx: number, qy: number, xMax: number): { d: string; hair: string } {
-    const ux = obeseProgression(qx, 600, xMax);
-    const uy = obeseProgression(-qy, 900, xMax);
-    const d = renderSvg(spec.chars[ch], ux, uy).match(/ d="([^"]+)"/)![1];
-    return { d, hair: obeseHairD(ux, uy) };
 }
 
 // the home card rests at the left-bottom pose — the engine's scripted pass

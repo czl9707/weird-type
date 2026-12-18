@@ -20,7 +20,14 @@ re-render, cursor binding) lives in `src/type/obese/work/scene.ts` and is
 shared with the home plate card — the card passes the same engine a smaller
 `xMax` and a scripted round instead of the cursor. The plate markup itself
 (hero 4×7 and card 1×5) renders through
-`src/type/obese/components/ObesePlate.astro`.
+`src/type/obese/components/ObesePlate.astro`, and the home card is
+`components/PlateCard.astro`.
+
+Every type keeps the same interface: `work/scene.ts` (the client engine,
+shared by its hero page and home card), `work/ssr.ts` (server-side glyph
+helpers), `components/<Name>Plate.astro` (the plate markup both surfaces
+render through) and `components/PlateCard.astro` (the home index card).
+Keep new types on this shape.
 
 ## Core (necessary)
 

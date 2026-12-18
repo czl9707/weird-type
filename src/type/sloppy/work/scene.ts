@@ -37,6 +37,44 @@ export interface SloppyRippleScene {
     layout(): void;
 }
 
+// cell extraction over the plate markup SloppyPlate.astro ships: one .PCell
+// wrapper per glyph carrying data-cols and its own svg
+export function sloppyBoxes(root: HTMLElement): SloppyBox[] {
+    return Array.from(root.querySelectorAll<HTMLElement>(".PCell[data-ch]")).map((el) => {
+        const ch = el.dataset.ch as string;
+        const svg = el.firstElementChild as SVGSVGElement;
+        return {
+            ch,
+            cols: Number(el.dataset.cols),
+            el: svg.querySelector(".ink") as SVGPathElement,
+            svg,
+        };
+    });
+}
+
+// scene bound to a SloppyPlate root: the sheet svg and glyph cells the
+// component ships, pitch from the first glyph cell (its svg spans
+// cols × pitch)
+export function createSloppyScene(root: HTMLElement, opts: {
+    speed: number;   // wave front, px/s
+    decay: number;   // amplitude falloff, 1/s
+    life: number;    // s before a ripple is cut off
+    maxRipples?: number;
+    decorate?(g: SVGGElement, geo: { pitch: number; origin: { x: number; y: number }; width: number; height: number }): void;
+}): SloppyRippleScene {
+    const sheet = root.querySelector<SVGSVGElement>(".SheetBg")!;
+    const boxes = sloppyBoxes(root);
+    return createRippleScene({
+        sheet,
+        boxes,
+        geometry: () => {
+            const r = boxes[0].svg.getBoundingClientRect();
+            return r.width / boxes[0].cols;
+        },
+        ...opts,
+    });
+}
+
 export function createRippleScene(opts: {
     sheet: SVGSVGElement;
     boxes: SloppyBox[];
