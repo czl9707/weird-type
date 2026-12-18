@@ -1,6 +1,4 @@
 ---
-// Draggable metrics card: a titled key/value table. Position it with the
-// `style` prop like the plate cards do; drag chrome comes from cards.css.
 import Typography from "./Typography.astro";
 
 const { style, title = "METRICS / UNITS", rows } = Astro.props as {
@@ -30,7 +28,6 @@ const { style, title = "METRICS / UNITS", rows } = Astro.props as {
         padding: 0.3rem 0.6rem;
         letter-spacing: 0.08em;
     }
-    /* the metrics table stays in the cards' small mono register */
     .CardMetrics .Typography { font-size: 0.7rem; }
     .CardMetrics .CardRow {
         display: flex;

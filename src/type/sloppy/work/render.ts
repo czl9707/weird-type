@@ -3,29 +3,20 @@
 // Tangent-arc renderer for the sloppy type.
 //
 // Spec model: char = [loop, ...], loop = [{ col, row, dir }, ...] — closed
-// node loops on a lattice of circles. Every consecutive pair of nodes joins
-// by the exact bitangent line under their wrap directions, and each node
-// carries a circular arc from its incoming tangent point to its outgoing
-// one; a loop compiles to one path. A loop drawn inside another loop
-// subtracts: the char's loops render as ONE path with fill-rule="evenodd",
-// so containment alone punches the hole — no color, no flag. (Compositing
+// node loops on a lattice of circles. Consecutive nodes join by the exact
+// bitangent line under their wrap directions; each node carries its circular
+// arc from the incoming tangent point to the outgoing one. A loop drawn
+// inside another subtracts: the loops render as ONE path with
+// fill-rule="evenodd", so containment alone punches the hole. (Compositing
 // several antialiased shapes multiplies coverages at shared edges and
 // produces gray ghost hairlines at fractional display scales.)
 //
-// Grid model: the grid is CELLS — boundaries xs/ys (strictly increasing,
-// spanning the box edge to edge) define the cells, and each cell holds one
-// circle at its center, radius factor × min(cell width, cell height). The
-// rules to draw are the interior boundaries (the grid shows bounding boxes,
-// obese-style), never the circle-center axes. At max scaling the edge
-// circles touch the box border (scale ceiling 0.48 < 0.5 leaves a hair of
-// clearance). Validity: adjacent centers sit d = (w_i + w_j)/2 apart while
-// r_i + r_j ≤ 0.48·(w_i + w_j) = 0.96·d, so no pair ever overlaps or
-// degenerates the bitangent. Emphasis is enlarge-only: each circle's scale
-// interpolates from factor toward R_MAX weighted by its relative cell size
-// (u = m / mMax) — big cells fatten first, uniform cells grow uniformly,
-// nothing ever drops below its base radius. The boundary progression
-// follows the obese quadratic ((N + i·step)², fattest cells on the side
-// away from the cursor).
+// Grid: boundary arrays xs/ys (strictly increasing, edge to edge) define
+// cells, one circle per cell at its center, r = factor × min(cell w, h).
+// The rules to draw are the interior cell boundaries, never the
+// circle-center axes. Emphasis is enlarge-only, weighted by relative cell
+// size (u = m / mMax) — nothing ever drops below its base radius. The
+// boundary progression follows the obese quadratic.
 
 export type Dir = 'CW' | 'CCW';
 export type SloppyNode = { col: number; row: number; dir: Dir };
@@ -40,7 +31,7 @@ const EPS = 1e-6;
 // leaving a margin at every factor/emphasis setting
 export const R_MAX = 0.48;
 
-// obese progression constants (tuned: N=150, X_MAX=40 — see obese render hero)
+// obese quadratic constants
 const N0 = 150;
 const X_MAX = 40;
 export const CHAR_ROWS = 4;
@@ -48,8 +39,8 @@ export const CHAR_ROWS = 4;
 type Pt = { x: number; y: number };
 
 // exact bitangent of two circles under wrap dirs s = ±1 (CW = 1): the line
-// touching both circles so that a path wrapping c1 CW / c2 CCW stays on-in /
-// on-out. Valid iff |r2·s2 − r1·s1| < d; at contact the tangent degenerates.
+// touching both circles so a path wrapping c1 CW / c2 CCW stays on-in /
+// on-out. Valid iff |r2·s2 − r1·s1| < d; at contact it degenerates.
 function computeBitangent(c1: Circle, dir1: Dir, c2: Circle, dir2: Dir) {
   const dx = c2.x - c1.x;
   const dy = c2.y - c1.y;
@@ -85,7 +76,6 @@ function getCircleAt(circles: Circle[], col: number, row: number): Circle | null
   return circles.find((c) => c.col === col && c.row === row) ?? null;
 }
 
-// one closed node loop → path d, or !valid when any bitangent degenerates
 export function compileClosedLoop(nodes: SloppyNode[], circles: Circle[]) {
   if (!nodes || nodes.length < 2) return { valid: false, d: '', arcs: [] as unknown[] };
 
@@ -170,7 +160,6 @@ export function compileClosedLoop(nodes: SloppyNode[], circles: Circle[]) {
   return { valid: true, isSingleCircle: false, d: cmds.join(' '), edges: [] as unknown[], arcs };
 }
 
-// all loop d strings for one char, empty when any loop fails to compile
 export function compileChar(charSpec: SloppyCharSpec, circles: Circle[]): { valid: boolean; ds: string[] } {
   const ds: string[] = [];
   for (const nodes of charSpec) {
@@ -181,7 +170,7 @@ export function compileChar(charSpec: SloppyCharSpec, circles: Circle[]): { vali
   return { valid: true, ds };
 }
 
-// char col extent: highest node col + 1 (M/W 5, most 4)
+// char col extent: highest node col + 1 (M/W span 5, most 4)
 export function extentOf(charSpec: SloppyCharSpec): number {
   let maxCol = 0;
   for (const nodes of charSpec) for (const n of nodes) if (n.col > maxCol) maxCol = n.col;
@@ -197,10 +186,9 @@ function checkBoundaries(lines: number[], name: string): void {
 }
 
 // warped grid boundaries [0..total] for `cols` cells: quadratic weights
-// (N + i·step)² normalized to total; |off| in [0, 1] sets the step (0 =
-// uniform), and off > 0 reverses the weights so the fattest cells land on
-// the side away from the cursor's side — traced from the obese code, not
-// its comments. Returns cols + 1 boundaries spanning [0, total].
+// (N + i·step)² normalized to total; |off| sets the step (0 = uniform), and
+// off > 0 reverses the weights so the fattest cells land on the side away
+// from the cursor. Returns cols + 1 boundaries spanning [0, total].
 export function makeLattice(cols: number, off: number, warp: number, total: number): number[] {
   if (!Number.isInteger(cols) || cols < 1) throw new Error('lattice cols: need >= 1');
   if (!Number.isFinite(off) || off < -1 || off > 1) throw new Error('lattice offset out of [-1, 1]: ' + off);
@@ -215,11 +203,9 @@ export function makeLattice(cols: number, off: number, warp: number, total: numb
   return b;
 }
 
-// one circle per grid cell, centered in it: r = factor × min(cell width,
-// cell height), emphasis enlarging toward R_MAX weighted by relative cell
-// size (enlarge only — the scale never drops below the base factor). The
-// scale ceiling keeps every circle inside its own cell (≤ 0.48 < 0.5 of it)
-// and every adjacent pair valid.
+// one circle per grid cell: r = factor × min(cell width, cell height),
+// emphasis enlarging toward R_MAX weighted by relative cell size (enlarge
+// only — the scale never drops below the base factor)
 export function makeLatticeCircles(xs: number[], ys: number[], factor: number, emphasis: number): Circle[] {
   checkBoundaries(xs, 'xs');
   checkBoundaries(ys, 'ys');

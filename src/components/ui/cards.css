@@ -1,7 +1,3 @@
-/* Draggable overlay card chrome shared by the type pages. The card bodies
-   live in PhraseCard / MetricsCard; this file carries only what the drag
-   interaction and the card chrome need. */
-
 .PlateWrap { position: relative; }
 
 .Draggable {

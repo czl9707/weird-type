@@ -1,13 +1,4 @@
 ---
-// The index — one card per typeface in two columns, each plate a mini
-// version of its hero scene. Hover flips the card to the face's opposite
-// theme and replays the hero motion once.
-//
-// This file owns only the shared card chrome: the shell (.Plate — height,
-// borders, background), the palette-flip plumbing the cards' hover rules
-// plug into, and one line per typeface below. Everything type-specific —
-// markup, colors, motion — ships from the type's own PlateCard under
-// src/type/<name>/components/.
 import ObesePlateCard from "@/type/obese/components/PlateCard.astro";
 import SloppyPlateCard from "@/type/sloppy/components/PlateCard.astro";
 
@@ -35,7 +26,6 @@ const cards = [
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
-        /* one shared card height for every plate, real and dummy alike */
         box-sizing: border-box;
         height: 17rem;
         padding: 1.5rem 2rem;
@@ -50,10 +40,9 @@ const cards = [
         --border: 1px solid rgb(var(--color-primary-foreground) / 0.75);
         --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.5);
     }
-    /* color motion: hover flips the card's local palette to the face's
-       opposite theme, animated independently of the shape animations.
-       Everything inside re-resolves from the two tokens, so bg, ink,
-       hairline strokes, rules and dots all travel together. */
+    /* hover flips the card's palette; children re-resolve from the two
+       tokens, so bg, ink, strokes, rules and dots travel together —
+       independent of the shape animations */
     .Plate {
         background-color: rgb(var(--color-primary-background));
         transition: background-color var(--transition-short) var(--ease-out-soft);

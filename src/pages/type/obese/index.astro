@@ -9,16 +9,14 @@ import ObesePlate from "@/type/obese/components/ObesePlate.astro";
 import PhraseCard from "@/components/ui/PhraseCard.astro";
 import MetricsCard from "@/components/ui/MetricsCard.astro";
 import { obeseGlyphD } from "@/type/obese/work/ssr.ts";
+import { RADII } from "@/type/obese/work/render.ts";
 import "@/type/obese/work/theme.css";
 import "@/components/ui/cards.css";
 
-// Single char inline in a mono text run — ink only, no construction grid.
 function glyphSvg(ch: string) {
     return `<svg class="tglyph" viewBox="0 0 600 900"><path class="ink" d="${obeseGlyphD(ch)}"/></svg>`;
 }
 
-// 4 rows x 7 columns on the 13-track plate grid — the core 3x5 carries
-// OBESETYPE, the ring rows and edge columns stay vacant patterns.
 const ROWS: string[][] = (() => {
     const out: string[][] = [];
     for (let r = 0; r < 4; r++) {
@@ -65,7 +63,7 @@ const ROWS: string[][] = (() => {
             ["canvas", "600 × 900"],
             ["grid", "5 × 5"],
             ["unit", "120 × 180"],
-            ["radii", "S 30 · L 100"],
+            ["radii", `S ${RADII.S} · L ${RADII.L}`],
         ]} />
     </Container>
 
@@ -79,14 +77,7 @@ const ROWS: string[][] = (() => {
 </script>
 
 <script>
-    // Cursor-reactive plate (validated in the work/ prototype rounds): the five column
-    // widths follow the quadratic progression (N + i*x)^2, i = 0..4, normalized to the
-    // 600-unit canvas; rows use the same progression scaled to 900. The cursor offset
-    // from the plate center sets x linearly in [0, xMax] (uniform at center, the tuned
-    // look at the edges) and reverses the progression on the far side, so the type
-    // swells away from the cursor. Screen y points down, hence the sign flip on y.
-    // The engine lives in work/scene.ts; this page binds it at xMax 40 — the hero
-    // deflects harder than the home card.
+    // bound at xMax 40 — the hero deflects harder than the home card (30)
     import { createObeseScene, bindObeseCursor } from "@/type/obese/work/scene.ts";
 
     const plate = document.querySelector<HTMLElement>(".Plate")!;
@@ -101,10 +92,9 @@ const ROWS: string[][] = (() => {
     .Plate {
         display: flex;
         flex-direction: column;
-        /* Hero fills the first screen exactly: viewport minus the rendered header. */
+        /* first screen exactly: viewport minus the header band (0.6x) + its rules */
         min-height: calc(100svh - var(--size-header-height) * 0.6 - 2px);
-        /* each container draws only its bottom rule (primary level, like the header's);
-           the header's bottom rule is the top edge. Rules inside the container stay secondary. */
+        /* top edge is the header's bottom rule; container draws only its bottom */
         border-bottom: var(--border);
     }
     .Plate :global(.CellGrid) {
@@ -114,7 +104,6 @@ const ROWS: string[][] = (() => {
 </style>
 
 <style is:global>
-    /* single char inline in a mono text run; shares the line's height */
     svg.tglyph { display: inline-block; height: 1.05em; width: auto; vertical-align: -0.18em; }
     svg.tglyph .ink { fill: rgb(var(--color-primary-foreground)); }
 </style>

@@ -1,9 +1,7 @@
 ---
-// Left/right tuning-section structure shared by the type pages: section head
-// rule + label, content-sized preview wall, control rail. The proportion is
-// locked by one JS constant — RAIL_MIN_REM in src/scripts/specimen-rail.ts —
-// which sets the rail's floor here and is what every wall script measures,
-// so all types share the same preview/rail split.
+// Preview/rail proportion is locked by one JS constant — RAIL_MIN_REM in
+// src/scripts/specimen-rail.ts: it sets the rail floor here and is what the
+// wall scripts measure.
 import { RAIL_MIN_REM } from "@/scripts/specimen-rail.ts";
 import CenterBand from "@/components/ui/CenterBand.astro";
 const { label } = Astro.props as { label: string[] };
@@ -29,10 +27,8 @@ const { label } = Astro.props as { label: string[] };
         margin: 0 auto;
     }
 
-    /* preview shrinks to its exact track sum (the wall scripts set it), the
-       panel takes everything left — the panel's left rule always touches the
-       last glyph. The rail's left rule runs e2e from the head rule down to
-       the bottom rule. */
+    /* the preview column sizes to max-content because the wall scripts set the
+       preview's exact track width — without them this grid collapses */
     .GlyphSpecimenLayoutBody {
         display: grid;
         grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
@@ -44,7 +40,6 @@ const { label } = Astro.props as { label: string[] };
     }
 
     .GlyphSpecimenLayoutRail {
-        /* the floor comes from RAIL_MIN_REM via the inline style above */
         border-left: var(--border);
     }
     .GlyphSpecimenLayoutPanel {
@@ -53,8 +48,6 @@ const { label } = Astro.props as { label: string[] };
         padding: 1.25rem;
     }
 
-    /* small screens: the rail stacks above the wall and sticks below the page
-       header while the wall scrolls past underneath */
     @media (--smaller-than-sm) {
         .GlyphSpecimenLayoutBody { grid-template-columns: 1fr; }
         .GlyphSpecimenLayoutRail {

@@ -1,6 +1,4 @@
 ---
-// Hero stage — the catalog owns the first screen, exactly like a type
-// page's hero plate.
 import Catalog from "./Catalog.astro";
 ---
 
@@ -11,8 +9,7 @@ import Catalog from "./Catalog.astro";
 
 <style is:global>
     .HeroStage {
-        /* one header band sits above; the stage owns the rest of the first
-           screen, exactly like a type page's hero plate */
+        /* one header band above; the stage fills the rest of the first screen */
         --head: calc(var(--size-header-height) * 0.6 + 1px);
         height: calc(100svh - var(--head));
         /* redeclare the border tokens: declared at body they substitute with

@@ -1,10 +1,7 @@
 ---
-// The obese plate grid: glyph cells on a 13-track lattice (cell tracks with
-// 0.6rem gap tracks between), dot-pattern cells in every vacant lattice
-// position, and full-span rules at every interior track edge. The hero
-// page's OBESE TYPE plate and the home card's single OBESE row render
-// through this one component, so markup, SSR rest poses and the static
-// rules can't drift. The client engine lives in work/scene.ts.
+// The obese plate grid. The hero plate and the home card's OBESE row render
+// through this one component, so markup, SSR rest poses and the static rules
+// can't drift. The client engine lives in work/scene.ts.
 import { obesePose } from "@/type/obese/work/ssr.ts";
 
 interface Props {
@@ -18,9 +15,7 @@ interface Props {
     // extend the pattern lattice one step past the char rows (the home
     // card's margins carry patterns)
     extend?: boolean;
-    // SSR rest pose for the cells' ink + construction hairlines (default:
-    // uniform grid)
-    rest?: { qx: number; qy: number; xMax: number };
+    rest?: { qx: number; qy: number; xMax: number }; // SSR rest pose
     class?: string;
 }
 
@@ -33,8 +28,6 @@ function cellSvg(ch: string) {
 
 const trackCount = rowTracks.trim().split(/\s+/).length;
 
-// pattern lattice: every second track across the char rows (one step past
-// each edge when extended); vacant positions become dot patterns
 const minRow = Math.max(1, rowStart - (extend ? 2 : 0));
 const maxRow = rowStart + 2 * (rows.length - 1) + (extend ? 2 : 0);
 const minCol = Math.max(1, colStart - (extend ? 2 : 0));
@@ -70,7 +63,6 @@ for (let r = minRow; r <= maxRow; r += 2) {
         background-image: radial-gradient(rgb(var(--color-primary-foreground) / 0.22) 1px, transparent 1px);
         background-size: 10px 10px;
     }
-    /* full-span rule elements: every grid line is one element, drawn end to end */
     .CellGrid i.RuleV { width: 0; border-left: var(--border-secondary); }
     .CellGrid i.RuleH { height: 0; border-top: var(--border-secondary); }
     .CellGrid i.RuleV, .CellGrid i.RuleH { pointer-events: none; }

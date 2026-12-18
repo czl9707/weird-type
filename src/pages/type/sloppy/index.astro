@@ -17,12 +17,8 @@ import "@/type/sloppy/work/theme.css";
 import "@/components/ui/cards.css";
 
 const ROW_TEXT = ["SLOPPY", "TYPE"];
-// the merged char area: one shared pitch grid, both text rows divide into
-// ROW_CELLS equal tracks (SLOPPY fills 24, TYPE 16 + 4 vacant each side)
 const ROW_CELLS = 24;
 
-// second row carries four empty cell columns on each side, so both rows sit
-// on the same 24-track grid; empty columns hold their track, no svg
 const PLATE_ROWS: { ch: string; cols: number }[][] = ROW_TEXT.map((word, idx) => {
   const lead = idx === 1 ? 4 : 0;
   const cells: { ch: string; cols: number }[] = lead ? [{ ch: "", cols: lead }] : [];
@@ -40,8 +36,7 @@ const PLATE_ROWS: { ch: string; cols: number }[][] = ROW_TEXT.map((word, idx) =>
 if (PLATE_ROWS[0].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error("SLOPPY should span " + ROW_CELLS + " cells");
 if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error("TYPE + side cols should span " + ROW_CELLS + " cells");
 
-// favicon: the O under the left-bottom bias (fat left + fat bottom circles)
-// at the hero's rest radius
+// the O at the hero's rest radius
 function faviconSvg() {
     const cols = extentOf(spec["O"]);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cols} ${CHAR_ROWS}"><style>path{fill:#e6dbce}@media (prefers-color-scheme:light){path{fill:#212529}}</style><path d="${sloppyFaviconD("O")}" fill-rule="evenodd"/></svg>`;
@@ -90,29 +85,18 @@ function faviconSvg() {
 </Layout>
 
 <script>
-    // One continuous construction sheet under the whole plate — the same pitch
-    // rhythm as the char area, rules and circles at every cell center across
-    // all vacant space — and the ripple travels that full sheet. The plate
-    // locks its load-time track widths, so a smaller screen crops the sheet
-    // instead of shrinking the type.
-    //
-    // Cursor movement drops ripples on the surface: every SWELL_DIST of
-    // travel spawns one ripple at the cursor; each ripple is an expanding
-    // ring that thins the circle radii as its front passes, decaying with
-    // age. The scene (work/scene.ts) owns the physics and the sheet build;
-    // this file owns the page bindings, the trigger, and the knobs.
+    // the plate locks its load-time track widths, so a smaller screen crops
+    // the sheet instead of shrinking the type
     import { createSloppyScene } from "@/type/sloppy/work/scene.ts";
     import { CHAR_ROWS } from "@/type/sloppy/work/render.ts";
 
-    const SPEED = 280;   // wave front, px/s
-    const DECAY = 1.1;   // amplitude falloff, 1/s
-    const LIFE = 4;      // s, exp(-DECAY·LIFE) < 0.02 — safe to cut off
-    const SWELL_DIST = 130;  // px of cursor travel between ripple spawns
-    const SWELL_EVERY = 0.22; // s minimum between spawns: a fast sweep crosses
-    // SWELL_DIST several times per frame, so distance alone can spawn a burst
-    // of ripples at once and evict in-flight ones from the cap — every spawn
-    // drops the oldest instantly, visible as a ripple popping out mid-flight.
-    // Time-gating spaces the spawns.
+    const SPEED = 280;   // px/s
+    const DECAY = 1.1;   // 1/s
+    const LIFE = 4;      // s: exp(-DECAY·LIFE) < 0.02 — safe to cut off
+    const SWELL_DIST = 130;  // px of cursor travel per spawn
+    const SWELL_EVERY = 0.22; // s min between spawns: a fast sweep crosses
+    // SWELL_DIST several times per frame, so distance alone burst-spawns and
+    // evicts in-flight ripples (each spawn drops the oldest, visible mid-flight)
     const TRACKS = 24;
     const NS = "http://www.w3.org/2000/svg";
 
@@ -125,7 +109,6 @@ function faviconSvg() {
             const { pitch, origin, width, height } = geo;
             const kx0 = Math.ceil(-origin.x / pitch - 1e-6), kx1 = Math.floor((width - origin.x) / pitch + 1e-6);
             const ky0 = Math.ceil(-origin.y / pitch - 1e-6), ky1 = Math.floor((height - origin.y) / pitch + 1e-6);
-            // whisper dotted grid across the whole sheet
             const gridEl = document.createElementNS(NS, "path");
             gridEl.setAttribute("class", "whisperline");
             gridEl.setAttribute("vector-effect", "non-scaling-stroke");
@@ -134,8 +117,6 @@ function faviconSvg() {
             for (let l = ky0; l <= ky1; l++) d += `M0 ${origin.y + l * pitch}H${width}`;
             gridEl.setAttribute("d", d);
             g.appendChild(gridEl);
-            // dotted bounding rules at the char rect edges, running edge to
-            // edge of the sheet
             const frameEl = document.createElementNS(NS, "path");
             frameEl.setAttribute("class", "dotline");
             frameEl.setAttribute("vector-effect", "non-scaling-stroke");
@@ -174,10 +155,9 @@ function faviconSvg() {
     .Plate {
         display: flex;
         flex-direction: column;
-        /* Hero fills the first screen exactly: viewport minus the rendered header. */
+        /* first screen exactly: viewport minus the header band (0.6x) + its rules */
         min-height: calc(100svh - var(--size-header-height) * 0.6 - 2px);
-        /* each container draws only its bottom rule (primary level, like the header's);
-           the header's bottom rule is the top edge. Rules inside the container stay secondary. */
+        /* top edge is the header's bottom rule; container draws only its bottom */
         border-bottom: var(--border);
     }
     .Plate :global(.CharGrid) {
@@ -187,10 +167,9 @@ function faviconSvg() {
 </style>
 
 <style is:global>
-    /* sheet decoration drawn by the scene's decorate hook (client DOM) */
+    /* decorate-hook elements are client DOM: astro scope can't reach them */
     svg.SheetBg .dotline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-frame)); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
     svg.SheetBg .whisperline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-whisper)); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
-    /* single char inline in a mono text run; shares the line's height */
     svg.tglyph { display: inline-block; height: 1.05em; width: auto; vertical-align: -0.18em; }
     svg.tglyph .ink { fill: rgb(var(--color-primary-foreground)); }
 </style>

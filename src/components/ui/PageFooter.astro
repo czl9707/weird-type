@@ -1,10 +1,6 @@
 ---
-// Site footer: the centered colophon band (links + copyright, the type
-// pages' joke above it) with the wordmark band below: the belt numeral's
-// treatment (dotted shadow behind an outline cutout, as SVG text:
-// textLength pins the run, the viewBox edges do the cropping: a fifth of
-// the first W and last E past the side rules, 22% of the caps cut at the
-// bottom). Responsive without script.
+// Wordmark crop constants: SIDE_CROP puts a fifth of the first W and last E
+// past the side rules; BOTTOM_KEEP cuts 22% of the caps at the bottom.
 import CenterBand from "@/components/ui/CenterBand.astro";
 import Container from "@/components/ui/Container.astro";
 const { main, note } = Astro.props;
@@ -69,8 +65,7 @@ const PITCH = 3.3 / UNIT_PX;
         font-family: var(--typography-body1-fontFamily);
         font-weight: 700;
     }
-    /* the cutout: background fill + ink stroke, the belt number's treatment;
-       non-scaling-stroke keeps the stroke at screen px inside the scaled svg */
+    /* non-scaling-stroke keeps the stroke at screen px inside the scaled svg */
     .WordCut {
         fill: rgb(var(--color-primary-background));
         stroke: rgb(var(--color-primary-foreground));

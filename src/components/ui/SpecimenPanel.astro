@@ -1,8 +1,6 @@
 ---
-// Control-rail content shared by the type specimen sections: the Cell
-// Hairline switch, the Uniform / Left Bottom / Right Top presets, and the
-// range fields. Sections bind their state logic by data-k / data-out /
-// data-preset, so this stays purely presentational.
+// Presentational only: section scripts bind the state logic through the
+// data-k / data-out / data-preset attributes.
 import Typography from "./Typography.astro";
 
 interface Field {
@@ -105,8 +103,6 @@ const { fields } = Astro.props as { fields: Field[] };
         margin: 0.25rem 0 0;
     }
 
-    /* small screens: the shared rail stacks above the wall and the panel packs
-       its controls two columns wide */
     @media (--smaller-than-sm) {
         .SpecimenSwitchRow { grid-column: 1 / -1; margin: 0; }
         .SpecimenPresetsRow { display: none; }

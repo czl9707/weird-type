@@ -1,22 +1,13 @@
-// The sloppy ripple scene, shared by the type page's cursor sheet and the
-// home card's scripted round: one full-bleed sheet of hairline circles on
-// the mark's own pitch, and the mark's glyph paths recompiled live as
-// expanding rings thin the circle radii. The sheet is the glyph lattice
-// extended past the sheet's edges, so sheet circles and glyph circles sit
-// on one continuous grid. Glyphs compile in their unit space — the SSR rest
-// state and the engine's renders share one path.
-//
-// All knobs arrive as parameters; nothing reads CSS. Triggers are the
-// caller's: spawnAt(x, y) in sheet pixel coordinates (the type page spawns
-// on cursor travel, the card on a scripted two-ripple round). Resize
-// re-layouts the sheet here.
+// Sloppy ripple scene, shared by the type page's cursor sheet and the home
+// card's scripted round. All knobs arrive as parameters; nothing reads CSS.
+// spawnAt(x, y) takes sheet pixel coordinates; resize re-layouts the sheet.
 import { makeLattice, makeLatticeCircles, compileChar, CHAR_ROWS, R_MAX } from "./render.ts";
 import specJson from "./spec.json";
 
 const spec = specJson as Record<string, any>;
 
-// rest state sits at the R_MAX ceiling; passing waves shrink each circle
-// toward this floor, so ripples read as dips in the ink
+// the rest state sits at the R_MAX ceiling; passing waves shrink each circle
+// toward this floor
 export const WAVE_MIN = 0.2;
 
 export interface SloppyBox {
@@ -32,13 +23,10 @@ export interface SloppyBox {
 }
 
 export interface SloppyRippleScene {
-    // spawn a ripple at sheet pixel coordinates
     spawnAt(x: number, y: number): void;
     layout(): void;
 }
 
-// cell extraction over the plate markup SloppyPlate.astro ships: one .PCell
-// wrapper per glyph carrying data-cols and its own svg
 export function sloppyBoxes(root: HTMLElement): SloppyBox[] {
     return Array.from(root.querySelectorAll<HTMLElement>(".PCell[data-ch]")).map((el) => {
         const ch = el.dataset.ch as string;
@@ -52,9 +40,7 @@ export function sloppyBoxes(root: HTMLElement): SloppyBox[] {
     });
 }
 
-// scene bound to a SloppyPlate root: the sheet svg and glyph cells the
-// component ships, pitch from the first glyph cell (its svg spans
-// cols × pitch)
+// scene bound to a SloppyPlate root
 export function createSloppyScene(root: HTMLElement, opts: {
     speed: number;   // wave front, px/s
     decay: number;   // amplitude falloff, 1/s
@@ -75,14 +61,11 @@ export function createSloppyScene(root: HTMLElement, opts: {
     });
 }
 
-export function createRippleScene(opts: {
+function createRippleScene(opts: {
     sheet: SVGSVGElement;
     boxes: SloppyBox[];
-    // lattice pitch in px — the type page locks it to the char area's track
-    // width, the card to the mark's char-unit
-    geometry(): number;
-    // extra sheet decoration under the circles (the type page's whisper
-    // grid + dotted frame); receives the resolved lattice geometry
+    geometry(): number; // lattice pitch in px
+    // sheet decoration drawn under the circles; receives the resolved lattice geometry
     decorate?(g: SVGGElement, geo: { pitch: number; origin: { x: number; y: number }; width: number; height: number }): void;
     speed: number;   // wave front, px/s
     decay: number;   // amplitude falloff, 1/s
@@ -95,11 +78,8 @@ export function createRippleScene(opts: {
 
     let pitch = 0;
     let origin = { x: 0, y: 0 };
-    // sheet circle centers + elements, resolved at layout; radii are
-    // computed per render from the ripple state
     let bgPos: { x: number; y: number }[] = [];
     let bgEls: SVGCircleElement[] = [];
-    // glyph box origins in sheet px, resolved at layout
     let boxPos: { x: number; y: number }[] = [];
 
     function layout() {
@@ -119,7 +99,7 @@ export function createRippleScene(opts: {
         const g = document.createElementNS(NS, "g");
         if (opts.decorate) opts.decorate(g, { pitch, origin, width: sr.width, height: sr.height });
         // circles kept while they intersect the sheet at all (center within
-        // one radius of the edge), so cells clipped by the frame keep their
+        // one radius past the edge), so cells clipped by the frame keep their
         // circles and the grid reads as continuing past the crop
         bgPos = []; bgEls = [];
         const kx0 = Math.ceil(-origin.x / pitch - 1e-6), kx1 = Math.floor((sr.width - origin.x) / pitch + 1e-6);

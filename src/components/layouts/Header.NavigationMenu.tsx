@@ -8,7 +8,7 @@ export default function HeaderNavigationMenu({
 }: {
     content?: React.ReactNode;
     label?: React.ReactNode;
-    children: any[] // for astro typescript
+    children: any[] // Astro passes children through this prop
 }) {
     return (
         <NavigationMenu.Root>

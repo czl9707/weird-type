@@ -3,10 +3,8 @@ import Container from "@/components/ui/Container.astro";
 import ThemeToggle from "@/components/layouts/ThemeToggle.astro";
 
 interface Props {
-    /** "full": edge-to-edge band for pages with no centered column. */
     variant?: "full";
-    /** variant "full" only: x position of the page's primary vertical, repeated
-        through the band so the line below runs unbroken from the viewport top. */
+    /** variant "full" only: x position of the page's primary vertical */
     ruleAt?: string;
 }
 
@@ -68,8 +66,8 @@ const full = variant === "full";
         justify-content: space-between;
         padding-inline: 1rem;
     }
-    /* full variant: there is no column to continue, so the band spans the
-       viewport and repeats the page's own primary vertical instead of ±600px */
+    /* full variant: no column to continue, so the band spans the viewport and
+       repeats the page's own primary vertical instead of ±600px */
     .TopBar.Full .SplitRule {
         position: absolute;
         top: 0;
@@ -83,10 +81,9 @@ const full = variant === "full";
         display: flex;
         align-items: center;
         justify-content: space-between;
-        /* the gutters of the panes below: poster column at 3rem */
+        /* matches the poster column gutter of the panes below */
         padding-inline: 3rem;
     }
-    /* stacked layout: the split vertical stops existing, so it stops piercing */
     @media (--smaller-than-md) {
         .TopBar.Full .SplitRule { display: none; }
     }

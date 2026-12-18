@@ -1,9 +1,8 @@
 ---
 // The sloppy plate: glyph rows on one shared pitch grid with the full-bleed
-// circle sheet behind them. The hero page's plate and the home card's
-// wordmark band render through this one component, so markup, SSR rest
-// state and the sheet can't drift. The ripple engine lives in
-// work/scene.ts — createSloppyScene binds a root of this markup.
+// circle sheet behind them. The hero plate and the home card's wordmark band
+// render through this one component, so markup, SSR rest state and the sheet
+// can't drift. The ripple engine lives in work/scene.ts.
 import { sloppyCharSvg } from "../work/ssr.ts";
 
 interface Props {

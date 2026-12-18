@@ -1,15 +1,9 @@
 ---
-// The home index card for obese: a mini hero plate — one OBESE row on the
-// 13-track grid — that replays the hero motion once per hover. The shared
-// card chrome (.Plate shell, borders, height, palette flip plumbing) lives
-// in the home PlatesGrid; everything type-specific ships from here.
 import ObesePlate from "./ObesePlate.astro";
 import { OBESE_CARD_REST } from "../work/scene.ts";
 ---
 
 <a class="Plate Tf TfObese" {...Astro.props}>
-    {/* the card rests at the left-bottom pose — the scripted pass below
-        starts and ends there */}
     <ObesePlate
         rows={[["O", "B", "E", "S", "E"]]}
         columns="2rem 0.6rem repeat(4, 1fr 0.6rem) 1fr 0.6rem 2rem"
@@ -22,10 +16,9 @@ import { OBESE_CARD_REST } from "../work/scene.ts";
 </a>
 
 <style is:global>
-    /* full-bleed plate: the card carries no padding and the grid fills it.
-       .Plate.TfObese, not .TfObese alone: the shell's padding rule ships
-       from the grid's bundle, and bundle order between the two blocks is
-       not guaranteed — rank above it instead. */
+    /* full-bleed plate: rank above the shell's padding rule, which ships
+       from the grid's bundle — bundle order between the two blocks is not
+       guaranteed. */
     .Plate.TfObese { padding: 0; }
     .Plate.TfObese .CellGrid { flex: 1; min-height: 0; }
     .Plate.TfObese:hover { --color-primary-background: 33 37 41; --color-primary-foreground: 229 222 214; }
@@ -33,8 +26,6 @@ import { OBESE_CARD_REST } from "../work/scene.ts";
 </style>
 
 <script>
-    // one scripted pass over the corners — lb → rt → lt → rb → lb — resting
-    // back at the left-bottom pose the SSR ships
     import { createObeseScene, OBESE_CARD_REST } from "../work/scene.ts";
 
     const root = document.querySelector<HTMLElement>('[data-tf-row="obese"]');

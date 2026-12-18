@@ -1,6 +1,5 @@
-// Draggable cards, clamped to their container's bounds; the host rect is
-// re-read per move. Pointer events on form controls inside a card belong to
-// the control, not the drag.
+// Pointer events on form controls inside a card belong to the control, not
+// the drag.
 for (const el of document.querySelectorAll<HTMLElement>(".Draggable")) {
     el.addEventListener("pointerdown", (e) => {
         if ((e.target as HTMLElement).closest("input")) return;

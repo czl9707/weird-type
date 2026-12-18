@@ -1,9 +1,4 @@
 ---
-// The home index card for sloppy: the wordmark band on its own circle
-// lattice sheet — the hero scene in miniature, one scripted two-ripple
-// round per hover. The shared card chrome (.Plate shell, borders, height,
-// palette flip plumbing) lives in the home PlatesGrid; everything
-// type-specific ships from here.
 import SloppyPlate from "./SloppyPlate.astro";
 import { extentOf } from "../work/render.ts";
 import specJson from "../work/spec.json";
@@ -26,7 +21,9 @@ const MARK_ROWS = [
 </a>
 
 <style is:global>
-    /* full-bleed sheet: the card carries no padding and the plate fills it */
+    /* full-bleed sheet: rank above the shell's padding rule, which ships
+       from the grid's bundle — bundle order between the two blocks is not
+       guaranteed. */
     .Plate.TfSloppy { padding: 0; }
     .Plate.TfSloppy .CharGrid { flex: 1; min-height: 0; }
     .Plate.TfSloppy:hover { --color-primary-background: 30 23 19; --color-primary-foreground: 230 219 206; }
@@ -34,8 +31,6 @@ const MARK_ROWS = [
 </style>
 
 <script>
-    // two ripples (center-left, then center-right following) thinning the
-    // full-bleed lattice sheet and the wordmark's own circles
     import { createSloppyScene } from "../work/scene.ts";
 
     const root = document.querySelector<HTMLElement>('[data-tf-row="sloppy"]');
