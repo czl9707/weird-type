@@ -1,0 +1,55 @@
+---
+import SloppyPlate from "./SloppyPlate.astro";
+import { extentOf } from "../work/render.ts";
+import specJson from "../work/spec.json";
+
+const spec = specJson as Record<string, any>;
+
+const MARK_ROWS = [
+    [..."SLOPPY"].map((ch) => ({ ch, cols: extentOf(spec[ch]) })),
+];
+---
+
+<a class="Plate Tf TfSloppy" {...Astro.props}>
+    <SloppyPlate
+        rows={MARK_ROWS}
+        columns="2rem repeat(24, 1fr) 2rem"
+        rowTracks="1fr auto 1fr"
+        rowStart={2}
+        colStart={2}
+    />
+</a>
+
+<style is:global>
+    /* full-bleed sheet: rank above the shell's padding rule, which ships
+       from the grid's bundle — bundle order between the two blocks is not
+       guaranteed. */
+    .Plate.TfSloppy { padding: 0; }
+    .Plate.TfSloppy .CharGrid { flex: 1; min-height: 0; }
+    .Plate.TfSloppy:hover { --color-primary-background: 30 23 19; --color-primary-foreground: 230 219 206; }
+    body[data-theme='dark'] .Plate.TfSloppy:hover { --color-primary-background: 229 222 214; --color-primary-foreground: 58 43 37; }
+</style>
+
+<script>
+    import { createSloppyScene } from "../work/scene.ts";
+
+    const root = document.querySelector<HTMLElement>('[data-tf-row="sloppy"]');
+    if (root) {
+        const LIFE = 1.4;
+        const ECHO = 0.16;
+        const scene = createSloppyScene(root, {
+            speed: 520,
+            decay: 2.4,
+            life: LIFE,
+        });
+        let busyUntil = 0;
+        root.addEventListener("mouseenter", () => {
+            const now = performance.now();
+            if (now < busyUntil) return;
+            busyUntil = now + (ECHO + LIFE) * 1000;
+            const r = root.getBoundingClientRect();
+            scene.spawnAt(0.3 * r.width, 0.55 * r.height);
+            setTimeout(() => scene.spawnAt(0.72 * r.width, 0.5 * r.height), ECHO * 1000);
+        });
+    }
+</script>

@@ -1,5 +1,4 @@
-/* Stroke strengths of the sloppy construction lines — one place to tune.
-   Alpha values applied over --color-primary-foreground. */
+/* Alphas applied over --color-primary-foreground. */
 :root {
     --sloppy-rule-whisper: 0.2;
     --sloppy-rule-frame: 0.8;

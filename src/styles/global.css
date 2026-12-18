@@ -83,8 +83,9 @@ body {
     --typography-h6-fontSize: 1.25rem;
     --typography-h6-lineHeight: 1.6;
     
-    --transition-short: .3s;
+    --transition-short: .15s;
     --transition-long: .9s;
+    --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
     
     --size-border-radius: .25rem;
     --size-header-height: 4.5rem;

@@ -1,0 +1,69 @@
+---
+// The obese plate grid. The hero plate and the home card's OBESE row render
+// through this one component, so markup, SSR rest poses and the static rules
+// can't drift. The client engine lives in work/scene.ts.
+import { obesePose } from "@/type/obese/work/ssr.ts";
+
+interface Props {
+    // glyph rows; "" places a dot-pattern cell. Row ri sits at grid row
+    // rowStart + 2*ri, column ci at colStart + 2*ci (gap tracks between).
+    rows: string[][];
+    columns: string;
+    rowTracks: string;
+    rowStart: number;
+    colStart: number;
+    // extend the pattern lattice one step past the char rows (the home
+    // card's margins carry patterns)
+    extend?: boolean;
+    rest?: { qx: number; qy: number; xMax: number }; // SSR rest pose
+    class?: string;
+}
+
+const { rows, columns, rowTracks, rowStart, colStart, extend = false, rest, class: className } = Astro.props;
+
+function cellSvg(ch: string) {
+    const p = obesePose(ch, rest?.qx ?? 0, rest?.qy ?? 0, rest?.xMax ?? 0);
+    return `<svg class="cell" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet"><path class="hairline" d="${p.hair}" vector-effect="non-scaling-stroke"/><path class="ink" d="${p.d}"/></svg>`;
+}
+
+const trackCount = rowTracks.trim().split(/\s+/).length;
+
+const minRow = Math.max(1, rowStart - (extend ? 2 : 0));
+const maxRow = rowStart + 2 * (rows.length - 1) + (extend ? 2 : 0);
+const minCol = Math.max(1, colStart - (extend ? 2 : 0));
+const maxCol = colStart + 2 * (rows[0].length - 1) + (extend ? 2 : 0);
+
+const cells: { ch: string; r: number; c: number }[] = [];
+const patterns: { r: number; c: number }[] = [];
+for (let r = minRow; r <= maxRow; r += 2) {
+    for (let c = minCol; c <= maxCol; c += 2) {
+        const ri = (r - rowStart) / 2, ci = (c - colStart) / 2;
+        const ch = ri >= 0 && ri < rows.length && ci >= 0 && ci < rows[0].length ? rows[ri][ci] : "";
+        if (ch) cells.push({ ch, r, c });
+        else patterns.push({ r, c });
+    }
+}
+---
+
+<div class:list={["CellGrid", className]} style={`display:grid;grid-template-columns:${columns};grid-template-rows:${rowTracks}`}>
+    {cells.map(cell => (
+        <div class="PCell" data-ch={cell.ch} style={`grid-row:${cell.r};grid-column:${cell.c}`} set:html={cellSvg(cell.ch)} />
+    ))}
+    {patterns.map(p => <div class="PCell Pattern" style={`grid-row:${p.r};grid-column:${p.c}`} />)}
+    {Array.from({ length: 12 }, (_, k) => <i class="RuleV" style={`grid-row:1/${trackCount + 1};grid-column:${k + 2}`} />)}
+    {Array.from({ length: trackCount - 1 }, (_, k) => <i class="RuleH" style={`grid-row:${k + 2};grid-column:1/14`} />)}
+</div>
+
+<style is:global>
+    /* glyphs render via set:html and client DOM, so these stay global */
+    svg.cell { display: block; width: 100%; height: auto; }
+    svg.cell .hairline { fill: none; stroke: rgb(var(--color-primary-foreground) / 0.14); stroke-width: 1; }
+    svg.cell .ink { fill: rgb(var(--color-primary-foreground)); }
+    .CellGrid .Pattern {
+        background-image: radial-gradient(rgb(var(--color-primary-foreground) / 0.22) 1px, transparent 1px);
+        background-size: 10px 10px;
+    }
+    .CellGrid i.RuleV { width: 0; border-left: var(--border-secondary); }
+    .CellGrid i.RuleH { height: 0; border-top: var(--border-secondary); }
+    .CellGrid i.RuleV, .CellGrid i.RuleH { pointer-events: none; }
+</style>

@@ -2,9 +2,8 @@
 import { renderSvg } from "@/type/obese/work/render.ts";
 import spec from "@/type/obese/work/spec.json";
 
-// Brand glyphs set in the typeface itself, on the tuned dense grid at full deflection
-// (N=150, x=40 quadratic): reversed progression left-to-right (fat left, dense right)
-// and ascending top-to-bottom (fat bottom, dense top) — the dense top-right state.
+// Brand glyphs at full deflection: reversed progression left-to-right,
+// ascending top-to-bottom (fat left + fat bottom).
 const N = 150;
 const X_MAX = 25;
 function progression(o: number, total: number) {
@@ -19,7 +18,8 @@ function progression(o: number, total: number) {
     return b;
 }
 const UX = progression(-1, 600), UY = progression(1, 900);
-const brand = [..."OBESE"].map(ch =>
+const { word = "OBESE" } = Astro.props;
+const brand = [...word].map(ch =>
     `<svg class="brandglyph" viewBox="0 0 600 900"><path d="${renderSvg(spec.chars[ch], UX, UY).match(/ d="([^"]+)"/)![1]}"/></svg>`
 ).join('');
 ---

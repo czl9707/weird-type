@@ -11,13 +11,13 @@ Each type ships with a preview captured from its live page.
 
 You might gain few pounds over the vacation, so as the type.
 
-![Obese preview](assets/obese-preview.gif)
+![Obese preview](public/obese-preview.gif)
 
 ### Sloppy
 
 Coffee sloshed over a circle grid — ripples follow the cursor.
 
-![Sloppy preview](assets/sloppy-preview.gif)
+![Sloppy preview](public/sloppy-preview.gif)
 
 ## Develop
 

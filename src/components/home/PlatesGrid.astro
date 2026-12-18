@@ -1,0 +1,58 @@
+---
+import ObesePlateCard from "@/type/obese/components/PlateCard.astro";
+import SloppyPlateCard from "@/type/sloppy/components/PlateCard.astro";
+
+const cards = [
+    { id: "obese", href: "/type/obese", Card: ObesePlateCard },
+    { id: "sloppy", href: "/type/sloppy", Card: SloppyPlateCard },
+];
+---
+
+<div class="Grid">
+    {cards.map(({ id, href, Card }) => <Card href={href} data-tf-row={id} />)}
+</div>
+
+<style is:global>
+    /* set:html svgs carry no astro scope attr, so these stay global */
+    .Grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+    /* the column separator rides the left card of each row; each card owns
+       its bottom rule, so no extra grid rule at the collection's end */
+    .Grid .Plate:nth-child(odd) { border-right: var(--border); }
+    .Plate {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        box-sizing: border-box;
+        height: 17rem;
+        padding: 1.5rem 2rem;
+        border-bottom: var(--border);
+        overflow: hidden;
+        /* redeclare the border tokens here: declared at body they substitute
+           with the page's ink, so the local palette flip never reached them */
+        --border: 1px solid rgb(var(--color-primary-foreground) / 0.5);
+        --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.25);
+    }
+    body[data-theme='dark'] .Plate {
+        --border: 1px solid rgb(var(--color-primary-foreground) / 0.75);
+        --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.5);
+    }
+    /* hover flips the card's palette; children re-resolve from the two
+       tokens, so bg, ink, strokes, rules and dots travel together —
+       independent of the shape animations */
+    .Plate {
+        background-color: rgb(var(--color-primary-background));
+        transition: background-color var(--transition-short) var(--ease-out-soft);
+    }
+    .Plate :where(*) {
+        transition:
+            background-color var(--transition-short) var(--ease-out-soft),
+            color var(--transition-short) var(--ease-out-soft),
+            fill var(--transition-short) var(--ease-out-soft),
+            stroke var(--transition-short) var(--ease-out-soft),
+            border-color var(--transition-short) var(--ease-out-soft);
+    }
+</style>

@@ -1,0 +1,210 @@
+---
+import "@/components/ui/cards.css";
+import fs from "node:fs";
+import { extentOf, CHAR_ROWS } from "@/type/sloppy/work/render.ts";
+import { sloppyFaviconD } from "@/type/sloppy/work/ssr.ts";
+import sloppySpecJson from "@/type/sloppy/work/spec.json";
+
+const sloppySpec = sloppySpecJson as Record<string, any>;
+
+// obese mark: site favicon inlined — the file bakes prefers-color-scheme
+// fills (dark-on-dark when OS is light, page is dark); style + fills stripped
+// so ink follows the page token
+const obeseFaviconSvg = fs.readFileSync("public/favicon.svg", "utf8")
+    .replace(/<style>[\s\S]*?<\/style>/, "")
+    .replace("<svg ", '<svg class="MarkSvg" ')
+    .replace(/fill="#[0-9a-f]+"/g, "")
+    .replace("<path ", '<path class="MarkPath" ');
+
+// sloppy mark: the O at the hero's rest radius, same build as the type page's favicon
+const sloppyMarkSvg = `<svg class="MarkSvg" viewBox="0 0 ${extentOf(sloppySpec["O"])} ${CHAR_ROWS}"><path d="${sloppyFaviconD("O")}" fill-rule="evenodd"/></svg>`;
+
+const FACES = [
+    { id: "obese", name: "OBESE", href: "/type/obese", mark: obeseFaviconSvg, gif: "/obese-preview.gif" },
+    { id: "sloppy", name: "SLOPPY", href: "/type/sloppy", mark: sloppyMarkSvg, gif: "/sloppy-preview.gif" },
+];
+---
+
+<section class="Cat" data-cat>
+  <p class="Line"> Most fonts are polite, but they also can be</p>
+    <div class="List" data-cat-list>
+        {FACES.map((f, i) => (
+            <a class="Item" href={f.href} data-face={f.id}>
+                <span class="Mark" set:html={f.mark} />
+                <span class="NameText">{f.name}</span>
+                {i < FACES.length - 1 && <span class="Comma">,</span>}
+            </a>
+        ))}
+    </div>
+    <div class="Baseline"></div>
+    <div class="PvWrap" aria-hidden="true">
+        {FACES.map((f) => (
+            <div class="Card Pv" data-pv={f.id}>
+                <img class="PvGif" src={f.gif} alt="" />
+            </div>
+        ))}
+    </div>
+</section>
+
+<script>
+    // hover mechanics + timing constants from venice.inc's hero. The mark's
+    // expansion widens the line; the negative margin-right on the hovered
+    // line's last item pays it back so the line never rewraps.
+    const cat = document.querySelector<HTMLElement>("[data-cat]")!;
+    const list = cat.querySelector<HTMLElement>("[data-cat-list]")!;
+    let active: HTMLElement | null = null;
+
+    function clear() {
+        if (active) active.classList.remove("Hov");
+        active = null;
+        delete cat.dataset.active;
+        for (const it of list.querySelectorAll<HTMLElement>(".Item")) it.style.marginRight = "";
+    }
+
+    function hover(item: HTMLElement | null) {
+        if (active === item) return;
+        clear();
+        if (!item?.dataset.face) return;
+        active = item;
+        item.classList.add("Hov");
+        cat.dataset.active = item.dataset.face;
+        const mark = item.querySelector<HTMLElement>(".Mark")!;
+        const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+        const w = mark.scrollWidth + gap;
+        const items = [...list.querySelectorAll<HTMLElement>(".Item")];
+        const line = items.filter((i) => i.offsetTop === item.offsetTop);
+        line[line.length - 1]!.style.marginRight = -w + "px";
+    }
+
+    list.addEventListener("mouseover", (e) => {
+        hover((e.target as HTMLElement).closest<HTMLElement>(".Item"));
+    });
+    list.addEventListener("mouseleave", () => clear());
+</script>
+
+<style is:global>
+    /* set:html svgs carry no astro scope attr, so these stay global */
+    .Cat {
+        position: relative;
+        box-sizing: border-box;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 4rem;
+    }
+    /* same family as the names: one voice owns the hero */
+    .Cat .Line {
+        margin: 0 0 0.2rem;
+        font-family: var(--typography-body1-fontFamily);
+        font-weight: 300;
+        font-size: 1.2rem;
+        color: rgb(var(--color-primary-foreground));
+    }
+    .Cat .LineEnd {
+        margin-top: 1.4rem;
+    }
+    .Cat .Baseline {
+        border-bottom: var(--border-secondary);
+        padding-top: 0.9rem;
+    }
+    .Cat .List {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 0.1em;
+        font-family: var(--typography-body1-fontFamily);
+        font-weight: 700;
+        font-size: clamp(3.15rem, 7vw, 4.5rem);
+        line-height: 1.15;
+        color: rgb(var(--color-primary-foreground));
+    }
+    .Cat .Item {
+        display: flex;
+        align-items: center;
+        color: inherit;
+        text-decoration: none;
+        white-space: nowrap;
+        transition:
+            filter 150ms ease,
+            opacity 150ms ease,
+            margin-right 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .Cat[data-active] .Item:not(.Hov) {
+        filter: blur(6px);
+        opacity: 0.1;
+    }
+    .Cat .Comma {
+        color: rgb(var(--color-primary-foreground) / 0.35);
+        margin-left: 0.1em;
+        transition: opacity 200ms ease-in-out;
+    }
+    .Cat .Item.Hov .Comma {
+        opacity: 0;
+    }
+    .Cat .Mark {
+        display: block;
+        height: 0.75em;
+        margin: -0.04em 0;
+        max-width: 0;
+        margin-right: 0;
+        opacity: 0;
+        overflow: hidden;
+        flex-shrink: 0;
+        transform: scale(0.6) rotate(-12deg);
+        transition:
+            max-width 350ms cubic-bezier(0.2, 0.8, 0.2, 1),
+            margin-right 350ms cubic-bezier(0.2, 0.8, 0.2, 1),
+            opacity 250ms ease,
+            transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .Cat .Item.Hov .Mark {
+        max-width: 1.2em;
+        margin-right: 0.16em;
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+    }
+    .Cat .Mark svg.MarkSvg {
+        display: block;
+        height: 100%;
+        width: auto;
+        fill: rgb(var(--color-primary-foreground));
+    }
+    /* preview reuses the per-type card chrome (.Card, cards.css) */
+    .Cat .PvWrap {
+        position: absolute;
+        right: 4rem;
+        bottom: 4rem;
+        width: 20rem;
+        aspect-ratio: 5 / 3;
+        pointer-events: none;
+    }
+    .Cat .Pv {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        /* inset matches the per-type plates */
+        padding: 0.25rem;
+        opacity: 0;
+        transform: translateY(8px) rotate(-5deg);
+        transition:
+            opacity 120ms ease-in,
+            transform 120ms ease-in;
+    }
+    .Cat .PvGif {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .Cat .Pv { display: none; }
+    .Cat[data-active='obese'] .Pv[data-pv='obese'],
+    .Cat[data-active='sloppy'] .Pv[data-pv='sloppy'] {
+        display: block;
+        opacity: 1;
+        transform: none;
+        transition:
+            opacity 110ms ease-out,
+            transform 130ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+</style>

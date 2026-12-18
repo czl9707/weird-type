@@ -1,6 +1,6 @@
 ---
-// Draggable metrics card: a titled key/value table. Position it with the
-// `style` prop like the plate cards do; drag chrome comes from cards.css.
+import Typography from "./Typography.astro";
+
 const { style, title = "METRICS / UNITS", rows } = Astro.props as {
     style?: string;
     title?: string;
@@ -9,26 +9,30 @@ const { style, title = "METRICS / UNITS", rows } = Astro.props as {
 ---
 
 <div class="Draggable Card CardMetrics" style={style}>
-    <div class="CardTitle">{title}</div>
-    {rows.map(([k, v]) => <div class="CardRow"><span>{k}</span><span>{v}</span></div>)}
+    <Typography as="span" variant="code" class="CardTitle">{title}</Typography>
+    {rows.map(([k, v]) => (
+        <div class="CardRow">
+            <Typography as="span" variant="code" color="secondary">{k}</Typography>
+            <Typography as="span" variant="code">{v}</Typography>
+        </div>
+    ))}
 </div>
 
 <style>
     .CardMetrics {
-        font-family: var(--typography-code-fontFamily);
-        font-size: 0.7rem;
         min-width: 15rem;
     }
     .CardMetrics .CardTitle {
+        display: block;
         border-bottom: var(--border-secondary);
         padding: 0.3rem 0.6rem;
         letter-spacing: 0.08em;
     }
+    .CardMetrics .Typography { font-size: 0.7rem; }
     .CardMetrics .CardRow {
         display: flex;
         justify-content: space-between;
         gap: 2rem;
         padding: 0.25rem 0.6rem;
     }
-    .CardMetrics .CardRow span:first-child { color: rgb(var(--color-secondary-foreground)); }
 </style>

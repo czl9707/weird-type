@@ -1,0 +1,28 @@
+---
+import "@/styles/global.css";
+import "@/type/sloppy/work/tokens.css";
+import Layout from "@/components/layouts/Layout.Base.astro";
+import PageRules from "@/components/ui/PageRules.astro";
+import Container from "@/components/ui/Container.astro";
+import CenterBand from "@/components/ui/CenterBand.astro";
+import PageFooter from "@/components/ui/PageFooter.astro";
+import Brand from "@/type/obese/components/Brand.astro";
+import Hero from "@/components/home/Hero.astro";
+import PlatesGrid from "@/components/home/PlatesGrid.astro";
+---
+
+<Layout title="Weird Type" description="Experimental typefaces. Most fonts are polite, but they also can be...">
+    <Fragment slot="brand">
+        <Brand word="WEIRD" />
+    </Fragment>
+    <PageRules />
+
+    <Container>
+        <Hero />
+    </Container>
+    <CenterBand items={["Weird Type", "Collection"].map((label) => ({ label }))} />
+    <Container>
+        <PlatesGrid />
+    </Container>
+    <PageFooter />
+</Layout>

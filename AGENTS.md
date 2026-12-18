@@ -15,9 +15,19 @@ One page at `/type/obese/` (`src/pages/type/obese/index.astro` +
 recomputed from the cursor each frame (quadratic progression, quantized with
 hysteresis to avoid flicker) and the glyphs re-render live — plus draggable
 spec cards and a glyph playground (all 36 glyphs, sliders for col/row density
-and the S/L radii). Everything on the page consumes exactly two things:
-`src/type/obese/work/spec.json` and `src/type/obese/work/render.ts`. Nothing
-else ships.
+and the S/L radii). The hero scene (progression, pose cache, ink/hairline
+re-render, cursor binding) lives in `src/type/obese/work/scene.ts` and is
+shared with the home plate card — the card passes the same engine a smaller
+`xMax` and a scripted round instead of the cursor. The plate markup itself
+(hero 4×7 and card 1×5) renders through
+`src/type/obese/components/ObesePlate.astro`, and the home card is
+`components/PlateCard.astro`.
+
+Every type keeps the same interface: `work/scene.ts` (the client engine,
+shared by its hero page and home card), `work/ssr.ts` (server-side glyph
+helpers), `components/<Name>Plate.astro` (the plate markup both surfaces
+render through) and `components/PlateCard.astro` (the home index card).
+Keep new types on this shape.
 
 ## Core (necessary)
 
@@ -54,8 +64,7 @@ else ships.
   produces gray ghost hairlines at fractional display scales. Do not regress
   this to a mask or multi-path construction, and do not reintroduce per-cell
   raster tracing.
-  API: `renderSvg(charSpec, ux, uy, radii = {S, L})`, `RADII`, `makeMapper`,
-  `resolveShape`.
+  API: `renderSvg(charSpec, ux, uy, radii = {S, L})`, `RADII`.
 - Coincident corners: overlapping decomposition pieces can share one visual
   corner. The renderer unifies them to the max radius (one corner, one disc)
   and drops the inkless slivers that a unified disc can leave when it
@@ -75,7 +84,8 @@ the built page, dark theme, no cursor in the frame: viewport 1536×864 at
 deviceScaleFactor 1.25 (true 125% zoom, 1920×1080 output), saved to
 `public/<type>-preview.png` and wired as the Layout `image` prop. Never
 extract the og frame from a gif export — gif captures carry the cursor. The
-README preview is a live capture gif at `assets/<type>-preview.gif`.
+README preview is a live capture gif at `public/<type>-preview.gif` (one
+capture serves the README and the home catalog).
 
 ## Working rules
 

@@ -1,0 +1,39 @@
+---
+import Catalog from "./Catalog.astro";
+---
+
+<div class="HeroStage" data-hero-stage>
+    <div class="HeroDots" aria-hidden="true"></div>
+    <Catalog />
+</div>
+
+<style is:global>
+    .HeroStage {
+        /* one header band above; the stage fills the rest of the first screen */
+        --head: calc(var(--size-header-height) * 0.6 + 1px);
+        height: calc(100svh - var(--head));
+        /* redeclare the border tokens: declared at body they substitute with
+           the page's ink, so a stage-local palette flip could never reach them */
+        --border: 1px solid rgb(var(--color-primary-foreground) / 0.5);
+        --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.25);
+        border-bottom: var(--border);
+        overflow: hidden;
+        /* the dotted field paints under the catalog content */
+        position: relative;
+        isolation: isolate;
+        --hero-dot-o: 0.1;
+        --dot-px: 3.3px;
+    }
+    .HeroDots {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-image: radial-gradient(
+            circle,
+            rgb(var(--color-primary-foreground) / var(--hero-dot-o)) 0 calc(var(--dot-px) * 0.3),
+            transparent calc(var(--dot-px) * 0.45)
+        );
+        background-size: var(--dot-px) var(--dot-px);
+    }
+</style>

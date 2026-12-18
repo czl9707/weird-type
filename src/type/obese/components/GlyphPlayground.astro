@@ -1,14 +1,4 @@
 ---
-// "3 PLAY"-style second section: left = all 36 glyphs on a responsive grid —
-// fixed-size cells, the column count adapts to the preview width. The cell
-// spacing is real gap tracks (0.6rem, same as the plate) and the layout script
-// draws two full-span rules per gap (one per side, e2e). Each cell also carries
-// its own construction-grid hairlines, toggleable from the panel. Right =
-// control panel, split by an edge-to-edge left border rule, sticky below the
-// page header. Below --breakpoint-sm the split goes top/bottom: dense
-// two-column controls pinned under the page header, the glyph grid scrolling
-// past underneath. Tunables: col/row density bias, S/L radii. The
-// preview/rail proportion is the shared GlyphSpecimenLayout structure.
 import GlyphSpecimenLayout from "@/components/ui/GlyphSpecimenLayout.astro";
 import SpecimenPanel from "@/components/ui/SpecimenPanel.astro";
 
@@ -39,9 +29,6 @@ const FIELDS = [
 </div>
 
 <script>
-    // Grid boundaries reuse the plate's quadratic progression. Radius tokens
-    // pass through renderSvg's radii argument, so the rest of the page keeps
-    // the stock 30/100 tokens.
     import { renderSvg } from "@/type/obese/work/render.ts";
     import spec from "@/type/obese/work/spec.json";
     import { layoutGlyphWall } from "@/scripts/glyph-wall.ts";
@@ -96,11 +83,8 @@ const FIELDS = [
         hairline: el.querySelector("svg .hairline") as SVGPathElement,
     }));
 
-    // Responsive layout: fixed-size cells, column count follows the space left
-    // of the rail (see the shared wall script + GlyphSpecimenLayout). Below
-    // --breakpoint-sm there is no rail beside the wall, so the slack becomes
-    // an empty padding track on each side instead: the wall stays centered and
-    // the rules read as if the padding were more cells.
+    // below the breakpoint there is no rail beside the wall, so the slack
+    // becomes an empty padding track on each side and the wall stays centered
     const CELL_PX = 112;
     const vertical = matchMedia("(max-width: 720px)");
     function relayout() {
