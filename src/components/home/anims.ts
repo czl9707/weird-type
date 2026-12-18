@@ -3,9 +3,9 @@
 //
 // Obese engine: the hero plate's reactive grid — glyph cells re-render their
 // ink and construction hairlines per deflection step (boundary rules and dot
-// fill stay static, as on the hero page). `round()` replays one scripted
-// center → left-bottom → top-right → center pass; `apply()` drives the grid
-// live from a cursor. Entering triggers nothing by itself; callers wire it.
+// fill stay static, as on the hero page). The card rests at the left-bottom
+// pose; `round()` replays one scripted pass over the other corners —
+// lb → rt → lt → rb → lb. Entering triggers nothing by itself; callers wire it.
 //
 // Sloppy engine: two ripples (center-left, then center-right following)
 // thinning the full-bleed lattice sheet and the wordmark's own circles. The
@@ -17,6 +17,7 @@
 // drive ripples yourself via spawnAt().
 import { renderSvg } from "@/type/obese/work/render.ts";
 import obeseSpecJson from "@/type/obese/work/spec.json";
+import { obeseProg, obeseHairD } from "./lib.ts";
 import {
     makeLattice, makeLatticeCircles, compileChar, CHAR_ROWS, R_MAX,
 } from "@/type/sloppy/work/render.ts";
@@ -37,36 +38,29 @@ function obesePlateCells(root: HTMLElement): ObeseCell[] {
     }));
 }
 
+// plate engines take their timing from CSS custom properties on the root
+// element — the knob blocks in PlatesGrid.astro. Unitless numbers: seconds,
+// px/s, 1/s.
+function animNum(root: HTMLElement, name: string): number {
+    const v = Number.parseFloat(getComputedStyle(root).getPropertyValue(name));
+    if (Number.isNaN(v)) throw new Error("plate engine missing timing var " + name);
+    return v;
+}
+
 function obeseEngine(root: HTMLElement, extract: (r: HTMLElement) => ObeseCell[] = obesePlateCells) {
     const spec = obeseSpec;
-    const N = 150;
-    const X_MAX = 30;
     const STEP = 48;
-    function prog(o: number, total: number) {
-        const step = X_MAX * Math.abs(o);
-        let w = [0, 1, 2, 3, 4].map(i => Math.pow(N + i * step, 2));
-        if (o < 0) w = w.reverse();
-        const sum = w.reduce((a, b) => a + b, 0);
-        w = w.map(v => v * total / sum);
-        const b = [0];
-        for (let i = 0; i < 4; i++) b.push(b[i] + w[i]);
-        b.push(total);
-        return b;
-    }
+    const SEG = animNum(root, "--obese-leg");
     const cells = extract(root);
-    function hairlineD(ux: number[], uy: number[]) {
-        return ux.slice(1, -1).map(x => `M${x} 0V900`).join("")
-            + uy.slice(1, -1).map(y => `M0 ${y}H600`).join("");
-    }
     const cache = new Map<string, { ds: string[]; h: string }>();
     function apply(qx: number, qy: number) {
         const key = `${qx}|${qy}`;
         let v = cache.get(key);
         if (!v) {
-            const ux = prog(qx, 600), uy = prog(-qy, 900);
+            const ux = obeseProg(qx, 600), uy = obeseProg(-qy, 900);
             v = {
                 ds: cells.map(c => renderSvg(spec.chars[c.ch], ux, uy).match(/ d="([^"]+)"/)![1]),
-                h: hairlineD(ux, uy),
+                h: obeseHairD(ux, uy),
             };
             cache.set(key, v);
         }
@@ -81,11 +75,11 @@ function obeseEngine(root: HTMLElement, extract: (r: HTMLElement) => ObeseCell[]
     const ease = (u: number) => 0.5 - 0.5 * Math.cos(Math.PI * u);
     function tick(now: number) {
         const t = Math.max(0, (now - t0) / 1000);
-        const PTS = [[0, 0], [-1, -1], [1, 1], [0, 0]];
-        const SEG = 0.9;
+        // rest pose first and last: lb → rt → lt → rb → lb
+        const PTS = [[-1, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
         const n = PTS.length - 1;
         if (t >= SEG * n) {
-            apply(0, 0);
+            apply(-1, -1);
             raf = 0;
             playing = false;
             return;
@@ -113,9 +107,9 @@ function sloppyEngine(root: HTMLElement, opts: { manual?: boolean } = {}) {
     const spec = sloppySpec;
     const NS = "http://www.w3.org/2000/svg";
     const WAVE_MIN = 0.2;
-    const SPEED = 280;
-    const DECAY = 1.1;
-    const LIFE = 3;
+    const SPEED = animNum(root, "--ripple-speed");
+    const DECAY = animNum(root, "--ripple-decay");
+    const LIFE = animNum(root, "--ripple-life");
     const bg = root.querySelector<SVGSVGElement>(".LatticeBg")!;
     const mark = root.querySelector<SVGSVGElement>(".MarkLine")!;
     const gpaths = Array.from(mark.querySelectorAll<SVGPathElement>("path")).map(p => ({
@@ -222,7 +216,7 @@ function sloppyEngine(root: HTMLElement, opts: { manual?: boolean } = {}) {
             if (!playing) return;
             const rr = root.getBoundingClientRect();
             spawnAt(0.72 * rr.width, 0.5 * rr.height);
-        }, 350);
+        }, animNum(root, "--ripple-echo") * 1000);
     }
     if (!opts.manual) root.addEventListener("mouseenter", round);
     window.addEventListener("resize", () => { ripples = []; layout(); });

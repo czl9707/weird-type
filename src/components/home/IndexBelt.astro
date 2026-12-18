@@ -1,9 +1,16 @@
 ---
-// The index section opener — a ruled band ≥1/3 viewport tall. The issue
-// number sits left in Red Hat Mono as an outlined cutout (background fill +
-// ink text-stroke, paper.design/mono's heading treatment) with its drop
-// shadow rendered as a dot field clipped to the glyph — screen-space pitch,
-// like their dither shader. Section word bottom-right in the same mono.
+// The index section opener — a ruled band ≥1/3 viewport tall. Both display
+// words sit in Geist 700 with paper.design/mono's heading treatment: a dotted
+// drop shadow (dot field clipped to the glyph, screen-space pitch) behind an
+// outlined cutout (background fill + ink text-stroke).
+//
+// The composition is edge-anchored, so it holds for any text at any band
+// size: the issue number hangs off the band's left and bottom edges (top
+// clear), and the section word hangs its right edge just inside the right
+// rule — its ink stays fully inside the band while the dotted shadow is what
+// runs past the right and bottom edges. Sizes are fractions of the band
+// height, offsets are percentages of the band, and the shadow offsets are em
+// of each word's own size — every truncation ratio is scale-invariant.
 ---
 
 <section class="Belt">
@@ -11,80 +18,95 @@
         <span class="NumShadow">1</span>
         <span class="Num">1</span>
     </div>
-    <div class="Right">
-        <p class="Meta">Vol. 01 Impolite Fonts</p>
-        <p class="Word">COLLECTION</p>
+    <div class="WordWrap">
+        <span class="WordShadow" aria-hidden="true">COLLECTION</span>
+        <span class="WordCut">COLLECTION</span>
     </div>
 </section>
 
 <style>
     .Belt {
-        --num-scale: 1.23;
-        --num-x: -4%;
+        --num-scale: 1.25;
+        --num-x: -3%;
         --num-y: -22%;
-        --sh-x: 1rem;
-        --sh-y: 1rem;
+        --word-scale: 0.45;
+        /* the tuned −4% of the band, in the word's own em: the ink's bottom
+           margin then scales with the font, holding when the width cap
+           shrinks it (a band % would let the ink sink past the edge) */
+        --word-y: -0.089em;
+        /* shadow offsets in em of each word's own font size — pixel-close to
+           the tuned .75rem at the reference sizes, but invariant under scale;
+           the word's offset must exceed any final glyph's right bearing */
+        --num-sh: 0.032em;
+        --word-sh: 0.1em;
+        /* width caps (fractions of the band width) — the height formula
+           alone lets the words collide on narrow or very tall windows:
+           - the number never grows past ~a third of the band width
+           - the word cap = (band minus the number's ~19cqw footprint minus
+             a ~3cqw gap) / COLLECTION's 6.36em advance ratio, so it can
+             always clear the number with space to spare; retune both numbers
+             together if the text changes */
+        --num-cap: 36cqw;
+        --word-cap: 12.4cqw;
         --dot-px: 3.3px;
-        --num-dot-o: 0.5;
+        --dot-o: 0.5;
         position: relative;
         box-sizing: border-box;
+        /* the size container the cqw caps resolve against */
+        container-type: inline-size;
         min-height: max(34svh, 19rem);
         /* no top rule: the hero stage's own border-bottom closes the hero */
         border-bottom: var(--border);
         overflow: hidden;
         display: flex;
     }
-    .NumWrap {
+    .NumWrap, .WordWrap {
         position: absolute;
+        line-height: 1;
+        font-family: var(--typography-body1-fontFamily);
+        font-weight: 700;
+        pointer-events: none;
+    }
+    .NumWrap {
         left: var(--num-x);
         bottom: var(--num-y);
-        font-size: calc(max(34svh, 19rem) * var(--num-scale));
-        line-height: 1;
-        font-family: var(--typography-code-fontFamily);
-        font-weight: 700;
+        font-size: min(calc(max(34svh, 19rem) * var(--num-scale)), var(--num-cap));
     }
-    .NumWrap span {
+    .WordWrap {
+        /* advance right pinned ON the rule: the ink stops short of it by the
+           final glyph's bearing, the dotted shadow crosses it — for any word */
+        right: 0;
+        bottom: var(--word-y);
+        font-size: min(calc(max(34svh, 19rem) * var(--word-scale)), var(--word-cap));
+        white-space: nowrap;
+    }
+    .NumWrap span, .WordWrap span {
         position: absolute;
         bottom: 0;
-        left: 0;
     }
+    .NumWrap span { left: 0; }
+    /* the word hangs leftward off its right anchor */
+    .WordWrap span { right: 0; }
     .NumShadow {
-        translate: var(--sh-x) var(--sh-y);
+        translate: var(--num-sh) var(--num-sh);
+    }
+    .WordShadow {
+        translate: var(--word-sh) var(--word-sh);
+    }
+    .NumShadow, .WordShadow {
         color: transparent;
         background-image: radial-gradient(
             circle,
-            rgb(var(--color-primary-foreground) / var(--num-dot-o)) 0 calc(var(--dot-px) * 0.3),
+            rgb(var(--color-primary-foreground) / var(--dot-o)) 0 calc(var(--dot-px) * 0.3),
             transparent calc(var(--dot-px) * 0.45)
         );
         background-size: var(--dot-px) var(--dot-px);
         -webkit-background-clip: text;
         background-clip: text;
     }
-    .Num {
+    .Num, .WordCut {
         color: rgb(var(--color-primary-background));
         -webkit-text-stroke: 1px rgb(var(--color-primary-foreground));
         paint-order: stroke fill;
-    }
-    .Right {
-        margin-left: auto;
-        align-self: flex-end;
-        text-align: right;
-        padding: 2rem 2.5rem 2rem 0;
-    }
-    .Meta {
-        font-family: var(--typography-code-fontFamily);
-        font-size: 0.65rem;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: rgb(var(--color-secondary-foreground));
-        margin: 0 0 1.25rem;
-    }
-    .Word {
-        font-family: var(--typography-code-fontFamily);
-        font-weight: 700;
-        text-transform: uppercase;
-        font-size: clamp(2rem, 4.5vw, 4rem);
-        line-height: 1;
-        margin: 0;
     }
 </style>

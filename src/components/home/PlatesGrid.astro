@@ -3,16 +3,16 @@
 // version of its hero scene (obese: the gap-track scene; sloppy: the circle
 // lattice on the wordmark's own pitch). Hover flips the card to the face's
 // opposite theme and replays the hero motion once.
-import { TYPEFACES, lineParts, glyphD } from "./lib.ts";
+import { TYPEFACES, lineParts, glyphD, obesePose } from "./lib.ts";
 import { extentOf } from "@/type/sloppy/work/render.ts";
 import sloppySpecJson from "@/type/sloppy/work/spec.json";
 
 const sloppySpec = sloppySpecJson as Record<string, any>;
 
-// interior construction hairlines at the uniform rest grid
-const restCellHair = [120, 240, 360, 480].map(x => `M${x} 0V900`).join("")
-    + [180, 360, 540, 720].map(y => `M0 ${y}H600`).join("");
 const OBESE_CHARS = [..."OBESE"];
+// the obese card rests at the left-bottom pose — the engine's scripted pass
+// starts and ends here
+const obeseRest = new Map(OBESE_CHARS.map((ch) => [ch, obesePose(ch, -1, -1)]));
 const sloppy = lineParts("sloppy", "SLOPPY", 0);
 ---
 
@@ -24,8 +24,8 @@ const sloppy = lineParts("sloppy", "SLOPPY", 0);
                     {OBESE_CHARS.map((ch, gi) => (
                         <div class="PCell" data-ch={ch} style={`grid-row:3;grid-column:${2 * gi + 3}`}>
                             <svg class="cell" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet">
-                                <path class="hairline" vector-effect="non-scaling-stroke" d={restCellHair} />
-                                <path class="ink" d={glyphD("obese", ch)} />
+                                <path class="hairline" vector-effect="non-scaling-stroke" d={obeseRest.get(ch)!.hair} />
+                                <path class="ink" d={obeseRest.get(ch)!.d} />
                             </svg>
                         </div>
                     ))}
@@ -131,21 +131,30 @@ const sloppy = lineParts("sloppy", "SLOPPY", 0);
         position: relative;
     }
     .MarkLine { width: 100%; height: auto; display: block; fill: rgb(var(--color-primary-foreground)); }
+    /* motion timing knobs, read by the plate engines in anims.ts —
+       unitless seconds for durations, px/s and 1/s for the ripple physics */
+    .TfObese { --obese-leg: 0.35; }
+    .TfSloppy {
+        --ripple-speed: 520;
+        --ripple-decay: 2.4;
+        --ripple-life: 1.4;
+        --ripple-echo: 0.16;
+    }
     /* color motion: hover flips the card's local palette to the face's
        opposite theme, animated independently of the shape animations.
        Everything inside re-resolves from the two tokens, so bg, ink,
        hairline strokes, rules and dots all travel together. */
     .Plate {
         background-color: rgb(var(--color-primary-background));
-        transition: background-color var(--transition-short) ease;
+        transition: background-color var(--transition-short) var(--ease-out-soft);
     }
     .Plate :where(*) {
         transition:
-            background-color var(--transition-short) ease,
-            color var(--transition-short) ease,
-            fill var(--transition-short) ease,
-            stroke var(--transition-short) ease,
-            border-color var(--transition-short) ease;
+            background-color var(--transition-short) var(--ease-out-soft),
+            color var(--transition-short) var(--ease-out-soft),
+            fill var(--transition-short) var(--ease-out-soft),
+            stroke var(--transition-short) var(--ease-out-soft),
+            border-color var(--transition-short) var(--ease-out-soft);
     }
     .Plate.TfObese:hover { --color-primary-background: 33 37 41; --color-primary-foreground: 229 222 214; }
     .Plate.TfSloppy:hover { --color-primary-background: 30 23 19; --color-primary-foreground: 230 219 206; }
