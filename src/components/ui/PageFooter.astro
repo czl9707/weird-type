@@ -1,11 +1,12 @@
 ---
 // Site footer: the centered colophon line (links + copyright, the type
-// pages' joke above it) in Geist, closed by a hairline that splits the
-// footer into the text block and the wordmark band — the belt numeral's
-// treatment (dotted shadow behind an outline cutout, as SVG text:
-// textLength pins the run, the viewBox edges do the cropping: a fifth of
-// the first W and last E past the side rules, 22% of the caps cut at the
-// bottom). Responsive without script.
+// pages' joke above it) in Geist, closed by the colophon container's own
+// bottom rule — the section-closes-itself convention — with the wordmark
+// band below: the belt numeral's treatment (dotted shadow behind an outline
+// cutout, as SVG text: textLength pins the run, the viewBox edges do the
+// cropping: a fifth of the first W and last E past the side rules, 22% of
+// the caps cut at the bottom). Responsive without script.
+import Container from "@/components/ui/Container.astro";
 const { main, note } = Astro.props;
 
 // viewBox units (1 unit = footerWidth/48 on screen); Geist 700 metrics:
@@ -25,11 +26,11 @@ const PITCH = 3.3 / UNIT_PX;
 ---
 
 <footer class="PageFooter">
-    <div class="FooterTop">
+    <Container class="FooterTop">
         {main && <p class="FooterMain">{main}</p>}
         <p class="FooterMeta"><a href="https://zane-portfolio.kiyo-n-zane.com/" target="_blank" rel="noopener">Zane Chen</a> · <a href="https://github.com/czl9707/weird-type" target="_blank" rel="noopener">GitHub</a> · © 2026{note && <> · {note}</>}</p>
-    </div>
-    <div class="FooterWordBand">
+    </Container>
+    <Container class="FooterWordBand">
         <svg class="FooterWord" viewBox={`0 0 ${VB_W} ${VB_H}`} aria-hidden="true">
             <defs>
                 <pattern id="FooterDots" width={PITCH} height={PITCH} patternUnits="userSpaceOnUse">
@@ -39,16 +40,11 @@ const PITCH = 3.3 / UNIT_PX;
             <text class="WordShadow" x="50%" y={Y_BASE} textLength={TL} lengthAdjust="spacingAndGlyphs" font-size={FS} text-anchor="middle" transform={`translate(${SH} ${SH})`}>WEIRD TYPE</text>
             <text class="WordCut" x="50%" y={Y_BASE} textLength={TL} lengthAdjust="spacingAndGlyphs" font-size={FS} text-anchor="middle">WEIRD TYPE</text>
         </svg>
-    </div>
+    </Container>
 </footer>
 
 <style>
     .PageFooter {
-        /* the container box travels with the component — pages render it bare
-           or inside <Container>, the wordmark crops at the same box either way */
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 14rem 0 0;
         text-align: center;
         color: rgb(var(--color-primary-foreground));
     }
@@ -59,6 +55,12 @@ const PITCH = 3.3 / UNIT_PX;
         border-bottom: 1px dotted currentcolor;
     }
     .PageFooter a:hover { color: rgb(var(--color-secondary-foreground)); }
+    .FooterTop {
+        /* the closing rule travels with the colophon: the same section-owns-
+           its-bottom-rule gesture as the plates and the belt */
+        padding: 14rem 0 12rem;
+        border-bottom: var(--border-secondary);
+    }
     .FooterMain {
         font-family: var(--typography-body1-fontFamily);
         font-weight: 300;
@@ -73,11 +75,8 @@ const PITCH = 3.3 / UNIT_PX;
         letter-spacing: 0.02em;
         color: rgb(var(--color-secondary-foreground));
     }
-    /* the hairline splits the footer: colophon above, wordmark below */
     .FooterWordBand {
-        margin-top: 12rem;
         padding-top: 2rem;
-        border-top: var(--border-secondary);
     }
     .FooterWord {
         display: block;
