@@ -1,37 +1,15 @@
 ---
 import Container from "@/components/ui/Container.astro";
 import ThemeToggle from "@/components/layouts/ThemeToggle.astro";
-
-interface Props {
-    variant?: "full";
-    /** variant "full" only: x position of the page's primary vertical */
-    ruleAt?: string;
-}
-
-const { variant, ruleAt } = Astro.props;
-const full = variant === "full";
 ---
 
-<header class="TopBar" class:list={[full && "Full"]}>
-    {full ? (
-        ruleAt && <i class="SplitRule" style={`left: ${ruleAt}`} aria-hidden="true" />
-    ) : (
-        <Fragment>
-            <i class="SideRule SideL" aria-hidden="true" />
-            <i class="SideRule SideR" aria-hidden="true" />
-        </Fragment>
-    )}
-    {full ? (
-        <div class="FullInner">
-            <slot />
-            <ThemeToggle />
-        </div>
-    ) : (
-        <Container class="TopBarInner">
-            <slot />
-            <ThemeToggle />
-        </Container>
-    )}
+<header class="TopBar">
+    <i class="SideRule SideL" aria-hidden="true" />
+    <i class="SideRule SideR" aria-hidden="true" />
+    <Container class="TopBarInner">
+        <slot />
+        <ThemeToggle />
+    </Container>
 </header>
 
 <style>
@@ -65,26 +43,5 @@ const full = variant === "full";
         align-items: center;
         justify-content: space-between;
         padding-inline: 1rem;
-    }
-    /* full variant: no column to continue, so the band spans the viewport and
-       repeats the page's own primary vertical instead of ±600px */
-    .TopBar.Full .SplitRule {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 0;
-        border-left: var(--border);
-    }
-    .FullInner {
-        box-sizing: border-box;
-        height: calc(var(--size-header-height) * 0.6);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        /* matches the poster column gutter of the panes below */
-        padding-inline: 3rem;
-    }
-    @media (--smaller-than-md) {
-        .TopBar.Full .SplitRule { display: none; }
     }
 </style>
