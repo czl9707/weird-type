@@ -1,11 +1,10 @@
 ---
 // The catalog hero: the sentence wrapped around the foundry's names set
-// enormous in EB Garamond: "Most Fonts are Polite, but they also Can Be" /
+// enormous in Geist: "Most fonts are polite, but they also can be" /
 // OBESE, SLOPPY. A real face proves itself on hover: its favicon slides in
 // left of the name as the mark, the other name blurs out, and its preview
 // gif rotates in bottom-right in the per-type page card chrome —
 // venice.inc's hero mechanics, our faces.
-import "@fontsource-variable/eb-garamond";
 import "@/components/ui/cards.css";
 import fs from "node:fs";
 import {
@@ -53,9 +52,7 @@ const FACES = [
             </a>
         ))}
     </div>
-    <div class="Baseline">
-        <span class="Note">More Type is Coming</span>
-    </div>
+    <div class="Baseline"></div>
     <div class="PvWrap" aria-hidden="true">
         {FACES.map((f) => (
             <div class="Card Pv" data-pv={f.id}>
@@ -115,27 +112,19 @@ const FACES = [
     }
     /* the sentence in the same serif as the names: one voice owns the hero */
     .Cat .Line {
-        margin: 0 0 1.6rem;
-        font-family: "EB Garamond Variable", serif;
-        font-style: italic;
-        font-size: 1.35rem;
+        margin: 0 0 0.2rem;
+        font-family: var(--typography-body1-fontFamily);
+        font-weight: 300;
+        font-size: 1.2rem;
         color: rgb(var(--color-primary-foreground));
     }
     .Cat .LineEnd {
         margin-top: 1.4rem;
     }
-    /* the names sit on a full-width baseline hairline, the annotation cap
-       closing the line on the right */
+    /* the names sit on a full-width baseline hairline */
     .Cat .Baseline {
         border-bottom: var(--border-secondary);
-        display: flex;
-        justify-content: flex-end;
         padding-top: 0.9rem;
-    }
-    .Cat .Note {
-        font-family: var(--typography-code-fontFamily);
-        font-size: 0.7rem;
-        color: rgb(var(--color-primary-foreground) / 0.55);
     }
     /* venice's list: flex-wrap of item+comma units, nowrap names */
     .Cat .List {
@@ -143,9 +132,9 @@ const FACES = [
         flex-wrap: wrap;
         align-items: center;
         column-gap: 0.1em;
-        font-family: "EB Garamond Variable", serif;
-        font-weight: 400;
-        font-size: clamp(3.5rem, 7vw, 5rem);
+        font-family: var(--typography-body1-fontFamily);
+        font-weight: 700;
+        font-size: clamp(3.15rem, 7vw, 4.5rem);
         line-height: 1.15;
         color: rgb(var(--color-primary-foreground));
     }
