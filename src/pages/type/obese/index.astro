@@ -2,8 +2,7 @@
 import Layout from "@/components/layouts/Layout.Base.astro";
 import Container from "@/components/ui/Container.astro";
 import PageRules from "@/components/ui/PageRules.astro";
-import FooterColophon from "@/components/ui/FooterColophon.astro";
-import FooterWordmark from "@/components/ui/FooterWordmark.astro";
+import PageFooter from "@/components/ui/PageFooter.astro";
 import GlyphPlayground from "@/type/obese/components/GlyphPlayground.astro";
 import Brand from "@/type/obese/components/Brand.astro";
 import PhraseCard from "@/components/ui/PhraseCard.astro";
@@ -78,26 +77,8 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
 
     <GlyphPlayground />
 
-    <Container class="FooterTop">
-        <FooterColophon main="The Page Is On A Diet." note="Not Really Obese" />
-    </Container>
-    <Container class="FooterWordBand">
-        <FooterWordmark />
-    </Container>
+    <PageFooter main="The Page Is On A Diet." note="Not Really Obese" />
 </Layout>
-
-<style>
-    /* the footer's two container sections; the colophon closes with the
-       section-owns-its-bottom-rule gesture */
-    .FooterTop {
-        padding: 14rem 0 12rem;
-        border-bottom: var(--border-secondary);
-        text-align: center;
-    }
-    .FooterWordBand {
-        padding-top: 2rem;
-    }
-</style>
 
 <script>
     import "@/scripts/drag-cards.ts";

@@ -1,0 +1,20 @@
+---
+// A quiet ruled band: centered content in deep air, closed by its own
+// primary rule — the section-closes-itself convention. The home belt and
+// the footer colophon both live in one of these; the line styles belong to
+// the caller.
+import Container from "./Container.astro";
+---
+
+<Container class="CenterBand">
+    <slot />
+</Container>
+
+<style>
+    .CenterBand {
+        padding: 14rem 0 12rem;
+        border-bottom: var(--border);
+        text-align: center;
+        color: rgb(var(--color-primary-foreground));
+    }
+</style>

@@ -6,12 +6,10 @@ import "@/type/sloppy/work/tokens.css";
 import Layout from "@/components/layouts/Layout.Base.astro";
 import PageRules from "@/components/ui/PageRules.astro";
 import Container from "@/components/ui/Container.astro";
-import FooterColophon from "@/components/ui/FooterColophon.astro";
-import FooterWordmark from "@/components/ui/FooterWordmark.astro";
+import CenterBand from "@/components/ui/CenterBand.astro";
+import PageFooter from "@/components/ui/PageFooter.astro";
 import SiteBrand from "@/components/home/SiteBrand.astro";
 import Hero from "@/components/home/Hero.astro";
-import IndexBelt from "@/components/home/IndexBelt.astro";
-import BeltProto from "@/components/home/belt-proto/BeltProto.astro";
 import PlatesGrid from "@/components/home/PlatesGrid.astro";
 ---
 
@@ -24,27 +22,21 @@ import PlatesGrid from "@/components/home/PlatesGrid.astro";
     <Container>
         <Hero />
     </Container>
+    <CenterBand>
+        <p class="BeltLine">Weird Type, Collection</p>
+    </CenterBand>
     <Container>
-        {import.meta.env.DEV ? <BeltProto /> : <IndexBelt />}
         <PlatesGrid />
     </Container>
-    <Container class="FooterTop">
-        <FooterColophon />
-    </Container>
-    <Container class="FooterWordBand">
-        <FooterWordmark />
-    </Container>
+    <PageFooter />
 </Layout>
 
 <style>
-    /* the footer's two container sections; the colophon closes with the
-       section-owns-its-bottom-rule gesture */
-    .FooterTop {
-        padding: 14rem 0 12rem;
-        border-bottom: var(--border-secondary);
-        text-align: center;
-    }
-    .FooterWordBand {
-        padding-top: 2rem;
+    .BeltLine {
+        margin: 0;
+        font-family: var(--typography-body1-fontFamily);
+        font-weight: 300;
+        font-size: 0.95rem;
+        letter-spacing: 0.02em;
     }
 </style>
