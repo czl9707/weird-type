@@ -1,18 +1,18 @@
 ---
 // A quiet ruled band: centered content in deep air, closed by its own
-// primary rule — the section-closes-itself convention. Renders an optional
-// slot line (the type pages' joke) above a dot-separated list of items;
-// styles for slotted content belong to the caller. `muted` demotes the
-// item row to the secondary ink (the footer's colophon register).
+// primary rule — the section-closes-itself convention. An optional
+// statement (the type pages' joke) sits above the dot-separated list of
+// items; the statement speaks in the primary ink, the items in the
+// secondary annotation register.
 import Container from "./Container.astro";
 
 interface Item { label: string; href?: string }
-interface Props { items?: Item[]; muted?: boolean }
-const { items = [], muted = false } = Astro.props;
+interface Props { statement?: string; items?: Item[] }
+const { statement, items = [] } = Astro.props;
 ---
 
-<Container class:list={["CenterBand", { "CenterBandMuted": muted }]}>
-    <slot />
+<Container class="CenterBand">
+    {statement && <p class="BandStatement">{statement}</p>}
     {items.length > 0 && (
         <p class="BandItems">
             {items.map((item, i) => (
@@ -34,7 +34,7 @@ const { items = [], muted = false } = Astro.props;
         text-align: center;
         color: rgb(var(--color-primary-foreground));
     }
-    .BandItems {
+    .BandStatement {
         margin: 0;
         font-family: var(--typography-body1-fontFamily);
         font-weight: 300;
@@ -42,7 +42,15 @@ const { items = [], muted = false } = Astro.props;
         letter-spacing: 0.02em;
         color: rgb(var(--color-primary-foreground));
     }
-    .CenterBandMuted .BandItems { color: rgb(var(--color-secondary-foreground)); }
+    .BandItems {
+        margin: 0;
+        font-family: var(--typography-body1-fontFamily);
+        font-weight: 300;
+        font-size: 0.95rem;
+        letter-spacing: 0.02em;
+        color: rgb(var(--color-secondary-foreground));
+    }
+    .BandStatement + .BandItems { margin-top: 1.1rem; }
     .CenterBand a {
         color: inherit;
         text-decoration: none;

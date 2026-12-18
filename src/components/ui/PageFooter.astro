@@ -26,14 +26,15 @@ const PITCH = 3.3 / UNIT_PX;
 ---
 
 <footer class="PageFooter">
-    <CenterBand muted items={[
-        { label: "Zane Chen", href: "https://zane-portfolio.kiyo-n-zane.com/" },
-        { label: "GitHub", href: "https://github.com/czl9707/weird-type" },
-        { label: "© 2026" },
-        ...(note ? [{ label: note }] : []),
-    ]}>
-        {main && <p class="FooterMain">{main}</p>}
-    </CenterBand>
+    <CenterBand
+        statement={main}
+        items={[
+            { label: "Zane Chen", href: "https://zane-portfolio.kiyo-n-zane.com/" },
+            { label: "GitHub", href: "https://github.com/czl9707/weird-type" },
+            { label: "© 2026" },
+            ...(note ? [{ label: note }] : []),
+        ]}
+    />
     <Container class="FooterWordBand">
         <svg class="FooterWord" viewBox={`0 0 ${VB_W} ${VB_H}`} aria-hidden="true">
             <defs>
@@ -51,13 +52,6 @@ const PITCH = 3.3 / UNIT_PX;
     .PageFooter {
         text-align: center;
         color: rgb(var(--color-primary-foreground));
-    }
-    .FooterMain {
-        margin: 0 0 1.1rem;
-        font-family: var(--typography-body1-fontFamily);
-        font-weight: 300;
-        font-size: 0.95rem;
-        letter-spacing: 0.02em;
     }
     .FooterWordBand {
         padding-top: 2rem;
