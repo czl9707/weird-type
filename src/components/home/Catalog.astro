@@ -54,7 +54,7 @@ const FACES = [
         ))}
     </div>
     <div class="Baseline">
-        <span class="BaselineNote">MORE TYPE IS COMING</span>
+        <span class="Note">More Type is Coming</span>
     </div>
     <div class="PvWrap" aria-hidden="true">
         {FACES.map((f) => (
@@ -113,33 +113,28 @@ const FACES = [
         justify-content: center;
         padding: 4rem;
     }
-    /* the sentence speaks the hero's own serif, in italics */
-    /* the sentence halves around the catalog */
+    /* the sentence in the same serif as the names: one voice owns the hero */
     .Cat .Line {
-        margin: 0;
+        margin: 0 0 1.6rem;
         font-family: "EB Garamond Variable", serif;
         font-style: italic;
         font-size: 1.35rem;
         color: rgb(var(--color-primary-foreground));
     }
-    .Cat .Line:first-of-type {
-        margin-bottom: 1.4rem;
-    }
     .Cat .LineEnd {
         margin-top: 1.4rem;
     }
-    /* the names' baseline hairline, closed right by the annotation note —
-       the same seat-on-a-rule gesture as the rest of the page */
+    /* the names sit on a full-width baseline hairline, the annotation cap
+       closing the line on the right */
     .Cat .Baseline {
-        border-bottom: 1px solid rgb(var(--color-primary-foreground) / 0.25);
+        border-bottom: var(--border-secondary);
         display: flex;
         justify-content: flex-end;
         padding-top: 0.9rem;
     }
-    .Cat .BaselineNote {
+    .Cat .Note {
         font-family: var(--typography-code-fontFamily);
-        font-size: 0.6rem;
-        letter-spacing: 0.14em;
+        font-size: 0.7rem;
         color: rgb(var(--color-primary-foreground) / 0.55);
     }
     /* venice's list: flex-wrap of item+comma units, nowrap names */
