@@ -6,10 +6,12 @@ import "@/type/sloppy/work/tokens.css";
 import Layout from "@/components/layouts/Layout.Base.astro";
 import PageRules from "@/components/ui/PageRules.astro";
 import Container from "@/components/ui/Container.astro";
-import PageFooter from "@/components/ui/PageFooter.astro";
+import FooterColophon from "@/components/ui/FooterColophon.astro";
+import FooterWordmark from "@/components/ui/FooterWordmark.astro";
 import SiteBrand from "@/components/home/SiteBrand.astro";
 import Hero from "@/components/home/Hero.astro";
 import IndexBelt from "@/components/home/IndexBelt.astro";
+import BeltProto from "@/components/home/belt-proto/BeltProto.astro";
 import PlatesGrid from "@/components/home/PlatesGrid.astro";
 ---
 
@@ -23,8 +25,26 @@ import PlatesGrid from "@/components/home/PlatesGrid.astro";
         <Hero />
     </Container>
     <Container>
-        <IndexBelt />
+        {import.meta.env.DEV ? <BeltProto /> : <IndexBelt />}
         <PlatesGrid />
     </Container>
-    <PageFooter />
+    <Container class="FooterTop">
+        <FooterColophon />
+    </Container>
+    <Container class="FooterWordBand">
+        <FooterWordmark />
+    </Container>
 </Layout>
+
+<style>
+    /* the footer's two container sections; the colophon closes with the
+       section-owns-its-bottom-rule gesture */
+    .FooterTop {
+        padding: 14rem 0 12rem;
+        border-bottom: var(--border-secondary);
+        text-align: center;
+    }
+    .FooterWordBand {
+        padding-top: 2rem;
+    }
+</style>
