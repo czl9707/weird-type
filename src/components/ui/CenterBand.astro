@@ -1,17 +1,19 @@
 ---
 // A quiet ruled band: centered content in deep air, closed by its own
-// primary rule — the section-closes-itself convention. An optional
-// statement (the type pages' joke) sits above the dot-separated list of
-// items; the statement speaks in the primary ink, the items in the
-// secondary annotation register.
+// primary rule — the section-closes-itself convention. `open` drops the
+// closing rule for bands that flow into more content below (the footer's
+// colophon continues into the wordmark band). An optional statement (the
+// type pages' joke) sits above the dot-separated list of items; the
+// statement speaks in the primary ink, the items in the secondary
+// annotation register.
 import Container from "./Container.astro";
 
 interface Item { label: string; href?: string }
-interface Props { statement?: string; items?: Item[] }
-const { statement, items = [] } = Astro.props;
+interface Props { statement?: string; items?: Item[]; open?: boolean }
+const { statement, items = [], open = false } = Astro.props;
 ---
 
-<Container class="CenterBand">
+<Container class:list={["CenterBand", open && "BandOpen"]}>
     {statement && <p class="BandStatement">{statement}</p>}
     {items.length > 0 && (
         <p class="BandItems">
@@ -34,6 +36,7 @@ const { statement, items = [] } = Astro.props;
         text-align: center;
         color: rgb(var(--color-primary-foreground));
     }
+    .BandOpen { border-bottom: none; }
     .BandStatement {
         margin: 0;
         font-family: var(--typography-body1-fontFamily);
