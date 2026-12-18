@@ -5,37 +5,29 @@ import PageRules from "@/components/ui/PageRules.astro";
 import PageFooter from "@/components/ui/PageFooter.astro";
 import GlyphPlayground from "@/type/obese/components/GlyphPlayground.astro";
 import Brand from "@/type/obese/components/Brand.astro";
+import ObesePlate from "@/type/obese/components/ObesePlate.astro";
 import PhraseCard from "@/components/ui/PhraseCard.astro";
 import MetricsCard from "@/components/ui/MetricsCard.astro";
-import { renderSvg } from "@/type/obese/work/render.ts";
-import spec from "@/type/obese/work/spec.json";
+import { obeseGlyphD } from "@/type/obese/work/scene.ts";
 import "@/type/obese/work/theme.css";
 import "@/components/ui/cards.css";
 
-const G = spec.grids["uniform-grid"];
-
-// One glyph cell: the char's own 5x5 construction grid as hairlines + the ink.
-function cellSvg(ch: string) {
-    const d = renderSvg(spec.chars[ch], G.x, G.y).match(/ d="([^"]+)"/)![1];
-    const v = [120, 240, 360, 480].map(x => `M${x} 0V900`).join('');
-    const h = [180, 360, 540, 720].map(y => `M0 ${y}H600`).join('');
-    return `<svg class="cell" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet"><path class="hairline" d="${v}${h}" vector-effect="non-scaling-stroke"/><path class="ink" d="${d}"/></svg>`;
-}
-
 // Single char inline in a mono text run — ink only, no construction grid.
 function glyphSvg(ch: string) {
-    const d = renderSvg(spec.chars[ch], G.x, G.y).match(/ d="([^"]+)"/)![1];
-    return `<svg class="tglyph" viewBox="0 0 600 900"><path class="ink" d="${d}"/></svg>`;
+    return `<svg class="tglyph" viewBox="0 0 600 900"><path class="ink" d="${obeseGlyphD(ch)}"/></svg>`;
 }
 
-// 7x4 cells on a 13x7-track grid — a 0.6rem gap track between every cell track,
-// so each boundary reads as two rules with space in between. Ring rows absorb the
-// slack; the glyph rows take the svg height.
-const PLATE: { ch: string; r: number; c: number }[] = (() => {
-    const out: { ch: string; r: number; c: number }[] = [];
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) {
-        const core = r > 0 && r < 3 && c > 0 && c < 6;
-        out.push({ r: 2 * r + 1, c: 2 * c + 1, ch: core ? ("OBESETYPE"[(r - 1) * 5 + (c - 1)] ?? "") : "" });
+// 4 rows x 7 columns on the 13-track plate grid — the core 3x5 carries
+// OBESETYPE, the ring rows and edge columns stay vacant patterns.
+const ROWS: string[][] = (() => {
+    const out: string[][] = [];
+    for (let r = 0; r < 4; r++) {
+        const row: string[] = [];
+        for (let c = 0; c < 7; c++) {
+            const core = r > 0 && r < 3 && c > 0 && c < 6;
+            row.push(core ? "OBESETYPE"[(r - 1) * 5 + (c - 1)] ?? "" : "");
+        }
+        out.push(row);
     }
     return out;
 })();
@@ -51,13 +43,13 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
 
     <Container class="PlateWrap">
         <div class="Plate">
-            {PLATE.map(cell => (
-                cell.ch
-                    ? <div class="PCell" data-ch={cell.ch} style={`grid-row:${cell.r};grid-column:${cell.c}`} set:html={cellSvg(cell.ch)} />
-                    : <div class="PCell Pattern" style={`grid-row:${cell.r};grid-column:${cell.c}`} />
-            ))}
-            {Array.from({ length: 12 }, (_, k) => <i class="RuleV" style={`grid-row: 1 / 8; grid-column: ${k + 2}`} />)}
-            {[2, 3, 4, 5, 6, 7].map(r => <i class="RuleH" style={`grid-row: ${r}; grid-column: 1 / 14`} />)}
+            <ObesePlate
+                rows={ROWS}
+                columns="var(--grid-col) repeat(6, 0.6rem var(--grid-col))"
+                rowTracks="1fr 0.6rem auto 0.6rem auto 0.6rem 1fr"
+                rowStart={1}
+                colStart={1}
+            />
         </div>
 
         <PhraseCard style="left:4%;top:5%">
@@ -86,97 +78,20 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
     import "@/scripts/drag-cards.ts";
 </script>
 
-<style is:global>
-    /* glyphs render via set:html, so these must be global */
-    svg.cell { display: block; width: 100%; height: auto; }
-    svg.cell .hairline { fill: none; stroke: rgb(var(--color-primary-foreground) / 0.14); stroke-width: 1; }
-    svg.cell .ink { fill: rgb(var(--color-primary-foreground)); }
-    /* single char inline in a mono text run; shares the line's height */
-    svg.tglyph { display: inline-block; height: 1.05em; width: auto; vertical-align: -0.18em; }
-    svg.tglyph .ink { fill: rgb(var(--color-primary-foreground)); }
-</style>
-
 <script>
     // Cursor-reactive plate (validated in the work/ prototype rounds): the five column
     // widths follow the quadratic progression (N + i*x)^2, i = 0..4, normalized to the
     // 600-unit canvas; rows use the same progression scaled to 900. The cursor offset
-    // from the plate center sets x linearly in [0, X_MAX] (uniform at center, the tuned
+    // from the plate center sets x linearly in [0, xMax] (uniform at center, the tuned
     // look at the edges) and reverses the progression on the far side, so the type
     // swells away from the cursor. Screen y points down, hence the sign flip on y.
-    import { renderSvg } from "@/type/obese/work/render.ts";
-    import spec from "@/type/obese/work/spec.json";
-
-    const cells = Array.from(document.querySelectorAll<HTMLElement>(".PCell[data-ch]")).map(el => ({
-        ch: el.dataset.ch as string,
-        ink: el.querySelector("svg .ink") as SVGPathElement,
-        hairline: el.querySelector("svg .hairline") as SVGPathElement,
-    }));
+    // The engine lives in work/scene.ts; this page binds it at xMax 40 — the hero
+    // deflects harder than the home card.
+    import { createObeseScene, bindObeseCursor } from "@/type/obese/work/scene.ts";
 
     const plate = document.querySelector<HTMLElement>(".Plate")!;
-
-    const N = 150;
-    const X_MAX = 40;
-    const clamp = (v: number) => Math.max(-1, Math.min(1, v));
-    // Quantized weight with hysteresis: without it, cursor wiggle near a clamp edge
-    // flips the grid between adjacent steps and the plate visibly flickers.
-    const STEP = 1 / 48;
-    const HYST = STEP * 0.7;
-    let qx = 0, qy = 0, pending = false;
-    const target = { x: 0, y: 0 };
-    const cache = new Map<string, string>();
-
-    function progression(o: number, total: number) {
-        const step = X_MAX * Math.abs(o);
-        let w = [0, 1, 2, 3, 4].map(i => Math.pow(N + i * step, 2));
-        if (o < 0) w = w.reverse();
-        const sum = w.reduce((a, b) => a + b, 0);
-        w = w.map(v => v * total / sum);
-        const b = [0];
-        for (let i = 0; i < 4; i++) b.push(b[i] + w[i]);
-        b.push(total);
-        return b;
-    }
-
-    function inkD(ch: string, ux: number[], uy: number[]) {
-        const key = `${ch}|${qx}|${qy}`;
-        let d = cache.get(key);
-        if (!d) {
-            d = renderSvg(spec.chars[ch], ux, uy).match(/ d="([^"]+)"/)![1];
-            cache.set(key, d);
-        }
-        return d;
-    }
-
-    function hairlineD(ux: number[], uy: number[]) {
-        return ux.slice(1, -1).map(x => `M${x} 0V900`).join('')
-            + uy.slice(1, -1).map(y => `M0 ${y}H600`).join('');
-    }
-
-    function snap(v: number, prev: number) {
-        return Math.abs(v - prev) < HYST ? prev : Math.round(v * 48) / 48;
-    }
-
-    function frame() {
-        pending = false;
-        const nx = snap(target.x, qx), ny = snap(target.y, qy);
-        if (nx === qx && ny === qy) return;
-        qx = nx; qy = ny;
-        const ux = progression(qx, 600);
-        const uy = progression(-qy, 900);
-        for (const c of cells) {
-            c.ink.setAttribute("d", inkD(c.ch, ux, uy));
-            c.hairline.setAttribute("d", hairlineD(ux, uy));
-        }
-    }
-
-    function schedule() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
-
-    window.addEventListener("pointermove", (e: PointerEvent) => {
-        const r = plate.getBoundingClientRect();
-        target.x = -clamp((e.clientX - (r.left + r.right) / 2) / (r.width / 2));
-        target.y = clamp((e.clientY - (r.top + r.bottom) / 2) / (r.height / 2));
-        schedule();
-    });
+    const scene = createObeseScene(plate, { xMax: 40 });
+    bindObeseCursor(scene, plate);
 </script>
 
 <style>
@@ -184,25 +99,22 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
         display: flex;
     }
     .Plate {
-        display: grid;
-        grid-template-columns: var(--grid-col) repeat(6, 0.6rem var(--grid-col));
-        /* ring rows absorb the slack; the glyph rows take the svg height.
-           Hero fills the first screen exactly: viewport minus the rendered header. */
-        grid-template-rows: 1fr 0.6rem auto 0.6rem auto 0.6rem 1fr;
+        display: flex;
+        flex-direction: column;
+        /* Hero fills the first screen exactly: viewport minus the rendered header. */
         min-height: calc(100svh - var(--size-header-height) * 0.6 - 2px);
         /* each container draws only its bottom rule (primary level, like the header's);
            the header's bottom rule is the top edge. Rules inside the container stay secondary. */
         border-bottom: var(--border);
     }
-
-
-    .Pattern {
-        background-image: radial-gradient(rgb(var(--color-primary-foreground) / 0.22) 1px, transparent 1px);
-        background-size: 10px 10px;
+    .Plate :global(.CellGrid) {
+        flex: 1;
+        min-height: 0;
     }
+</style>
 
-    /* full-span rule elements: every grid line is one element, drawn end to end */
-    i.RuleV { width: 0; border-left: var(--border-secondary); }
-    i.RuleH { height: 0; border-top: var(--border-secondary); }
-    i.RuleV, i.RuleH { pointer-events: none; }
+<style is:global>
+    /* single char inline in a mono text run; shares the line's height */
+    svg.tglyph { display: inline-block; height: 1.05em; width: auto; vertical-align: -0.18em; }
+    svg.tglyph .ink { fill: rgb(var(--color-primary-foreground)); }
 </style>

@@ -28,7 +28,10 @@ const { style, title = "METRICS / UNITS", rows } = Astro.props as {
         display: block;
         border-bottom: var(--border-secondary);
         padding: 0.3rem 0.6rem;
+        letter-spacing: 0.08em;
     }
+    /* the metrics table stays in the cards' small mono register */
+    .CardMetrics .Typography { font-size: 0.7rem; }
     .CardMetrics .CardRow {
         display: flex;
         justify-content: space-between;

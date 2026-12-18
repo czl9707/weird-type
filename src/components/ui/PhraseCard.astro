@@ -13,6 +13,12 @@ const { style } = Astro.props as { style?: string };
 
 <style>
     .CardPhrase { padding: 0.55rem 0.8rem; }
+    /* the card's own joke register: tighter and tracked, over the code variant */
+    .CardPhrase .Phrase {
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+    }
     /* a nowrap phrase overflows its percent-offset card on phones and widens
        the page; let it wrap there (drag clamp keeps cards inside the plate) */
     @media (--smaller-than-sm) {

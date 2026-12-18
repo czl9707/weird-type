@@ -7,9 +7,8 @@
 // venice.inc's hero mechanics, our faces.
 import "@/components/ui/cards.css";
 import fs from "node:fs";
-import {
-    makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX,
-} from "@/type/sloppy/work/render.ts";
+import { extentOf, CHAR_ROWS } from "@/type/sloppy/work/render.ts";
+import { sloppyFaviconD } from "@/type/sloppy/work/ssr.ts";
 import sloppySpecJson from "@/type/sloppy/work/spec.json";
 
 const sloppySpec = sloppySpecJson as Record<string, any>;
@@ -25,19 +24,11 @@ const obeseFaviconSvg = fs.readFileSync("public/favicon.svg", "utf8")
 
 // sloppy mark: the O under the left-bottom bias (fat left + fat bottom
 // circles) at the hero's rest radius — same build as the type page's favicon
-function sloppyFaviconSvg() {
-    const cols = extentOf(sloppySpec["O"]);
-    const xs = makeLattice(cols, 1, 1, cols);
-    const ys = makeLattice(CHAR_ROWS, -1, 1, CHAR_ROWS);
-    const circles = makeLatticeCircles(xs, ys, R_MAX, 0);
-    const { valid, ds } = compileChar(sloppySpec["O"], circles);
-    if (!valid) throw new Error("favicon glyph failed to compile: O");
-    return `<svg class="MarkSvg" viewBox="0 0 ${cols} ${CHAR_ROWS}"><path d="${ds.join(" ")}" fill-rule="evenodd"/></svg>`;
-}
+const sloppyMarkSvg = `<svg class="MarkSvg" viewBox="0 0 ${extentOf(sloppySpec["O"])} ${CHAR_ROWS}"><path d="${sloppyFaviconD("O")}" fill-rule="evenodd"/></svg>`;
 
 const FACES = [
     { id: "obese", name: "OBESE", href: "/type/obese", mark: obeseFaviconSvg, gif: "/obese-preview.gif" },
-    { id: "sloppy", name: "SLOPPY", href: "/type/sloppy", mark: sloppyFaviconSvg(), gif: "/sloppy-preview.gif" },
+    { id: "sloppy", name: "SLOPPY", href: "/type/sloppy", mark: sloppyMarkSvg, gif: "/sloppy-preview.gif" },
 ];
 ---
 

@@ -15,9 +15,12 @@ One page at `/type/obese/` (`src/pages/type/obese/index.astro` +
 recomputed from the cursor each frame (quadratic progression, quantized with
 hysteresis to avoid flicker) and the glyphs re-render live — plus draggable
 spec cards and a glyph playground (all 36 glyphs, sliders for col/row density
-and the S/L radii). Everything on the page consumes exactly two things:
-`src/type/obese/work/spec.json` and `src/type/obese/work/render.ts`. Nothing
-else ships.
+and the S/L radii). The hero scene (progression, pose cache, ink/hairline
+re-render, cursor binding) lives in `src/type/obese/work/scene.ts` and is
+shared with the home plate card — the card passes the same engine a smaller
+`xMax` and a scripted round instead of the cursor. The plate markup itself
+(hero 4×7 and card 1×5) renders through
+`src/type/obese/components/ObesePlate.astro`.
 
 ## Core (necessary)
 
