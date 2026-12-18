@@ -1,13 +1,12 @@
 ---
-// Site footer: the centered colophon line (links + copyright, the type
-// pages' joke above it) in Geist, closed by the colophon container's own
-// bottom rule — the section-closes-itself convention — with the wordmark
-// band below: the belt numeral's treatment (dotted shadow behind an outline
-// cutout, as SVG text: textLength pins the run, the viewBox edges do the
-// cropping: a fifth of the first W and last E past the side rules, 22% of
-// the caps cut at the bottom). Responsive without script.
-import Container from "@/components/ui/Container.astro";
+// Site footer: the centered colophon band (links + copyright, the type
+// pages' joke above it) with the wordmark band below: the belt numeral's
+// treatment (dotted shadow behind an outline cutout, as SVG text:
+// textLength pins the run, the viewBox edges do the cropping: a fifth of
+// the first W and last E past the side rules, 22% of the caps cut at the
+// bottom). Responsive without script.
 import CenterBand from "@/components/ui/CenterBand.astro";
+import Container from "@/components/ui/Container.astro";
 const { main, note } = Astro.props;
 
 // viewBox units (1 unit = footerWidth/48 on screen); Geist 700 metrics:
@@ -27,9 +26,13 @@ const PITCH = 3.3 / UNIT_PX;
 ---
 
 <footer class="PageFooter">
-    <CenterBand>
+    <CenterBand muted items={[
+        { label: "Zane Chen", href: "https://zane-portfolio.kiyo-n-zane.com/" },
+        { label: "GitHub", href: "https://github.com/czl9707/weird-type" },
+        { label: "© 2026" },
+        ...(note ? [{ label: note }] : []),
+    ]}>
         {main && <p class="FooterMain">{main}</p>}
-        <p class="FooterMeta"><a href="https://zane-portfolio.kiyo-n-zane.com/" target="_blank" rel="noopener">Zane Chen</a> · <a href="https://github.com/czl9707/weird-type" target="_blank" rel="noopener">GitHub</a> · © 2026{note && <> · {note}</>}</p>
     </CenterBand>
     <Container class="FooterWordBand">
         <svg class="FooterWord" viewBox={`0 0 ${VB_W} ${VB_H}`} aria-hidden="true">
@@ -49,26 +52,12 @@ const PITCH = 3.3 / UNIT_PX;
         text-align: center;
         color: rgb(var(--color-primary-foreground));
     }
-    .PageFooter p { margin: 0; }
-    .PageFooter a {
-        color: inherit;
-        text-decoration: none;
-        border-bottom: 1px dotted currentcolor;
-    }
-    .PageFooter a:hover { color: rgb(var(--color-secondary-foreground)); }
     .FooterMain {
+        margin: 0 0 1.1rem;
         font-family: var(--typography-body1-fontFamily);
         font-weight: 300;
         font-size: 0.95rem;
         letter-spacing: 0.02em;
-    }
-    .PageFooter p.FooterMeta {
-        margin: 1.1rem 0 0;
-        font-family: var(--typography-body1-fontFamily);
-        font-weight: 300;
-        font-size: 0.95rem;
-        letter-spacing: 0.02em;
-        color: rgb(var(--color-secondary-foreground));
     }
     .FooterWordBand {
         padding-top: 2rem;

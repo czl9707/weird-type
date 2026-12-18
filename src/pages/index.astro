@@ -22,21 +22,9 @@ import PlatesGrid from "@/components/home/PlatesGrid.astro";
     <Container>
         <Hero />
     </Container>
-    <CenterBand>
-        <p class="BeltLine">Weird Type, Collection</p>
-    </CenterBand>
+    <CenterBand items={["Weird Type", "Collection"].map((label) => ({ label }))} />
     <Container>
         <PlatesGrid />
     </Container>
     <PageFooter />
 </Layout>
-
-<style>
-    .BeltLine {
-        margin: 0;
-        font-family: var(--typography-body1-fontFamily);
-        font-weight: 300;
-        font-size: 0.95rem;
-        letter-spacing: 0.02em;
-    }
-</style>
