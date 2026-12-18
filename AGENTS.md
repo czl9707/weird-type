@@ -85,7 +85,8 @@ the built page, dark theme, no cursor in the frame: viewport 1536×864 at
 deviceScaleFactor 1.25 (true 125% zoom, 1920×1080 output), saved to
 `public/<type>-preview.png` and wired as the Layout `image` prop. Never
 extract the og frame from a gif export — gif captures carry the cursor. The
-README preview is a live capture gif at `assets/<type>-preview.gif`.
+README preview is a live capture gif at `public/<type>-preview.gif` (one
+capture serves the README and the home catalog).
 
 ## Working rules
 
