@@ -7,6 +7,7 @@
 // statement speaks in the primary ink, the items in the secondary
 // annotation register.
 import Container from "./Container.astro";
+import Typography from "./Typography.astro";
 
 interface Item { label: string; href?: string }
 interface Props { statement?: string; items?: Item[]; open?: boolean }
@@ -14,9 +15,9 @@ const { statement, items = [], open = false } = Astro.props;
 ---
 
 <Container class:list={["CenterBand", open && "BandOpen"]}>
-    {statement && <p class="BandStatement">{statement}</p>}
+    {statement && <Typography as="p" variant="body1" class="BandStatement">{statement}</Typography>}
     {items.length > 0 && (
-        <p class="BandItems">
+        <Typography as="p" variant="body1" color="secondary" class="BandItems">
             {items.map((item, i) => (
                 <>
                     {i > 0 && <span class="BandSep" aria-hidden="true"> · </span>}
@@ -25,7 +26,7 @@ const { statement, items = [], open = false } = Astro.props;
                         : <span>{item.label}</span>}
                 </>
             ))}
-        </p>
+        </Typography>
     )}
 </Container>
 
@@ -37,22 +38,6 @@ const { statement, items = [], open = false } = Astro.props;
         color: rgb(var(--color-primary-foreground));
     }
     .BandOpen { border-bottom: none; }
-    .BandStatement {
-        margin: 0;
-        font-family: var(--typography-body1-fontFamily);
-        font-weight: 300;
-        font-size: 0.95rem;
-        letter-spacing: 0.02em;
-        color: rgb(var(--color-primary-foreground));
-    }
-    .BandItems {
-        margin: 0;
-        font-family: var(--typography-body1-fontFamily);
-        font-weight: 300;
-        font-size: 0.95rem;
-        letter-spacing: 0.02em;
-        color: rgb(var(--color-secondary-foreground));
-    }
     .BandStatement + .BandItems { margin-top: 1.1rem; }
     .CenterBand a {
         color: inherit;

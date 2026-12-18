@@ -3,6 +3,8 @@
 // Hairline switch, the Uniform / Left Bottom / Right Top presets, and the
 // range fields. Sections bind their state logic by data-k / data-out /
 // data-preset, so this stays purely presentational.
+import Typography from "./Typography.astro";
+
 interface Field {
     k: string;
     label: string;
@@ -16,19 +18,22 @@ const { fields } = Astro.props as { fields: Field[] };
 ---
 
 <label class="SpecimenRow SpecimenSwitchRow">
-    <span>Cell Hairline</span>
+    <Typography as="span" variant="code">Cell Hairline</Typography>
     <input type="checkbox" class="SpecimenSwitch" data-k="hl" checked />
 </label>
-<div class="SpecimenRow SpecimenPresetsRow"><span>Presets</span></div>
+<div class="SpecimenRow SpecimenPresetsRow"><Typography as="span" variant="code">Presets</Typography></div>
 <div class="SpecimenPresets">
-    <button type="button" data-preset="uniform">Uniform</button>
-    <button type="button" data-preset="lb">Left Bottom</button>
-    <button type="button" data-preset="rt">Right Top</button>
+    <button type="button" data-preset="uniform"><Typography as="span" variant="code">Uniform</Typography></button>
+    <button type="button" data-preset="lb"><Typography as="span" variant="code">Left Bottom</Typography></button>
+    <button type="button" data-preset="rt"><Typography as="span" variant="code">Right Top</Typography></button>
 </div>
 <div class="SpecimenControls">
     {fields.map(f => (
         <label class="SpecimenField">
-            <span class="SpecimenFieldHead"><span>{f.label}</span><output data-out={f.k}>{f.out}</output></span>
+            <span class="SpecimenFieldHead">
+                <Typography as="span" variant="code">{f.label}</Typography>
+                <Typography as="span" variant="code"><output data-out={f.k}>{f.out}</output></Typography>
+            </span>
             <input type="range" data-k={f.k} min={f.min} max={f.max} step={f.step} value={f.value} />
         </label>
     ))}
@@ -77,8 +82,6 @@ const { fields } = Astro.props as { fields: Field[] };
         margin-top: 0.4rem;
     }
     .SpecimenPresets button {
-        font-family: var(--typography-code-fontFamily);
-        font-size: 0.7rem;
         padding: 0.35rem 0.4rem;
         border: var(--border-secondary);
         background: transparent;
