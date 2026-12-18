@@ -43,7 +43,9 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
 
 <Layout title="Obese Type" description="You might gain few pounds over the vacation, so as the type" image="/obese-preview.png">
     <Fragment slot="brand">
-        <Brand />
+        <a href="/" class="BrandLink" aria-label="Weird Type — home">
+            <Brand />
+        </a>
     </Fragment>
     <PageRules />
 
@@ -178,6 +180,9 @@ const PLATE: { ch: string; r: number; c: number }[] = (() => {
 </script>
 
 <style>
+    .BrandLink {
+        display: flex;
+    }
     .Plate {
         display: grid;
         grid-template-columns: var(--grid-col) repeat(6, 0.6rem var(--grid-col));

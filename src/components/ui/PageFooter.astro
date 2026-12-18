@@ -37,7 +37,8 @@ const PITCH = 3.3 / UNIT_PX;
         ]}
     />
     <Container class="FooterWordBand">
-        <svg class="FooterWord" viewBox={`0 0 ${VB_W} ${VB_H}`} aria-hidden="true">
+        <a href="/" class="FooterWordLink" aria-label="Weird Type — home">
+            <svg class="FooterWord" viewBox={`0 0 ${VB_W} ${VB_H}`} aria-hidden="true">
             <defs>
                 <pattern id="FooterDots" width={PITCH} height={PITCH} patternUnits="userSpaceOnUse">
                     <circle class="FooterDot" cx={PITCH / 2} cy={PITCH / 2} r={PITCH * 0.3} />
@@ -46,6 +47,7 @@ const PITCH = 3.3 / UNIT_PX;
             <text class="WordShadow" x="50%" y={Y_BASE} textLength={TL} lengthAdjust="spacingAndGlyphs" font-size={FS} text-anchor="middle" transform={`translate(${SH} ${SH})`}>WEIRD TYPE</text>
             <text class="WordCut" x="50%" y={Y_BASE} textLength={TL} lengthAdjust="spacingAndGlyphs" font-size={FS} text-anchor="middle">WEIRD TYPE</text>
         </svg>
+        </a>
     </Container>
 </footer>
 
@@ -56,6 +58,9 @@ const PITCH = 3.3 / UNIT_PX;
     }
     .FooterWordBand {
         padding-top: 2rem;
+    }
+    .FooterWordLink {
+        display: block;
     }
     .FooterWord {
         display: block;

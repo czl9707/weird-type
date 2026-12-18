@@ -19,7 +19,8 @@ function progression(o: number, total: number) {
     return b;
 }
 const UX = progression(-1, 600), UY = progression(1, 900);
-const brand = [..."OBESE"].map(ch =>
+const { word = "OBESE" } = Astro.props;
+const brand = [...word].map(ch =>
     `<svg class="brandglyph" viewBox="0 0 600 900"><path d="${renderSvg(spec.chars[ch], UX, UY).match(/ d="([^"]+)"/)![1]}"/></svg>`
 ).join('');
 ---
