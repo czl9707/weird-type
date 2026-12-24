@@ -2,13 +2,17 @@
 
 import ClipperLib from 'clipper-lib';
 
-// Skew renderer: each char is a full plate minus subtract regions, carving
-// strokes and radius corners. Both the uniform grid and the skew grid are two
-// families of straight axis lines (7 each); a char references lattice nodes by
-// axis index, so the same spec renders on any axis configuration. Every cut
-// carries figma stroke semantics: its polygon plus square-cap buffers of half
-// the carve width around each edge. Output is ONE path from a single boolean
-// difference, never stacked shapes.
+// Skew renderer: each char is a full plate minus subtract regions and carving
+// strokes, then its radius tokens round the surviving outline corners. Both
+// the uniform grid and the skew grid are two families of straight axis lines
+// (7 each); a char references lattice nodes by axis index, so the same spec
+// renders on any axis configuration. Every cut carries figma stroke
+// semantics: its polygon plus square-cap buffers of half the carve width
+// around each edge. Output is ONE path, never stacked shapes. The radius is
+// applied AFTER the boolean: the corner being rounded is the one the carves
+// actually leave, so where a carve crosses a token's corner the arc starts
+// from the carve edge instead of the node and no sharp angle survives at the
+// cut.
 
 export type AxisPair = [number, number];
 export type Axes = { a: AxisPair[]; b: AxisPair[] };
@@ -136,55 +140,6 @@ function taperedCut(a: Pt, b: Pt, half: number, taper: Taper, S: number): number
 
 const ARC_STEPS = 14;
 
-// how far the ray P->A can travel before leaving the plate box, as a multiple
-// of the P->A edge length (border clamp for radius legs)
-function edgeClamp(P: Pt, A: Pt, S: number): number {
-    const dx = A.x - P.x, dy = A.y - P.y;
-    let t = Infinity;
-    if (dx > 1e-9) t = Math.min(t, (S - P.x) / dx);
-    if (dx < -1e-9) t = Math.min(t, -P.x / dx);
-    if (dy > 1e-9) t = Math.min(t, (S - P.y) / dy);
-    if (dy < -1e-9) t = Math.min(t, -P.y / dy);
-    return Math.max(t, 0);
-}
-
-function radiusRegion(nodes: Pt[][], token: RadiusToken, params: RenderParams, S: number): Pt[] {
-    const [k, m] = token.at;
-    const dx = token.dir[0] === 'r' ? 1 : -1;
-    const dy = token.dir[1] === 'b' ? 1 : -1;
-    const P = nodes[k][m];
-    const A = nodes[k + dx][m];
-    const B = nodes[k][m + dy];
-    const lenA = Math.hypot(A.x - P.x, A.y - P.y);
-    const lenB = Math.hypot(B.x - P.x, B.y - P.y);
-    // radius size is in grid cells: 1 = one full edge; the border clamps
-    const legs = Math.min(params.radiusSize, edgeClamp(P, A, S), edgeClamp(P, B, S));
-    const A2 = { x: P.x + (A.x - P.x) * legs, y: P.y + (A.y - P.y) * legs };
-    const B2 = { x: P.x + (B.x - P.x) * legs, y: P.y + (B.y - P.y) * legs };
-    if (params.radiusMode === 'chamfer') return [P, A2, B2];
-    // css-style elliptical corner in oblique coordinates: tangent to edge A at
-    // tA = legs·lenA and edge B at tB = legs·lenB, so each side keeps its own
-    // edge length (node language) at any skew; equal edges reduce it to the
-    // circular fillet r = t. Border-radius semantics: the tangent point stops
-    // at the adjacent node — a tangent pushed past the node grazes the
-    // neighboring region's axis-line edges and leaves uncovered ink needles
-    // (visible ~10px spike at legs as low as 1.05), so arc sizes beyond one
-    // cell hold at the cell
-    const arcLegs = Math.min(legs, 1);
-    const tA = arcLegs * lenA;
-    const tB = arcLegs * lenB;
-    const d1u = { x: (A.x - P.x) / lenA, y: (A.y - P.y) / lenA };
-    const d2u = { x: (B.x - P.x) / lenB, y: (B.y - P.y) / lenB };
-    const arc: Pt[] = [];
-    for (let i = 0; i <= ARC_STEPS; i++) {
-        const beta = (Math.PI / 2) * (1 - i / ARC_STEPS);
-        const u = tA * (1 - Math.cos(beta));
-        const v = tB * (1 - Math.sin(beta));
-        arc.push({ x: P.x + u * d1u.x + v * d2u.x, y: P.y + u * d1u.y + v * d2u.y });
-    }
-    return [P, ...arc];
-}
-
 function finite(pts: Pt[]): boolean {
     return pts.every(p => Number.isFinite(p.x) && Number.isFinite(p.y));
 }
@@ -205,18 +160,209 @@ export function charCuts(spec: CharSpec, nodes: Pt[][], params: RenderParams, S:
             else parts.push(...segBuffer(a, b, half));
         }
     }
-    for (const token of spec.radii || []) {
-        // extreme skew extrapolation can make a cell's edges parallel: that
-        // lattice state has no corner region, so the token drops out
-        try {
-            // radius is fill-only: plain polygon, never stroked
-            const region = radiusRegion(nodes, token, params, S);
-            if (finite(region)) parts.push([polyRing(region).map(p => [p.x, p.y])]);
-        } catch {
-            continue;
-        }
-    }
     return parts.filter(p => p.length);
+}
+
+// even-odd containment on one ring
+function pointInRing(x: number, y: number, ring: number[][]): boolean {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i], [xj, yj] = ring[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+}
+
+// Post-boolean corner rounding for the radius tokens. Each token claims the
+// outline vertices near its node and inside its dir quadrant (carves crossing
+// a corner leave those vertices, so the rounding lands on the real surviving
+// geometry), caps each tangent at the token's cell reach along its edge
+// direction, clamps pairs sharing an edge (figma clamp semantics), and
+// replaces a corner only when the replacement removes ink: polygon-convex
+// corners only, and the arc must bulge into the material — on outer rings
+// that is inside the ring, on holes outside it. A corner carved into
+// concavity stays sharp instead of growing material back. Arc sizes beyond
+// one cell hold at the cell, matching the old region construction's
+// border-radius cap.
+function applyRadii(multi: number[][][][], tokens: RadiusToken[], nodes: Pt[][], p: RenderParams, S: number): number[][][][] {
+    if (!tokens.length || !multi.length) return multi;
+    const cell = S / 6;
+    const sizeCap = p.radiusMode === 'arc' ? Math.min(p.radiusSize, 1) : p.radiusSize;
+    const claimR = 1.5 * cell;
+
+    const td = tokens.map(tok => {
+        const [k, m] = tok.at;
+        const P = nodes[k]?.[m];
+        const A = nodes[k + (tok.dir[0] === 'r' ? 1 : -1)]?.[m];
+        const B = nodes[k]?.[m + (tok.dir[1] === 'b' ? 1 : -1)];
+        if (!P || !A || !B || !finite([P, A, B])) return null;
+        const lenA = Math.hypot(A.x - P.x, A.y - P.y);
+        const lenB = Math.hypot(B.x - P.x, B.y - P.y);
+        if (lenA < 1e-9 || lenB < 1e-9) return null;
+        return {
+            P,
+            lenA,
+            lenB,
+            dA: { x: (A.x - P.x) / lenA, y: (A.y - P.y) / lenA },
+            dB: { x: (B.x - P.x) / lenB, y: (B.y - P.y) / lenB },
+            // cell parallelogram basis (A-P, B-P) for the capsule test
+            eA: { x: A.x - P.x, y: A.y - P.y },
+            eB: { x: B.x - P.x, y: B.y - P.y },
+        };
+    }).filter((t): t is NonNullable<typeof t> => t !== null);
+    if (!td.length) return multi;
+
+    const roundRing = (ring: number[][], hole: boolean): number[][] => {
+        const n = ring.length;
+        let area2 = 0;
+        for (let i = 0; i < n; i++) {
+            const q = ring[(i + 1) % n];
+            area2 += ring[i][0] * q[1] - q[0] * ring[i][1];
+        }
+        const sigma = Math.sign(area2);
+        const claim = new Array<number>(n).fill(-1);
+        for (let i = 0; i < n; i++) {
+            let best = -1, bestD = claimR;
+            for (let t = 0; t < td.length; t++) {
+                const vx = ring[i][0] - td[t].P.x, vy = ring[i][1] - td[t].P.y;
+                // the token owns the diagonal quadrant its dir points into:
+                // vertices on the far sides of the node belong to other corners
+                if (vx * td[t].dA.x + vy * td[t].dA.y < -1e-6) continue;
+                if (vx * td[t].dB.x + vy * td[t].dB.y < -1e-6) continue;
+                const d = Math.hypot(vx, vy);
+                if (d < bestD) { bestD = d; best = t; }
+            }
+            claim[i] = best;
+        }
+        const tBack = new Array<number>(n).fill(0);
+        const tFwd = new Array<number>(n).fill(0);
+        const valid = new Array<boolean>(n).fill(false);
+        for (let i = 0; i < n; i++) {
+            if (claim[i] < 0) continue;
+            const tdi = td[claim[i]];
+            const prev = ring[(i + n - 1) % n], v = ring[i], next = ring[(i + 1) % n];
+            const e1x = v[0] - prev[0], e1y = v[1] - prev[1];
+            const e2x = next[0] - v[0], e2y = next[1] - v[1];
+            const l1 = Math.hypot(e1x, e1y), l2 = Math.hypot(e2x, e2y);
+            if (l1 < 1e-6 || l2 < 1e-6) continue;
+            // cell reach along an axis edge is the smaller of the size cap and
+            // the room left to the box boundary along the travel direction —
+            // a claimed vertex mid-edge must not round past the node. The
+            // axis match blends smoothly between the room cap and the cell
+            // cap so a cut edge drifting in angle never jumps its tangent.
+            const capFor = (mx: number, my: number, ownLen: number) => {
+                const wx = v[0] - tdi.P.x, wy = v[1] - tdi.P.y;
+                const pA = wx * tdi.dA.x + wy * tdi.dA.y;
+                const pB = wx * tdi.dB.x + wy * tdi.dB.y;
+                const dotA = mx * tdi.dA.x + my * tdi.dA.y;
+                const dotB = mx * tdi.dB.x + my * tdi.dB.y;
+                const blend = (dot: number, sizeLen: number, room: number) => {
+                    const w = clamp((Math.abs(dot) - 0.95) / 0.05, 0, 1);
+                    return w * Math.min(sizeCap * sizeLen, Math.max(0, room)) + (1 - w) * sizeCap * cell;
+                };
+                return Math.min(
+                    blend(dotA, tdi.lenA, dotA > 0 ? tdi.lenA - pA : pA),
+                    blend(dotB, tdi.lenB, dotB > 0 ? tdi.lenB - pB : pB),
+                    ownLen,
+                );
+            };
+            const a1 = capFor(-e1x / l1, -e1y / l1, l1);
+            const a2 = capFor(e2x / l2, e2y / l2, l2);
+            if (a1 < 0.5 || a2 < 0.5) continue;
+            tBack[i] = a1;
+            tFwd[i] = a2;
+            valid[i] = true;
+        }
+        // corners sharing an edge scale together when their tangents overrun it
+        for (let i = 0; i < n; i++) {
+            const j = (i + 1) % n;
+            if (!valid[i] || !valid[j]) continue;
+            const l = Math.hypot(ring[j][0] - ring[i][0], ring[j][1] - ring[i][1]);
+            const sum = tFwd[i] + tBack[j];
+            if (sum > l && sum > 1e-9) {
+                const fct = l / sum;
+                tFwd[i] *= fct;
+                tBack[j] *= fct;
+            }
+        }
+        const out: number[][] = [];
+        for (let i = 0; i < n; i++) {
+            if (!valid[i]) { out.push(ring[i]); continue; }
+            const prev = ring[(i + n - 1) % n], v = ring[i], next = ring[(i + 1) % n];
+            const l1 = Math.hypot(v[0] - prev[0], v[1] - prev[1]);
+            const l2 = Math.hypot(next[0] - v[0], next[1] - v[1]);
+            const d1 = { x: (v[0] - prev[0]) / l1, y: (v[1] - prev[1]) / l1 };
+            const d2 = { x: (next[0] - v[0]) / l2, y: (next[1] - v[1]) / l2 };
+            const z = (v[0] - prev[0]) * (next[1] - v[1]) - (v[1] - prev[1]) * (next[0] - v[0]);
+            // rounding must only remove ink: polygon-convex corners only, and
+            // the arc bulges into the material — inside an outer ring, but
+            // outside a hole (where cutting means enlarging the hole)
+            if (Math.sign(z) !== sigma) { out.push(ring[i]); continue; }
+            const buildRepl = (t1: number, t2: number): number[][] => {
+                if (p.radiusMode === 'chamfer') {
+                    return [
+                        [v[0] - d1.x * t1, v[1] - d1.y * t1],
+                        [v[0] + d2.x * t2, v[1] + d2.y * t2],
+                    ];
+                }
+                const arc: number[][] = [];
+                // both directions leave the corner along its edges (d1 points
+                // INTO the corner, so the walk toward T1 runs on -d1); the
+                // arc then stays inside the corner wedge
+                const o1 = { x: -d1.x, y: -d1.y };
+                for (let s = 0; s <= ARC_STEPS; s++) {
+                    const beta = (Math.PI / 2) * (1 - s / ARC_STEPS);
+                    const u = t1 * (1 - Math.cos(beta));
+                    const w = t2 * (1 - Math.sin(beta));
+                    arc.push([v[0] + u * o1.x + w * d2.x, v[1] + u * o1.y + w * d2.y]);
+                }
+                return arc;
+            };
+            // the arc must stay inside the material AND inside the token's
+            // cell box: near a cut the full tangent reach can cross the carved
+            // space or spill past the node into the neighboring cell, so
+            // shrink the corner until it fits and keep it sharp when even an
+            // eighth of the tangents still spills
+            const tdi = td[claim[i]];
+            const det = tdi.eA.x * tdi.eB.y - tdi.eA.y * tdi.eB.x;
+            const inBox = (pt: number[]) => {
+                if (Math.abs(det) < 1e-9) return true;
+                const wx = pt[0] - tdi.P.x, wy = pt[1] - tdi.P.y;
+                const alpha = (wx * tdi.eB.y - wy * tdi.eB.x) / det;
+                const beta = (tdi.eA.x * wy - tdi.eA.y * wx) / det;
+                return alpha >= -0.02 && alpha <= 1.02 && beta >= -0.02 && beta <= 1.02;
+            };
+            // the fit is bisected, not stepped: a halving ladder would make the
+            // tangent jump between adjacent poses as the spill threshold
+            // crosses, and this gate is "no flicker"
+            const fits = (scale: number) => {
+                const repl = buildRepl(tBack[i] * scale, tFwd[i] * scale);
+                const probes = p.radiusMode === 'chamfer'
+                    ? [[(repl[0][0] + repl[1][0]) / 2, (repl[0][1] + repl[1][1]) / 2]]
+                    : [repl[3], repl[7], repl[11]];
+                return { repl, ok: probes.every(pt => pointInRing(pt[0], pt[1], ring) === !hole) && repl.every(inBox) };
+            };
+            const full = fits(1);
+            if (full.ok) {
+                out.push(...full.repl);
+            } else {
+                let lo = 0, hi = 1;
+                for (let k = 0; k < 9; k++) {
+                    const mid = (lo + hi) / 2;
+                    if (fits(mid).ok) lo = mid; else hi = mid;
+                }
+                if (lo >= 0.125) out.push(...fits(lo).repl);
+                else out.push(ring[i]);
+            }
+        }
+        return out.length >= 3 ? out : [];
+    };
+
+    return multi.map(poly => {
+        const isHole = (ring: number[][]) =>
+            poly.some(other => other !== ring && ring.slice(0, 5).some(v => pointInRing(v[0], v[1], other)));
+        return poly.map(ring => roundRing(ring, isHole(ring))).filter(r => r.length >= 3);
+    }).filter(poly => poly.length);
 }
 
 function f(v: number): string { return String(Math.round(v * 100) / 100); }
@@ -326,10 +472,9 @@ export function glyphD(spec: CharSpec, grid: GridSpec, params: Partial<RenderPar
     const S = grid.size;
     const plate: number[][][] = [[[0, 0], [S, 0], [S, S], [0, S]]];
     const cuts = charCuts(spec, nodes, p, S);
-    if (!cuts.length) return multiPolyPath([plate]);
-    const out = booleanDifference(plate, cuts);
+    const out = cuts.length ? booleanDifference(plate, cuts) : [plate];
     if (!out || !out.length) return '';
-    return multiPolyPath(cleanSpikes(out));
+    return multiPolyPath(applyRadii(cleanSpikes(out), spec.radii || [], nodes, p, S));
 }
 
 // hairline overlay: the resolved axis lines themselves
