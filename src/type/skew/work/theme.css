@@ -1,0 +1,17 @@
+/* Bare body selectors: Astro bundles CSS per route, so these rewrite the
+   tokens only on pages importing this file. Import after Layout (after
+   global.css) so the later-in-bundle rules win the cascade. */
+body {
+    --color-primary-background: 225 229 233;
+    --color-primary-foreground: 30 37 43;
+    --color-secondary-background: 178 184 190;
+    --color-secondary-foreground: 70 78 86;
+}
+
+/* dark palette deliberately reverses the light one — provisional, pending decision */
+body[data-theme='dark'] {
+    --color-primary-background: 34 39 45;
+    --color-primary-foreground: 225 229 233;
+    --color-secondary-background: 70 76 83;
+    --color-secondary-foreground: 168 175 182;
+}

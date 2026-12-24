@@ -1,0 +1,31 @@
+---
+import SkewPlate from "./SkewPlate.astro";
+---
+
+<a class="Plate Tf TfSkew" {...Astro.props}>
+    <SkewPlate
+        rows={[["S", "K", "E", "W"]]}
+        columns="2rem 0.6rem repeat(3, 1fr 0.6rem) 1fr 0.6rem 2rem"
+        rowTracks="1fr 0.6rem auto 0.6rem 1fr"
+        rowStart={3}
+        colStart={3}
+        extend
+    />
+</a>
+
+<style is:global>
+    /* full-bleed plate: rank above the shell's padding rule, which ships
+       from the grid's bundle — bundle order between the two blocks is not
+       guaranteed. */
+    .Plate.TfSkew { padding: 0; }
+    .Plate.TfSkew .SkewGrid { flex: 1; min-height: 0; }
+    .Plate.TfSkew:hover { --color-primary-background: 30 36 42; --color-primary-foreground: 225 229 233; }
+    body[data-theme='dark'] .Plate.TfSkew:hover { --color-primary-background: 225 229 233; --color-primary-foreground: 30 36 42; }
+</style>
+
+<script>
+    import { createSkewScene, bindSkewCursor } from "../work/scene.ts";
+
+    const root = document.querySelector<HTMLElement>('[data-tf-row="skew"]');
+    if (root) bindSkewCursor(createSkewScene(root), root);
+</script>
