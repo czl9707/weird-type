@@ -18,12 +18,16 @@ export type RadiusDir = 'rt' | 'rb' | 'lt' | 'lb';
 export type RadiusToken = { at: [number, number]; dir: RadiusDir };
 export type CharSpec = { subtracts?: number[][]; carves?: Carve[]; radii?: RadiusToken[] };
 export type RadiusMode = 'chamfer' | 'arc';
+export type Taper = { corner: [number, number]; strength: number };
 export type RenderParams = {
     carveWidth: number;
     radiusSize: number;
     radiusMode: RadiusMode;
     skewA: number;
     skewB: number;
+    // optional carve taper: carve width scales linearly along each carve from
+    // thin at the skew corner to thick at the opposite corner
+    taper?: Taper;
 };
 
 type Pt = { x: number; y: number };
@@ -101,6 +105,30 @@ function segBuffer(a: Pt, b: Pt, half: number): number[][][] {
     return [[quad.map(p => [p.x, p.y])]];
 }
 
+// trapezoid stroke for a tapered carve: width scales linearly from the skew
+// corner (factor 1 − strength, zero only where the carve meets the corner)
+// to the opposite corner (factor 1 + strength). t = −1 at the skew corner,
+// +1 at the opposite plate corner (normalized by the plate diagonal).
+function taperedCut(a: Pt, b: Pt, half: number, taper: Taper, S: number): number[][][] {
+    const D = S * Math.SQRT2;
+    const at = (p: Pt) => Math.max(0, half * (1 + ((2 * Math.hypot(p.x - taper.corner[0], p.y - taper.corner[1])) / D - 1) * taper.strength));
+    const hA = at(a), hB = at(b);
+    if (hA < 1e-6 && hB < 1e-6) return [];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-9) return [];
+    const ux = dx / len, uy = dy / len;
+    const e1 = { x: a.x - ux * hA, y: a.y - uy * hA };
+    const e2 = { x: b.x + ux * hB, y: b.y + uy * hB };
+    const quad = [
+        { x: e1.x - uy * hA, y: e1.y + ux * hA },
+        { x: e2.x - uy * hB, y: e2.y + ux * hB },
+        { x: e2.x + uy * hB, y: e2.y - ux * hB },
+        { x: e1.x + uy * hA, y: e1.y - ux * hA },
+    ];
+    return [[quad.map(p => [p.x, p.y])]];
+}
+
 const ARC_STEPS = 14;
 
 // how far the ray P->A can travel before leaving the plate box, as a multiple
@@ -165,7 +193,10 @@ export function charCuts(spec: CharSpec, nodes: Pt[][], params: RenderParams, S:
     for (const c of spec.carves || []) {
         const [k1, m1, k2, m2] = c;
         const a = nodes[k1][m1], b = nodes[k2][m2];
-        if (finite([a, b])) parts.push(...segBuffer(a, b, half));
+        if (finite([a, b])) {
+            if (params.taper) parts.push(...taperedCut(a, b, half, params.taper, S));
+            else parts.push(...segBuffer(a, b, half));
+        }
     }
     for (const token of spec.radii || []) {
         // extreme skew extrapolation can make a cell's edges parallel: that

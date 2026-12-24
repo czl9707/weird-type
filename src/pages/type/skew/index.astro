@@ -1,0 +1,55 @@
+---
+import Layout from "@/components/layouts/Layout.Base.astro";
+import Container from "@/components/ui/Container.astro";
+import PageRules from "@/components/ui/PageRules.astro";
+import PageFooter from "@/components/ui/PageFooter.astro";
+import GlyphPlayground from "@/type/skew/components/GlyphPlayground.astro";
+import SkewPlate from "@/type/skew/components/SkewPlate.astro";
+import MetricsCard from "@/components/ui/MetricsCard.astro";
+---
+
+<Layout title="Skew Type" description="A blocky type carved out of a skewed grid, still taking shape">
+    <PageRules />
+
+    <Container>
+        <div class="SkewIntro">
+            <SkewPlate word="SKEW" class="SkewHeroPlate" />
+            <p class="SkewNote">
+                Full plate, carving strokes and corner cuts on two axis families.
+                The lattice is generated, not drawn: the top and right edges cascade
+                by a factor of two while the bottom and left stay evenly spaced,
+                and each family bends on its own. Move the cursor &mdash; the plate
+                answers.
+            </p>
+        </div>
+        <MetricsCard style="margin-top:1.5rem" rows={[
+            ["canvas", "480 × 480"],
+            ["grid", "7 × 7 lattice, cascade ×2"],
+            ["carve width", "15px"],
+            ["radius", "token + chamfer / arc"],
+        ]} />
+    </Container>
+
+    <GlyphPlayground />
+
+    <PageFooter main="Every Cut Is A Stroke." note="Grid In Motion" />
+</Layout>
+
+<script>
+    import { createSkewScene, bindSkewCursor } from "@/type/skew/work/scene.ts";
+    const plate = document.querySelector<HTMLElement>(".SkewHeroPlate");
+    if (plate) bindSkewCursor(createSkewScene(plate), plate);
+</script>
+
+<style>
+    .SkewIntro {
+        padding: 3rem 0 0;
+    }
+    .SkewHeroPlate {
+        max-width: 34rem;
+    }
+    .SkewNote {
+        max-width: 34rem;
+        margin: 1rem 0 0;
+    }
+</style>
