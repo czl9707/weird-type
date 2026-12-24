@@ -214,12 +214,6 @@ function applyRadii(multi: number[][][][], tokens: RadiusToken[], nodes: Pt[][],
 
     const roundRing = (ring: number[][], hole: boolean): number[][] => {
         const n = ring.length;
-        let area2 = 0;
-        for (let i = 0; i < n; i++) {
-            const q = ring[(i + 1) % n];
-            area2 += ring[i][0] * q[1] - q[0] * ring[i][1];
-        }
-        const sigma = Math.sign(area2);
         const claim = new Array<number>(n).fill(-1);
         for (let i = 0; i < n; i++) {
             let best = -1, bestD = claimR;
@@ -229,6 +223,15 @@ function applyRadii(multi: number[][][][], tokens: RadiusToken[], nodes: Pt[][],
                 // vertices on the far sides of the node belong to other corners
                 if (vx * td[t].dA.x + vy * td[t].dA.y < -1e-6) continue;
                 if (vx * td[t].dB.x + vy * td[t].dB.y < -1e-6) continue;
+                // and only inside its cell box — a vertex beyond the box
+                // belongs to a neighboring feature, and no tangent from this
+                // token could round it without leaving the capsule
+                const det = td[t].eA.x * td[t].eB.y - td[t].eA.y * td[t].eB.x;
+                if (Math.abs(det) > 1e-9) {
+                    const alpha = (vx * td[t].eB.y - vy * td[t].eB.x) / det;
+                    const beta = (td[t].eA.x * vy - td[t].eA.y * vx) / det;
+                    if (alpha < -0.02 || alpha > 1.02 || beta < -0.02 || beta > 1.02) continue;
+                }
                 const d = Math.hypot(vx, vy);
                 if (d < bestD) { bestD = d; best = t; }
             }
@@ -293,11 +296,20 @@ function applyRadii(multi: number[][][][], tokens: RadiusToken[], nodes: Pt[][],
             const l2 = Math.hypot(next[0] - v[0], next[1] - v[1]);
             const d1 = { x: (v[0] - prev[0]) / l1, y: (v[1] - prev[1]) / l1 };
             const d2 = { x: (next[0] - v[0]) / l2, y: (next[1] - v[1]) / l2 };
-            const z = (v[0] - prev[0]) * (next[1] - v[1]) - (v[1] - prev[1]) * (next[0] - v[0]);
-            // rounding must only remove ink: polygon-convex corners only, and
-            // the arc bulges into the material — inside an outer ring, but
-            // outside a hole (where cutting means enlarging the hole)
-            if (Math.sign(z) !== sigma) { out.push(ring[i]); continue; }
+            // rounding must only remove ink: the sampled arc must sit inside
+            // the material — inside an outer ring, outside a hole (where
+            // cutting means enlarging the hole)
+
+            // both directions leave the corner along its edges (d1 points
+            // INTO the corner, so the walk toward T1 runs on -d1)
+            const o1 = { x: -d1.x, y: -d1.y };
+            // at a reflex corner (carve neck: material wraps > 180°) the
+            // between-edges cone is the void, and the arc that cuts the tip
+            // sweeps the material side as a tangent circle
+            const bis = { x: o1.x + d2.x, y: o1.y + d2.y };
+            const bisLen = Math.hypot(bis.x, bis.y);
+            const reflex = !(pointInRing(v[0] + (bis.x / bisLen) * 2, v[1] + (bis.y / bisLen) * 2, ring) === !hole);
+
             const buildRepl = (t1: number, t2: number): number[][] => {
                 if (p.radiusMode === 'chamfer') {
                     return [
@@ -305,11 +317,35 @@ function applyRadii(multi: number[][][][], tokens: RadiusToken[], nodes: Pt[][],
                         [v[0] + d2.x * t2, v[1] + d2.y * t2],
                     ];
                 }
+                if (reflex) {
+                    // circle tangent to both edge lines, centered on the
+                    // material bisector; equal tangent distance on both sides
+                    // keeps the tangency exact. The short way around the
+                    // center crosses the void cone, so the arc walks the long
+                    // way — through material, cutting the corner tip
+                    const t = Math.min(t1, t2);
+                    const halfVoid = Math.acos(clamp(o1.x * d2.x + o1.y * d2.y, -1, 1)) / 2;
+                    const m = t / Math.cos(halfVoid);
+                    const bm = { x: -bis.x / bisLen, y: -bis.y / bisLen };
+                    const C = [v[0] + bm.x * m, v[1] + bm.y * m];
+                    const T1 = [v[0] + o1.x * t, v[1] + o1.y * t];
+                    const T2 = [v[0] + d2.x * t, v[1] + d2.y * t];
+                    const a1 = Math.atan2(T1[1] - C[1], T1[0] - C[0]);
+                    const a2 = Math.atan2(T2[1] - C[1], T2[0] - C[0]);
+                    let span = a2 - a1;
+                    while (span > Math.PI) span -= 2 * Math.PI;
+                    while (span < -Math.PI) span += 2 * Math.PI;
+                    const total = (2 * Math.PI - Math.abs(span)) * Math.sign(-span || 1);
+                    const R = Math.hypot(T1[0] - C[0], T1[1] - C[1]);
+                    const arc: number[][] = [];
+                    for (let s = 0; s <= ARC_STEPS; s++) {
+                        const ang = a1 + total * (s / ARC_STEPS);
+                        arc.push([C[0] + Math.cos(ang) * R, C[1] + Math.sin(ang) * R]);
+                    }
+                    return arc;
+                }
                 const arc: number[][] = [];
-                // both directions leave the corner along its edges (d1 points
-                // INTO the corner, so the walk toward T1 runs on -d1); the
-                // arc then stays inside the corner wedge
-                const o1 = { x: -d1.x, y: -d1.y };
+                // the arc stays inside the corner wedge
                 for (let s = 0; s <= ARC_STEPS; s++) {
                     const beta = (Math.PI / 2) * (1 - s / ARC_STEPS);
                     const u = t1 * (1 - Math.cos(beta));
@@ -337,9 +373,11 @@ function applyRadii(multi: number[][][][], tokens: RadiusToken[], nodes: Pt[][],
             // crosses, and this gate is "no flicker"
             const fits = (scale: number) => {
                 const repl = buildRepl(tBack[i] * scale, tFwd[i] * scale);
+                // the reflex arc's deep point is the only one off the boundary;
+                // the tangent points hug the edges, where a ray-cast is noisy
                 const probes = p.radiusMode === 'chamfer'
                     ? [[(repl[0][0] + repl[1][0]) / 2, (repl[0][1] + repl[1][1]) / 2]]
-                    : [repl[3], repl[7], repl[11]];
+                    : reflex ? [repl[7]] : [repl[3], repl[7], repl[11]];
                 return { repl, ok: probes.every(pt => pointInRing(pt[0], pt[1], ring) === !hole) && repl.every(inBox) };
             };
             const full = fits(1);
