@@ -163,6 +163,13 @@ export function charCuts(spec: CharSpec, nodes: Pt[][], params: RenderParams, S:
     return parts.filter(p => p.length);
 }
 
+function distToSeg(p: number[], a: number[], b: number[]): number {
+    const abx = b[0] - a[0], aby = b[1] - a[1];
+    const l2 = abx * abx + aby * aby;
+    const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * abx + (p[1] - a[1]) * aby) / l2)) : 0;
+    return Math.hypot(p[0] - (a[0] + t * abx), p[1] - (a[1] + t * aby));
+}
+
 // even-odd containment on one ring
 function pointInRing(x: number, y: number, ring: number[][]): boolean {
     let inside = false;
@@ -184,11 +191,10 @@ function pointInRing(x: number, y: number, ring: number[][]): boolean {
 // concavity stays sharp instead of growing material back. Arc sizes beyond
 // one cell hold at the cell, matching the old region construction's
 // border-radius cap.
-function applyRadii(multi: number[][][][], tokens: RadiusToken[], nodes: Pt[][], p: RenderParams, S: number): number[][][][] {
+function applyRadii(multi: number[][][][], tokens: RadiusToken[], cutSegs: [Pt, Pt][], carveWidth: number, nodes: Pt[][], p: RenderParams, S: number): number[][][][] {
     if (!tokens.length || !multi.length) return multi;
     const cell = S / 6;
     const sizeCap = p.radiusMode === 'arc' ? Math.min(p.radiusSize, 1) : p.radiusSize;
-    const claimR = 1.5 * cell;
 
     const td = tokens.map(tok => {
         const [k, m] = tok.at;
@@ -216,7 +222,7 @@ function applyRadii(multi: number[][][][], tokens: RadiusToken[], nodes: Pt[][],
         const n = ring.length;
         const claim = new Array<number>(n).fill(-1);
         for (let i = 0; i < n; i++) {
-            let best = -1, bestD = claimR;
+            let best = -1, bestD = Infinity;
             for (let t = 0; t < td.length; t++) {
                 const vx = ring[i][0] - td[t].P.x, vy = ring[i][1] - td[t].P.y;
                 // the token owns the diagonal quadrant its dir points into:
@@ -240,9 +246,30 @@ function applyRadii(multi: number[][][][], tokens: RadiusToken[], nodes: Pt[][],
         const tBack = new Array<number>(n).fill(0);
         const tFwd = new Array<number>(n).fill(0);
         const valid = new Array<boolean>(n).fill(false);
+        // carve junction corners (notch mouths where a cut ends on an edge or
+        // meets another cut) belong to no token cell, but the design rounds
+        // them: claim by proximity to the cut's center-line
+        const cutClaim = new Array<boolean>(n).fill(false);
         for (let i = 0; i < n; i++) {
-            if (claim[i] < 0) continue;
-            const tdi = td[claim[i]];
+            let sharp = 1;
+            if (claim[i] < 0) {
+                // junction rounding fades in with corner sharpness: a vertex
+                // nearly straight along a carve wall keeps the wall crisp, and
+                // the fade removes the pop a hard angle gate would flicker on
+                const pv = ring[(i + n - 1) % n], nv = ring[(i + 1) % n];
+                const e1x = ring[i][0] - pv[0], e1y = ring[i][1] - pv[1];
+                const e2x = nv[0] - ring[i][0], e2y = nv[1] - ring[i][1];
+                const ll1 = Math.hypot(e1x, e1y), ll2 = Math.hypot(e2x, e2y);
+                if (ll1 < 1e-9 || ll2 < 1e-9) continue;
+                const ang = Math.acos(clamp((e1x * e2x + e1y * e2y) / (ll1 * ll2), -1, 1)) * 180 / Math.PI;
+                sharp = clamp((180 - ang) / 30, 0, 1);
+                if (sharp <= 0) continue;
+                for (const [a, b] of cutSegs) {
+                    if (distToSeg([ring[i][0], ring[i][1]], [a.x, a.y], [b.x, b.y]) < carveWidth) { cutClaim[i] = true; break; }
+                }
+                if (!cutClaim[i]) continue;
+            }
+            const tdi = claim[i] >= 0 ? td[claim[i]] : null;
             const prev = ring[(i + n - 1) % n], v = ring[i], next = ring[(i + 1) % n];
             const e1x = v[0] - prev[0], e1y = v[1] - prev[1];
             const e2x = next[0] - v[0], e2y = next[1] - v[1];
@@ -254,6 +281,7 @@ function applyRadii(multi: number[][][][], tokens: RadiusToken[], nodes: Pt[][],
             // axis match blends smoothly between the room cap and the cell
             // cap so a cut edge drifting in angle never jumps its tangent.
             const capFor = (mx: number, my: number, ownLen: number) => {
+                if (!tdi) return Math.min(sizeCap * cell * sharp, ownLen);
                 const wx = v[0] - tdi.P.x, wy = v[1] - tdi.P.y;
                 const pA = wx * tdi.dA.x + wy * tdi.dA.y;
                 const pB = wx * tdi.dB.x + wy * tdi.dB.y;
@@ -359,10 +387,10 @@ function applyRadii(multi: number[][][][], tokens: RadiusToken[], nodes: Pt[][],
             // space or spill past the node into the neighboring cell, so
             // shrink the corner until it fits and keep it sharp when even an
             // eighth of the tangents still spills
-            const tdi = td[claim[i]];
-            const det = tdi.eA.x * tdi.eB.y - tdi.eA.y * tdi.eB.x;
+            const tdi = claim[i] >= 0 ? td[claim[i]] : null;
+            const det = tdi ? tdi.eA.x * tdi.eB.y - tdi.eA.y * tdi.eB.x : 0;
             const inBox = (pt: number[]) => {
-                if (Math.abs(det) < 1e-9) return true;
+                if (!tdi || Math.abs(det) < 1e-9) return true;
                 const wx = pt[0] - tdi.P.x, wy = pt[1] - tdi.P.y;
                 const alpha = (wx * tdi.eB.y - wy * tdi.eB.x) / det;
                 const beta = (tdi.eA.x * wy - tdi.eA.y * wx) / det;
@@ -512,7 +540,16 @@ export function glyphD(spec: CharSpec, grid: GridSpec, params: Partial<RenderPar
     const cuts = charCuts(spec, nodes, p, S);
     const out = cuts.length ? booleanDifference(plate, cuts) : [plate];
     if (!out || !out.length) return '';
-    return multiPolyPath(applyRadii(cleanSpikes(out), spec.radii || [], nodes, p, S));
+    const cutSegs: [Pt, Pt][] = [];
+    for (const c of spec.carves || []) {
+        const a = nodes[c[0]]?.[c[1]], b = nodes[c[2]]?.[c[3]];
+        if (a && b) cutSegs.push([a, b]);
+    }
+    for (const s of spec.subtracts || []) {
+        const q = [nodes[s[0]]?.[s[1]], nodes[s[2]]?.[s[1]], nodes[s[2]]?.[s[3]], nodes[s[0]]?.[s[3]]];
+        for (let i = 0; i < 4; i++) if (q[i] && q[(i + 1) % 4]) cutSegs.push([q[i], q[(i + 1) % 4]]);
+    }
+    return multiPolyPath(applyRadii(cleanSpikes(out), spec.radii || [], cutSegs, p.carveWidth, nodes, p, S));
 }
 
 // hairline overlay: the resolved axis lines themselves
