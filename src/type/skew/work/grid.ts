@@ -2,66 +2,78 @@
 
 import type { Axes, AxisPair } from './render.ts';
 
-// Skew lattice generator. The two axis families animate separately: the A
-// family cascades its TOP edge while the BOTTOM edge stays uniformly spaced,
-// the B family cascades its RIGHT edge while the LEFT edge stays uniform. At
-// full strength the gap anchored at the uniform edge takes ~half of the edge
-// and every next gap halves (factor 2 per line), so the lattice compresses
-// toward the far end. Strength 0 is the uniform grid. The renderer takes the
-// returned grid definition only — nothing here knows how glyphs are drawn.
+// Skew lattice generator. x and y are two independent signed bend depths in
+// [-1, 1]; the four slider corners are the four squeeze corners tr/tl/br/bl.
+// The corner owns its two ADJACENT edges: they cascade (anchored gap ~half
+// of the edge, factor 2 per line) while the two opposite edges stay uniform.
+// Every endpoint is a continuous blend, so no state jumps:
+//   top edge    cascades with strength max(y, 0),  anchor lerps left  -> right by (1+x)/2
+//   bottom edge cascades with strength max(-y, 0), same anchor blend
+//   right edge  cascades with strength max(x, 0),  anchor lerps bottom -> top by (1+y)/2
+//   left edge   cascades with strength max(-x, 0), same anchor blend
+// At a=0 the top/bottom sit at the 50/50 blend of the two mirrored cascades
+// (a mild symmetric cascade) while both sides rest uniform — the squeeze
+// passing through the middle of the edge. The renderer takes the returned
+// grid definition only — nothing here knows how glyphs are drawn.
 
-const WEIGHTS = [1, 1 / 2, 1 / 4, 1 / 8, 1 / 16, 1 / 32];
-const WEIGHT_SUM = WEIGHTS.reduce((a, b) => a + b, 0);
-
-// interior line positions when the cascade anchors at the start of the edge;
-// anchoring at the end mirrors it
-function cascade(size: number): number[] {
+// Gap weights fall off by factor 2 per line away from the squeeze index s
+// (0 = anchored at the edge start, 5 = at the end, 2.5 = centered under the
+// edge middle: lines gather at both corners with the void at the middle).
+// s = 0 reproduces the original left/top cascade exactly, s = 5 its mirror.
+function cascadeToward(size: number, s: number): number[] {
+    const w: number[] = [];
+    for (let j = 0; j < 6; j++) w.push(Math.pow(2, -Math.abs(j - s)));
+    const sum = w.reduce((acc, v) => acc + v, 0);
     const pos: number[] = [];
     let acc = 0;
-    for (let k = 1; k <= 5; k++) {
-        acc += WEIGHTS[k - 1];
-        pos.push((size * acc) / WEIGHT_SUM);
+    for (let j = 0; j < 5; j++) {
+        acc += w[j];
+        pos.push((size * acc) / sum);
     }
     return pos;
-}
-
-function mirror(pos: number[], size: number): number[] {
-    return pos.slice().reverse().map(v => size - v);
 }
 
 const lerp = (u: number, v: number, t: number) => u + (v - u) * t;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-// a, b: signed per-family strength. |a|, |b| set how far the edge bends
-// (0 = uniform); the sign flips the anchor, so the two sliders walk the four
-// corners: +a bends the top edge leftward-anchored (lattice squeezes toward
-// the right), −a anchors at the right; +b anchors the right edge at the
-// bottom (squeeze toward the top), −b at the top. (+,+) = tr, (−,+) = tl,
-// (+,−) = br, (−,−) = bl.
 export function buildAxes(size: number, a: number, b: number): Axes {
-    const sa = clamp(Math.abs(a), 0, 1);
-    const sb = clamp(Math.abs(b), 0, 1);
+    const x = clamp(a, -1, 1);
+    const y = clamp(b, -1, 1);
     const cell = size / 6;
-    const base = cascade(size);
-    const top = a < 0 ? mirror(base, size) : base;
-    const right = b < 0 ? base : mirror(base, size);
-    const pair = (u: number, v: number, t: number): AxisPair => [lerp(u, v, t), u];
-    const border = (end: boolean): AxisPair => (end ? [size, size] : [0, 0]);
+    // squeeze index slides along the edge with the bend slider; the shared
+    // table per family keeps mirrored corners exact mirrors
+    const horizontal = cascadeToward(size, (5 * (1 - x)) / 2);
+    const vertical = cascadeToward(size, (5 * (1 + y)) / 2);
+    const border = (atEnd: boolean): AxisPair => (atEnd ? [size, size] : [0, 0]);
     return {
-        a: [0, 1, 2, 3, 4, 5, 6].map(k => (k === 0 ? border(false) : k === 6 ? border(true) : pair(k * cell, top[k - 1], sa))),
-        b: [0, 1, 2, 3, 4, 5, 6].map(m => (m === 0 ? border(false) : m === 6 ? border(true) : pair(m * cell, right[m - 1], sb))),
+        a: [0, 1, 2, 3, 4, 5, 6].map(k => {
+            if (k === 0) return border(false);
+            if (k === 6) return border(true);
+            const u = k * cell;
+            return [
+                lerp(u, horizontal[k - 1], Math.max(y, 0)),
+                lerp(u, horizontal[k - 1], Math.max(-y, 0)),
+            ] as AxisPair;
+        }),
+        b: [0, 1, 2, 3, 4, 5, 6].map(m => {
+            if (m === 0) return border(false);
+            if (m === 6) return border(true);
+            const u = m * cell;
+            return [
+                lerp(u, vertical[m - 1], Math.max(x, 0)),
+                lerp(u, vertical[m - 1], Math.max(-x, 0)),
+            ] as AxisPair;
+        }),
     };
 }
 
-// the corner the lattice squeezes toward and how hard: sign of a picks the
-// horizontal corner, sign of b the vertical; strength is the mean of the two
-// bend depths (0 when the grid is uniform). Null when nothing is skewed —
-// the renderer then keeps every carve at uniform width.
-export function skewTaper(size: number, a: number, b: number): { corner: [number, number]; strength: number } | null {
+// the corner the lattice squeezes toward, as a continuous direction (x, -y)
+// normalized, plus the taper depth: mean of the two bend depths, 0 when the
+// grid is uniform. Null when nothing is skewed — the renderer then keeps
+// every carve at uniform width.
+export function skewTaper(size: number, a: number, b: number): { dir: [number, number]; strength: number } | null {
     const strength = (Math.abs(a) + Math.abs(b)) / 2;
     if (strength <= 0) return null;
-    return {
-        corner: [a < 0 ? 0 : size, b < 0 ? size : 0],
-        strength: Math.min(1, strength),
-    };
+    const len = Math.hypot(a, -b);
+    return { dir: [a / len, -b / len], strength: Math.min(1, strength) };
 }

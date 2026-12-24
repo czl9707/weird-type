@@ -18,7 +18,7 @@ export type RadiusDir = 'rt' | 'rb' | 'lt' | 'lb';
 export type RadiusToken = { at: [number, number]; dir: RadiusDir };
 export type CharSpec = { subtracts?: number[][]; carves?: Carve[]; radii?: RadiusToken[] };
 export type RadiusMode = 'chamfer' | 'arc';
-export type Taper = { corner: [number, number]; strength: number };
+export type Taper = { dir: [number, number]; strength: number };
 export type RenderParams = {
     carveWidth: number;
     radiusSize: number;
@@ -34,6 +34,8 @@ type Pt = { x: number; y: number };
 type Ring = Pt[];
 
 const DEFAULTS: RenderParams = { carveWidth: 15, radiusSize: 0.75, radiusMode: 'chamfer', skewA: 1, skewB: 1 };
+
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 function lerp(a: number, b: number, t: number): number { return a + (b - a) * t; }
 
@@ -105,13 +107,16 @@ function segBuffer(a: Pt, b: Pt, half: number): number[][][] {
     return [[quad.map(p => [p.x, p.y])]];
 }
 
-// trapezoid stroke for a tapered carve: width scales linearly from the skew
-// corner (factor 1 − strength, zero only where the carve meets the corner)
-// to the opposite corner (factor 1 + strength). t = −1 at the skew corner,
-// +1 at the opposite plate corner (normalized by the plate diagonal).
+// trapezoid stroke for a tapered carve: width scales linearly along the
+// taper direction (pointing at the squeeze corner) from thin near the corner
+// to thick at the opposite side. t = projection of the point onto the
+// direction, normalized by the half plate diagonal, so t = −1 at the squeeze
+// corner (width factor 1 − strength, zero only at full strength where the
+// carve meets the corner) and +1 at the opposite corner (factor 1 + strength).
 function taperedCut(a: Pt, b: Pt, half: number, taper: Taper, S: number): number[][][] {
-    const D = S * Math.SQRT2;
-    const at = (p: Pt) => Math.max(0, half * (1 + ((2 * Math.hypot(p.x - taper.corner[0], p.y - taper.corner[1])) / D - 1) * taper.strength));
+    const c = S / 2;
+    const R = (S * Math.SQRT2) / 2;
+    const at = (p: Pt) => Math.max(0, half * (1 + clamp(((p.x - c) * taper.dir[0] + (p.y - c) * taper.dir[1]) / R, -1, 1) * taper.strength));
     const hA = at(a), hB = at(b);
     if (hA < 1e-6 && hB < 1e-6) return [];
     const dx = b.x - a.x, dy = b.y - a.y;
@@ -161,8 +166,10 @@ function radiusRegion(nodes: Pt[][], token: RadiusToken, params: RenderParams, S
     // tA = legs·lenA and edge B at tB = legs·lenB, so each side keeps its own
     // edge length (node language) at any skew; equal edges reduce it to the
     // circular fillet r = t. Border-radius semantics: the tangent point stops
-    // at the adjacent node — a tangent edge pushed past the node leaves thin
-    // uncovered wedges against the neighboring region's axis-line edges
+    // at the adjacent node — a tangent pushed past the node grazes the
+    // neighboring region's axis-line edges and leaves uncovered ink needles
+    // (visible ~10px spike at legs as low as 1.05), so arc sizes beyond one
+    // cell hold at the cell
     const arcLegs = Math.min(legs, 1);
     const tA = arcLegs * lenA;
     const tB = arcLegs * lenB;
