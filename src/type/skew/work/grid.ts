@@ -4,13 +4,15 @@ import type { Axes, AxisPair } from './render.ts';
 
 // Skew lattice generator. x and y are two independent signed bend depths in
 // [-1, 1]; the four slider corners are the four squeeze corners tr/tl/br/bl.
-// The corner owns its two ADJACENT edges: they cascade (anchored gap ~half
-// of the edge, factor 2 per line) while the two opposite edges stay uniform.
-// Every endpoint is a continuous blend, so no state jumps:
-//   top edge    cascades with strength max(y, 0)
-//   bottom edge cascades with strength max(-y, 0)
-//   right edge  cascades with strength max(x, 0)
-//   left edge   cascades with strength max(-x, 0)
+// Each family's compression and its tilt are decoupled onto the two axes:
+// the columns' overall compression tracks x, their top/bottom tilt tracks y;
+// the rows mirror that (compression from y, left/right tilt from x). The
+// max with the corner-owned strength keeps the four corners reproducing the
+// design cascade exactly:
+//   top edge    max(max(y, 0),  |x|·(1+y)/2)
+//   bottom edge max(max(-y, 0), |x|·(1-y)/2)
+//   right edge  max(max(x, 0),  |y|·(1+x)/2)
+//   left edge   max(max(-x, 0), |y|·(1-x)/2)
 // The cascade's dense point slides the edge with the signed depth, so each
 // knob travels one direction for one direction of animation: dense at the
 // tl/bl end at -1, under the edge middle at 0, at the tr/br end at +1. The
@@ -56,18 +58,21 @@ export function buildAxes(size: number, a: number, b: number): Axes {
             if (k === 0) return border(false);
             if (k === 6) return border(true);
             const u = k * cell;
+            // column compression tracks x; the top/bottom tilt tracks y; the
+            // max keeps the corner-owned edge strengths exact
             return [
-                lerp(u, horizontal[k - 1], Math.max(y, 0)),
-                lerp(u, horizontal[k - 1], Math.max(-y, 0)),
+                lerp(u, horizontal[k - 1], Math.max(Math.max(y, 0), (Math.abs(x) * (1 + y)) / 2)),
+                lerp(u, horizontal[k - 1], Math.max(Math.max(-y, 0), (Math.abs(x) * (1 - y)) / 2)),
             ] as AxisPair;
         }),
         b: [0, 1, 2, 3, 4, 5, 6].map(m => {
             if (m === 0) return border(false);
             if (m === 6) return border(true);
             const u = m * cell;
+            // row compression tracks y; the left/right tilt tracks x
             return [
-                lerp(u, vertical[m - 1], Math.max(x, 0)),
-                lerp(u, vertical[m - 1], Math.max(-x, 0)),
+                lerp(u, vertical[m - 1], Math.max(Math.max(x, 0), (Math.abs(y) * (1 + x)) / 2)),
+                lerp(u, vertical[m - 1], Math.max(Math.max(-x, 0), (Math.abs(y) * (1 - x)) / 2)),
             ] as AxisPair;
         }),
     };
