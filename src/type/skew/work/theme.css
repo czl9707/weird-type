@@ -2,16 +2,16 @@
    tokens only on pages importing this file. Import after Layout (after
    global.css) so the later-in-bundle rules win the cascade. */
 body {
-    --color-primary-background: 225 229 233;
-    --color-primary-foreground: 30 37 43;
-    --color-secondary-background: 178 184 190;
-    --color-secondary-foreground: 70 78 86;
+    --color-primary-background: 229 222 214;
+    --color-primary-foreground: 33 37 41;
+    --color-secondary-background: 180 180 180;
+    --color-secondary-foreground: 75 75 75;
 }
 
 /* dark palette deliberately reverses the light one — provisional, pending decision */
 body[data-theme='dark'] {
-    --color-primary-background: 34 39 45;
-    --color-primary-foreground: 225 229 233;
-    --color-secondary-background: 70 76 83;
-    --color-secondary-foreground: 168 175 182;
+    --color-primary-background: 33 37 41;
+    --color-primary-foreground: 229 222 214;
+    --color-secondary-background: 72 74 78;
+    --color-secondary-foreground: 170 172 175;
 }

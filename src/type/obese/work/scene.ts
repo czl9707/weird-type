@@ -2,6 +2,7 @@
 // card's scripted round. Renderer- and grid-agnostic: every knob arrives as
 // a parameter, nothing reads CSS.
 import { renderSvg } from "@/type/obese/work/render.ts";
+import { cubicBezier } from "@/scripts/easing.ts";
 import specJson from "@/type/obese/work/spec.json";
 
 const spec = specJson as Record<string, any>;
@@ -77,7 +78,8 @@ export function createObeseScene(root: HTMLElement, opts: {
     let raf = 0;
     let t0 = 0;
     let playing = false;
-    const ease = (u: number) => 0.5 - 0.5 * Math.cos(Math.PI * u);
+    // the catalogue hover's curve — fast attack, long settle, 350ms per step
+    const ease = cubicBezier(0.2, 0.8, 0.2, 1);
     function tick(now: number) {
         const t = Math.max(0, (now - t0) / 1000);
         const PTS = [[-1, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];

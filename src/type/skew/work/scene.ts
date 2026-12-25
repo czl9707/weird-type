@@ -6,6 +6,7 @@
 // the cursor interaction.
 import { glyphD, gridD, type RadiusMode } from './render.ts';
 import { buildAxes, skewTaper } from './grid.ts';
+import { cubicBezier } from '@/scripts/easing.ts';
 import spec from './spec.json';
 
 const SIZE = 480;
@@ -44,7 +45,8 @@ export function createSkewScene(plate: HTMLElement, opts: { radiusMode?: RadiusM
     let raf = 0;
     let t0 = 0;
     let playing = false;
-    const ease = (u: number) => 0.5 - 0.5 * Math.cos(Math.PI * u);
+    // the catalogue hover's curve — fast attack, long settle, 350ms per step
+    const ease = cubicBezier(0.2, 0.8, 0.2, 1);
     function tick(now: number) {
         const t = Math.max(0, (now - t0) / 1000);
         const PTS = [[1, 1], [-1, 1], [-1, -1], [1, -1], [1, 1]];
