@@ -11,10 +11,12 @@ import spec from './spec.json';
 const SIZE = 480;
 const DEFAULTS = { radiusSize: 0.75, carveWidth: 15, radiusMode: 'chamfer' as RadiusMode };
 
-export type SkewScene = { apply(a: number, b: number): void };
+export type SkewScene = { apply(a: number, b: number): void; round(): void };
 
-export function createSkewScene(plate: HTMLElement, opts: { radiusMode?: RadiusMode } = {}): SkewScene {
+export function createSkewScene(plate: HTMLElement, opts: { radiusMode?: RadiusMode; leg?: number } = {}): SkewScene {
     const params = { ...DEFAULTS, ...opts };
+    const leg = opts.leg ?? 0.35;
+    const STEP = 48;
     const cells = Array.from(plate.querySelectorAll<HTMLElement>('[data-ch]')).map(el => ({
         ch: el.dataset.ch as string,
         ink: el.querySelector('svg .ink') as SVGPathElement,
@@ -22,23 +24,52 @@ export function createSkewScene(plate: HTMLElement, opts: { radiusMode?: RadiusM
     }));
     const hasHair = cells.some(c => c.hair);
     const cache = new Map<string, { ds: string[]; hl: string }>();
+    function apply(a: number, b: number) {
+        const key = `${a}|${b}`;
+        let v = cache.get(key);
+        if (!v) {
+            const grid = { size: SIZE, axes: buildAxes(SIZE, a, b) };
+            const taper = skewTaper(SIZE, a, b) ?? undefined;
+            v = {
+                ds: cells.map(c => glyphD(spec.chars[c.ch], grid, { ...params, taper })),
+                hl: hasHair ? gridD(grid, 1, 1) : "",
+            };
+            cache.set(key, v);
+        }
+        cells.forEach((c, i) => {
+            c.ink.setAttribute('d', v!.ds[i]);
+            if (c.hair) c.hair.setAttribute('d', v!.hl);
+        });
+    }
+    let raf = 0;
+    let t0 = 0;
+    let playing = false;
+    const ease = (u: number) => 0.5 - 0.5 * Math.cos(Math.PI * u);
+    function tick(now: number) {
+        const t = Math.max(0, (now - t0) / 1000);
+        const PTS = [[1, 1], [-1, 1], [-1, -1], [1, -1], [1, 1]];
+        const n = PTS.length - 1;
+        if (t >= leg * n) {
+            apply(1, 1);
+            raf = 0;
+            playing = false;
+            return;
+        }
+        const u = t / leg;
+        const i = Math.floor(u);
+        const f = ease(u - i);
+        const qa = Math.round((PTS[i][0] + (PTS[i + 1][0] - PTS[i][0]) * f) * STEP) / STEP;
+        const qb = Math.round((PTS[i][1] + (PTS[i + 1][1] - PTS[i][1]) * f) * STEP) / STEP;
+        apply(qa, qb);
+        raf = requestAnimationFrame(tick);
+    }
     return {
-        apply(a: number, b: number) {
-            const key = `${a}|${b}`;
-            let v = cache.get(key);
-            if (!v) {
-                const grid = { size: SIZE, axes: buildAxes(SIZE, a, b) };
-                const taper = skewTaper(SIZE, a, b) ?? undefined;
-                v = {
-                    ds: cells.map(c => glyphD(spec.chars[c.ch], grid, { ...params, taper })),
-                    hl: hasHair ? gridD(grid, 1, 1) : "",
-                };
-                cache.set(key, v);
-            }
-            cells.forEach((c, i) => {
-                c.ink.setAttribute('d', v!.ds[i]);
-                if (c.hair) c.hair.setAttribute('d', v!.hl);
-            });
+        apply,
+        round() {
+            if (playing) return;
+            playing = true;
+            t0 = performance.now();
+            raf = requestAnimationFrame(tick);
         },
     };
 }

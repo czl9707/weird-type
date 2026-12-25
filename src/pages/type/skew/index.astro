@@ -8,13 +8,12 @@ import Brand from "@/type/skew/components/Brand.astro";
 import SkewPlate from "@/type/skew/components/SkewPlate.astro";
 import PhraseCard from "@/components/ui/PhraseCard.astro";
 import MetricsCard from "@/components/ui/MetricsCard.astro";
-import { skewGlyph } from "@/type/skew/work/ssr.ts";
+import { skewGlyph, ACCENT_STYLE } from "@/type/skew/work/ssr.ts";
 import "@/type/skew/work/theme.css";
 import "@/components/ui/cards.css";
 
-// small inline glyphs read better with the wide carve and arc radius
 function glyphSvg(ch: string) {
-    return `<svg class="tglyph" viewBox="0 0 480 480"><path class="ink" d="${skewGlyph(ch, { radiusMode: "arc", radiusSize: 1, carveWidth: 30 })}"/></svg>`;
+    return `<svg class="tglyph" viewBox="0 0 480 480"><path class="ink" d="${skewGlyph(ch, ACCENT_STYLE)}"/></svg>`;
 }
 
 const ROWS: string[][] = [

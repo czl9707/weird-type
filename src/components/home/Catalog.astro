@@ -1,19 +1,13 @@
 ---
 import "@/components/ui/cards.css";
-import { extentOf, CHAR_ROWS } from "@/type/sloppy/work/render.ts";
-import { sloppyFaviconD } from "@/type/sloppy/work/ssr.ts";
 import { obeseMarkSvg } from "@/type/obese/work/favicon.ts";
-import sloppySpecJson from "@/type/sloppy/work/spec.json";
-
-const sloppySpec = sloppySpecJson as Record<string, any>;
-
-// marks share the build with each type page's favicon; the obese mark strips
-// the file's baked fills so the ink follows the page token
-const sloppyMarkSvg = `<svg class="MarkSvg" viewBox="0 0 ${extentOf(sloppySpec["O"])} ${CHAR_ROWS}"><path d="${sloppyFaviconD("O")}" fill-rule="evenodd"/></svg>`;
+import { sloppyMarkSvg } from "@/type/sloppy/work/favicon.ts";
+import { skewMarkSvg } from "@/type/skew/work/favicon.ts";
 
 const FACES = [
     { id: "obese", name: "OBESE", href: "/type/obese", mark: obeseMarkSvg(), gif: "/obese-preview.gif" },
-    { id: "sloppy", name: "SLOPPY", href: "/type/sloppy", mark: sloppyMarkSvg, gif: "/sloppy-preview.gif" },
+    { id: "sloppy", name: "SLOPPY", href: "/type/sloppy", mark: sloppyMarkSvg(), gif: "/sloppy-preview.gif" },
+    { id: "skew", name: "SKEW", href: "/type/skew", mark: skewMarkSvg(), gif: "/skew-preview.gif" },
 ];
 ---
 
@@ -191,7 +185,8 @@ const FACES = [
     }
     .Cat .Pv { display: none; }
     .Cat[data-active='obese'] .Pv[data-pv='obese'],
-    .Cat[data-active='sloppy'] .Pv[data-pv='sloppy'] {
+    .Cat[data-active='sloppy'] .Pv[data-pv='sloppy'],
+    .Cat[data-active='skew'] .Pv[data-pv='skew'] {
         display: block;
         opacity: 1;
         transform: none;

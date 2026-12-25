@@ -24,8 +24,11 @@ import SkewPlate from "./SkewPlate.astro";
 </style>
 
 <script>
-    import { createSkewScene, bindSkewCursor } from "../work/scene.ts";
+    import { createSkewScene } from "../work/scene.ts";
 
     const root = document.querySelector<HTMLElement>('[data-tf-row="skew"]');
-    if (root) bindSkewCursor(createSkewScene(root), root);
+    if (root) {
+        const scene = createSkewScene(root);
+        root.addEventListener("mouseenter", () => scene.round());
+    }
 </script>
