@@ -25,7 +25,7 @@ const ROWS: string[][] = [
 ];
 ---
 
-<Layout title="Skew Type" description="A blocky type carved out of a skewed grid, still taking shape" image="/skew-preview.png">
+<Layout title="Skew Type" description="A blocky type carved out of a skewed grid, still taking shape" icon="/type/skew/favicon.svg" image="/skew-preview.png">
     <Fragment slot="brand">
         <a href="/" class="BrandLink" aria-label="Weird Type — home">
             <Brand />
@@ -57,14 +57,14 @@ const ROWS: string[][] = [
         <MetricsCard style="right:3%;bottom:5%" rows={[
             ["canvas", "480 × 480"],
             ["grid", "7 × 7 lattice"],
-            ["squeeze", "factor 2 per line"],
             ["carve", "15px, tapering"],
+            ["arc radius", "0.75 cells (60px)"],
         ]} />
     </Container>
 
     <GlyphPlayground />
 
-    <PageFooter main="Every Cut Is A Stroke." note="Grid In Motion" />
+    <PageFooter main="The Grid Did Nothing Wrong." note="I Am Actually Serious" />
 </Layout>
 
 <script>

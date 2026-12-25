@@ -4,8 +4,8 @@ import SpecimenPanel from "@/components/ui/SpecimenPanel.astro";
 
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890".split("");
 const FIELDS = [
-    { k: "skewA", label: "Horizontal Skew", min: -100, max: 100, step: 1, value: 100, out: "+100%" },
-    { k: "skewB", label: "Vertical Skew", min: -100, max: 100, step: 1, value: 100, out: "+100%" },
+    { k: "skewA", label: "Horizontal Skew", min: -100, max: 100, step: 1, value: 0, out: "0%" },
+    { k: "skewB", label: "Vertical Skew", min: -100, max: 100, step: 1, value: 0, out: "0%" },
     { k: "radiusSize", label: "Radius Size (cells)", min: 0, max: 200, step: 0.5, value: 75, out: "0.75" },
     { k: "carveWidth", label: "Carve Width (px)", min: 0, max: 40, step: 1, value: 15, out: "15px" },
 ];
@@ -79,7 +79,7 @@ const SWITCHES = [
     const root = document.querySelector<HTMLElement>(".SkewPlayground")!;
     const split = root.querySelector<HTMLElement>(".GlyphSpecimenLayoutBody")!;
     const glyphs = root.querySelector<HTMLElement>(".SkewGlyphs")!;
-    const state: State = { skewA: 100, skewB: 100, chamfer: false, radiusSize: 75, carveWidth: 15 };
+    const state: State = { skewA: 0, skewB: 0, chamfer: false, radiusSize: 75, carveWidth: 15 };
     const cells = Array.from(root.querySelectorAll<HTMLElement>(".SkewGlyphCell")).map(el => ({
         el,
         ch: el.dataset.ch as string,
