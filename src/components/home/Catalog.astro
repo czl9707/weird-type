@@ -1,26 +1,18 @@
 ---
 import "@/components/ui/cards.css";
-import fs from "node:fs";
 import { extentOf, CHAR_ROWS } from "@/type/sloppy/work/render.ts";
 import { sloppyFaviconD } from "@/type/sloppy/work/ssr.ts";
+import { obeseMarkSvg } from "@/type/obese/work/favicon.ts";
 import sloppySpecJson from "@/type/sloppy/work/spec.json";
 
 const sloppySpec = sloppySpecJson as Record<string, any>;
 
-// obese mark: site favicon inlined — the file bakes prefers-color-scheme
-// fills (dark-on-dark when OS is light, page is dark); style + fills stripped
-// so ink follows the page token
-const obeseFaviconSvg = fs.readFileSync("public/favicon.svg", "utf8")
-    .replace(/<style>[\s\S]*?<\/style>/, "")
-    .replace("<svg ", '<svg class="MarkSvg" ')
-    .replace(/fill="#[0-9a-f]+"/g, "")
-    .replace("<path ", '<path class="MarkPath" ');
-
-// sloppy mark: the O at the hero's rest radius, same build as the type page's favicon
+// marks share the build with each type page's favicon; the obese mark strips
+// the file's baked fills so the ink follows the page token
 const sloppyMarkSvg = `<svg class="MarkSvg" viewBox="0 0 ${extentOf(sloppySpec["O"])} ${CHAR_ROWS}"><path d="${sloppyFaviconD("O")}" fill-rule="evenodd"/></svg>`;
 
 const FACES = [
-    { id: "obese", name: "OBESE", href: "/type/obese", mark: obeseFaviconSvg, gif: "/obese-preview.gif" },
+    { id: "obese", name: "OBESE", href: "/type/obese", mark: obeseMarkSvg(), gif: "/obese-preview.gif" },
     { id: "sloppy", name: "SLOPPY", href: "/type/sloppy", mark: sloppyMarkSvg, gif: "/sloppy-preview.gif" },
 ];
 ---
