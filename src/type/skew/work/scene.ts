@@ -1,9 +1,5 @@
 'use strict';
 
-// Skew client engine, shared by the hero page and the home card: renders the
-// plate's glyphs on a lattice rebuilt from two independent signed axis
-// strengths. The renderer takes the grid definition only; this module owns
-// the cursor interaction.
 import { glyphD, gridD, type RadiusMode } from './render.ts';
 import { buildAxes, skewTaper } from './grid.ts';
 import { cubicBezier } from '@/scripts/easing.ts';

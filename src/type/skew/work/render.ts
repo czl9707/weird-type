@@ -80,8 +80,6 @@ function polyRing(pts: Pt[]): Ring {
     return out;
 }
 
-// one cut with stroke semantics: its polygon (when closed) plus square-cap
-// buffers of halfWidth around each of its edges
 function strokedPoly(pts: Pt[], half: number): number[][][] {
     const ring = polyRing(pts);
     const parts: number[][][] = [];

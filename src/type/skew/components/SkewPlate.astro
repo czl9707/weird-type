@@ -1,7 +1,6 @@
 ---
-// The skew plate grid. The hero page and the home card render through this
-// one component, so markup, SSR rest poses and the static rules can't drift.
-// The client engine lives in work/scene.ts.
+// The hero page and the home card render through this one component, so
+// markup, SSR rest poses and the static rules can't drift.
 import { skewGlyph } from "@/type/skew/work/ssr.ts";
 import { gridD } from "@/type/skew/work/render.ts";
 import { buildAxes } from "@/type/skew/work/grid.ts";
@@ -14,7 +13,6 @@ interface Props {
     rowTracks: string;
     rowStart: number;
     colStart: number;
-    // extend the pattern lattice one step past the char rows
     extend?: boolean;
     rest?: { a: number; b: number }; // SSR rest pose (axis strengths)
     radiusMode?: "chamfer" | "arc";
@@ -31,7 +29,6 @@ function cellSvg(ch: string) {
     return `<svg class="cell" viewBox="0 0 480 480" preserveAspectRatio="xMidYMid meet"><path class="hairline" d="${gridD(restGrid, 1, 1)}" vector-effect="non-scaling-stroke"/><path class="ink" d="${d}"/></svg>`;
 }
 
-// track count of a grid-template string, expanding single-level repeat()
 function trackCount(spec: string): number {
     const tokens = spec.trim().split(/\s+/);
     let n = 0;

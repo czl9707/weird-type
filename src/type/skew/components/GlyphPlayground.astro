@@ -44,7 +44,6 @@ const SWITCHES = [
     // only, so the sliders and presets feed strengths, not endpoints
     const specGrid = spec as unknown as GridSpec;
 
-    // presets from the shared panel: uniform, left bottom, right top
     const PRESETS: Record<string, { skewA: number; skewB: number }> = {
         uniform: { skewA: 0, skewB: 0 },
         lb: { skewA: -100, skewB: -100 },

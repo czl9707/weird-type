@@ -1,20 +1,5 @@
 'use strict';
 
-// Two-stage rounded-union renderer (figma parity).
-//
-// Stage 1: every tokened corner of every add cuts ink at its pairwise-clamped
-// token radius BEFORE merging — figma rounds shapes first, so interior seams
-// get bowtie notches. Stage 2: every remaining sharp vertex of the merged
-// outline gets r = min(S, half of each adjacent sharp segment minus the
-// stage-1 arc extents consumed from the far end); convex turns cut, concave
-// fillet. Stage-2 radii cap against the SHARP pre-cut segments, never the
-// post-cut ones (figma's fit math).
-//
-// Output is ONE path of consistently wound loops — compositing several
-// antialiased shapes (separate paths, or a mask over a fill) multiplies
-// coverages wherever they share an edge, which shows as gray ghost hairlines
-// at fractional display scales; single-path output computes coverage once.
-
 export type CornerKey = 'tl' | 'tr' | 'br' | 'bl';
 export type CornerToken = 'S' | 'L';
 export type Rect = { x0: number; x1: number; y0: number; y1: number };

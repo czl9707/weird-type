@@ -1,7 +1,6 @@
 ---
-// The obese plate grid. The hero plate and the home card's OBESE row render
-// through this one component, so markup, SSR rest poses and the static rules
-// can't drift. The client engine lives in work/scene.ts.
+// The hero plate and the home card's OBESE row render through this one
+// component, so markup, SSR rest poses and the static rules can't drift.
 import { obesePose } from "@/type/obese/work/ssr.ts";
 
 interface Props {
@@ -12,8 +11,7 @@ interface Props {
     rowTracks: string;
     rowStart: number;
     colStart: number;
-    // extend the pattern lattice one step past the char rows (the home
-    // card's margins carry patterns)
+    // extend the pattern lattice one step past the char rows
     extend?: boolean;
     rest?: { qx: number; qy: number; xMax: number }; // SSR rest pose
     class?: string;

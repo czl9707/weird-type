@@ -1,6 +1,5 @@
-// Obese reactive-grid scene, shared by the hero cursor plate and the home
-// card's scripted round. Renderer- and grid-agnostic: every knob arrives as
-// a parameter, nothing reads CSS.
+// Obese reactive-grid scene. Renderer- and grid-agnostic: every knob arrives
+// as a parameter, nothing reads CSS.
 import { renderSvg } from "@/type/obese/work/render.ts";
 import { cubicBezier } from "@/scripts/easing.ts";
 import specJson from "@/type/obese/work/spec.json";

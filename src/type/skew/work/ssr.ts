@@ -4,8 +4,6 @@ import { glyphD } from './render.ts';
 import { buildAxes, skewTaper } from './grid.ts';
 import spec from './spec.json';
 
-// server-side glyph rendering: the hero plate SSRs at the rest pose (full
-// skew) and the client engine re-renders from the cursor
 export interface SkewGlyphStyle {
     size?: number;
     a?: number;
