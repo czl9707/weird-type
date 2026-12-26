@@ -94,7 +94,9 @@ const { fields, switches } = Astro.props as { fields: Field[]; switches: Switch[
         color: rgb(var(--color-primary-foreground));
         cursor: pointer;
     }
-    .SpecimenPresets button:hover { background: rgb(var(--color-primary-foreground) / 0.08); }
+    .SpecimenPresets button:hover {
+      background: rgb(var(--color-primary-foreground) / 0.08);
+    }
 
     .SpecimenControls { display: grid; }
     .SpecimenField { display: block; margin-top: 0.9rem; }
@@ -105,10 +107,49 @@ const { fields, switches } = Astro.props as { fields: Field[]; switches: Switch[
     }
     .SpecimenFieldHead output { font-variant-numeric: tabular-nums; }
 
+    /* slider ported from fontshare's playground: hairline track with a solid
+       fill up to the thumb (--fill set by the section script); webkit uses a
+       hollow square thumb that fills solid on hover, firefox a small solid one */
     input[type="range"] {
+        --fill: 0%;
+        appearance: none;
         width: 100%;
-        accent-color: rgb(var(--color-primary-foreground));
+        height: 1rem;
         margin: 0.25rem 0 0;
+        background: transparent;
+        cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+        height: 1px;
+        background: linear-gradient(to right, rgb(var(--color-primary-foreground)) var(--fill), rgb(var(--color-primary-foreground) / .5) var(--fill));
+    }
+    input[type="range"]::-webkit-slider-thumb {
+        appearance: none;
+        width: 0.8rem;
+        height: 0.8rem;
+        margin-top: calc((2px - 0.8rem) / 2);
+        border: 2px solid rgb(var(--color-primary-foreground));
+        border-radius: 0;
+        background: rgb(var(--color-primary-background));
+        transition: background-color 0.15s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+        background: rgb(var(--color-primary-foreground));
+    }
+    input[type="range"]::-moz-range-track {
+        height: 1px;
+        background: rgb(var(--color-primary-foreground) / .5);
+    }
+    input[type="range"]::-moz-range-progress {
+        height: 1px;
+        background: rgb(var(--color-primary-foreground));
+    }
+    input[type="range"]::-moz-range-thumb {
+        width: 0.55rem;
+        height: 0.55rem;
+        border: none;
+        border-radius: 0;
+        background: rgb(var(--color-primary-foreground));
     }
 
     @media (--smaller-than-sm) {
