@@ -6,7 +6,7 @@ import { cubicBezier } from '@/scripts/easing.ts';
 import spec from './spec.json';
 
 const SIZE = 480;
-const DEFAULTS = { radiusSize: 0.75, carveWidth: 15, radiusMode: 'chamfer' as RadiusMode };
+const DEFAULTS = { radiusSize: 0.75, carveWidth: 20, radiusMode: 'chamfer' as RadiusMode };
 
 export type SkewScene = { apply(a: number, b: number): void; round(): void };
 

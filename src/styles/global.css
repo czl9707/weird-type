@@ -32,10 +32,12 @@ body {
     --spacing-component: 2.5rem;
     --spacing-paragraph: 1rem;
 
-    /* one type grid column: 7 columns + 6 gap tracks fill the 1200px container.
+    --size-container: 1440px;
+
+    /* one type grid column: 7 columns + 6 gap tracks fill the 1440px container.
        100% (not 100vw): 100vw includes the scrollbar, which made the plate wider
        than the layout viewport and produced a horizontal scrollbar. */
-    --grid-col: calc((min(100%, 1200px) - 6 * 0.6rem) / 7);
+    --grid-col: calc((min(100%, var(--size-container)) - 6 * 0.6rem) / 7);
 
     --breakpoint-xs: 450px;
     --breakpoint-sm: 720px;
@@ -94,24 +96,46 @@ body {
     }
 }
 
+/* pages pick a palette by importing src/styles/themes/<name>.css; the import
+   must come after this file so the later rules win the cascade. */
 body {
-    --color-primary-background: 229 222 214;
-    --color-secondary-background: 180 180 180;
+    --color-primary-background: 255 255 255;
+    --color-secondary-background: 232 232 232;
     --color-primary-foreground: 33 37 41;
-    --color-secondary-foreground: 75 75 75;
+    --color-secondary-foreground: 96 96 96;
 
     --border: 1px solid rgb(var(--color-primary-foreground) / 0.5);
     --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.25);
 }
 
 body[data-theme='dark'] {
-    --color-primary-background: 33 37 41;
-    --color-secondary-background: 72 74 78;
-    --color-primary-foreground: 229 222 214;
-    --color-secondary-foreground: 170 172 175;
+    --color-primary-background: 16 16 16;
+    --color-secondary-background: 48 48 48;
+    --color-primary-foreground: 255 255 255;
+    --color-secondary-foreground: 192 192 192;
 
     --border: 1px solid rgb(var(--color-primary-foreground) / 0.75);
     --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.5);
+}
+
+/* paper grain: feTurbulence baked into the css as an inline data URI — the
+   browser rasterizes it at paint time and no texture file is ever fetched.
+   dark flips the dark speckle to light via invert + screen. */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483646;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='512'%20height='512'%3E%3Cfilter%20id='g'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.8'%20numOctaves='2'%20seed='7'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200.3%200%200%200%20-0.1'/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type='linear'%20slope='0.5'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23g)'/%3E%3C/svg%3E");
+    background-size: 512px 512px;
+    mix-blend-mode: multiply;
+}
+
+body[data-theme='dark']::after {
+    mix-blend-mode: screen;
+    filter: invert(1);
+    opacity: 0.6;
 }
 
 @custom-media --smaller-than-xs (max-width:450px);

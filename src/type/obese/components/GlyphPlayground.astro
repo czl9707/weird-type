@@ -103,6 +103,11 @@ const SWITCHES = [
         for (const [k, v] of Object.entries(state)) {
             const out = root.querySelector<HTMLOutputElement>(`[data-out="${k}"]`);
             if (out) out.textContent = String(v > 0 ? `+${v}` : v);
+            const input = root.querySelector<HTMLInputElement>(`input[type="range"][data-k="${k}"]`);
+            if (input) {
+                const pct = ((v - Number(input.min)) / (Number(input.max) - Number(input.min))) * 100;
+                input.style.setProperty("--fill", pct + "%");
+            }
         }
     }
 

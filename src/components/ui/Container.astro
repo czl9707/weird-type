@@ -13,7 +13,7 @@ const { class: className, ...others } = Astro.props;
     /* side rules live on the page-level fixed rules (PageRules); adding them
        here would double the lines */
     .Container {
-        max-width: 1200px;
+        max-width: var(--size-container);
         margin: 0 auto;
     }
 </style>
