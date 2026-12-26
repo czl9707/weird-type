@@ -1,11 +1,11 @@
-/* fontshare blueTheme ramp; dark = fontshare dark 16 16 16 + tinted ink, light ink = shared neutral 33 37 41 */
-body[data-color-theme='blue'] {
+html body {
     --color-primary-background: 226 252 252;
     --color-secondary-background: 206 229 229;
     --color-primary-foreground: 33 37 41;
     --color-secondary-foreground: 85 95 95;
 }
-body[data-color-theme='blue'][data-theme='dark'] {
+
+html body[data-theme='dark'] {
     --color-primary-background: 16 16 16;
     --color-secondary-background: 48 48 48;
     --color-primary-foreground: 226 252 252;

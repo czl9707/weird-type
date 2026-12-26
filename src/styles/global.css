@@ -100,7 +100,8 @@ body {
    gray-b / gray-l1 / white-b stops) */
 /* home default = fontshare's whiteTheme ramp (their black-b / gray-d1 /
    gray-b / gray-l1 / white-b stops). Pages pick a ramp by importing
-   src/styles/themes/<name>.css + colorTheme on <Layout>. */
+   src/styles/themes/<name>.css; the import must come after this file so the
+   later rules win the cascade. */
 body {
     --color-primary-background: 255 255 255;
     --color-secondary-background: 232 232 232;

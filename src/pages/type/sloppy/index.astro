@@ -37,7 +37,7 @@ if (PLATE_ROWS[0].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error
 if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error("TYPE + side cols should span " + ROW_CELLS + " cells");
 ---
 
-<Layout title="Sloppy Type" description="Coffee sloshed over a circle grid — ripples follow the cursor" icon="/type/sloppy/favicon.svg" image="/sloppy-preview.png" colorTheme="yellow">
+<Layout title="Sloppy Type" description="Coffee sloshed over a circle grid — ripples follow the cursor" icon="/type/sloppy/favicon.svg" image="/sloppy-preview.png">
     <Fragment slot="brand">
         <a href="/" class="BrandLink" aria-label="Weird Type — home">
             <Brand />

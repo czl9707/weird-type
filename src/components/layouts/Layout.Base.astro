@@ -12,11 +12,9 @@ interface Props {
   noindex?: boolean;
   image?: string;
   icon?: string;
-  /** fontshare-derived tinted ramp (red/yellow/green/blue); omitted = neutral home palette */
-  colorTheme?: "red" | "yellow" | "green" | "blue";
 }
 
-const { title, description, noindex, image, icon, colorTheme } = Astro.props;
+const { title, description, noindex, image, icon } = Astro.props;
 ---
 
 <html lang="en">
@@ -53,7 +51,7 @@ const { title, description, noindex, image, icon, colorTheme } = Astro.props;
       }
     </style>
   </head>
-  <body data-color-theme={colorTheme}>
+  <body>
     <script is:inline>
       const theme = localStorage.getItem("theme") || "dark";
       document.body.setAttribute("data-theme", theme);
