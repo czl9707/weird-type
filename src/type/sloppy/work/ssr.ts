@@ -13,8 +13,7 @@ export function sloppyCharD(ch: string): string {
     return ds.join(" ");
 }
 
-// hero plate cell: ink only — the construction (rules + circles) lives on
-// the plate's full-bleed background sheet
+// ink only: the rules and circles live on the plate's background sheet
 export function sloppyCharSvg(ch: string): string {
     return `<svg class="cell" viewBox="0 0 ${extentOf(spec[ch])} ${CHAR_ROWS}" preserveAspectRatio="xMidYMid meet"><path class="ink" d="${sloppyCharD(ch)}" fill-rule="evenodd"/></svg>`;
 }

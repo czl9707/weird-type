@@ -1,0 +1,104 @@
+---
+import Layout from "@/components/layouts/Layout.Base.astro";
+import Container from "@/components/ui/Container.astro";
+import PageRules from "@/components/ui/PageRules.astro";
+import PageFooter from "@/components/ui/PageFooter.astro";
+import GlyphPlayground from "@/type/skew/components/GlyphPlayground.astro";
+import Brand from "@/type/skew/components/Brand.astro";
+import SkewPlate from "@/type/skew/components/SkewPlate.astro";
+import PhraseCard from "@/components/ui/PhraseCard.astro";
+import MetricsCard from "@/components/ui/MetricsCard.astro";
+import { skewGlyph, ACCENT_STYLE } from "@/type/skew/work/ssr.ts";
+import "@/type/skew/work/theme.css";
+import "@/components/ui/cards.css";
+
+function glyphSvg(ch: string) {
+    return `<svg class="tglyph" viewBox="0 0 480 480"><path class="ink" d="${skewGlyph(ch, ACCENT_STYLE)}"/></svg>`;
+}
+
+const ROWS: string[][] = [
+    ["", "", "", "", "", ""],
+    ["", "S", "K", "E", "W", ""],
+    ["", "T", "Y", "P", "E", ""],
+    ["", "", "", "", "", ""],
+];
+---
+
+<Layout title="Skew Type" description="A blocky type carved out of a skewed grid, still taking shape" icon="/type/skew/favicon.svg" image="/skew-preview.png">
+    <Fragment slot="brand">
+        <a href="/" class="BrandLink" aria-label="Weird Type — home">
+            <Brand />
+        </a>
+    </Fragment>
+    <PageRules />
+
+    <Container class="PlateWrap">
+        <div class="Plate">
+            <SkewPlate
+                rows={ROWS}
+                columns="var(--grid-col) repeat(5, 0.6rem var(--grid-col))"
+                rowTracks="1fr 0.6rem auto 0.6rem auto 0.6rem 1fr"
+                rowStart={1}
+                colStart={1}
+                radiusMode="arc"
+            />
+        </div>
+
+        <PhraseCard style="left:4%;top:5%">
+            <Fragment set:html={glyphSvg('S')} />queeze harder!
+        </PhraseCard>
+        <PhraseCard style="left:56%;top:4%">
+            Yes, I am very <Fragment set:html={glyphSvg('B')} />iased!
+        </PhraseCard>
+        <PhraseCard style="left:5%;top:84%">
+            <Fragment set:html={glyphSvg('Y')} /> Making These Stupid Type? Just For Fun!
+        </PhraseCard>
+        <MetricsCard style="right:3%;bottom:5%" rows={[
+            ["canvas", "480 × 480"],
+            ["grid", "7 × 7 lattice"],
+            ["carve", "15px, tapering"],
+            ["arc radius", "0.75 cells (60px)"],
+        ]} />
+    </Container>
+
+    <GlyphPlayground />
+
+    <PageFooter main="The Grid Did Nothing Wrong." note="I Am Actually Serious" />
+</Layout>
+
+<script>
+    import "@/scripts/drag-cards.ts";
+</script>
+
+<script>
+    import { createSkewScene, bindSkewCursor } from "@/type/skew/work/scene.ts";
+
+    const plate = document.querySelector<HTMLElement>(".Plate")!;
+    bindSkewCursor(createSkewScene(plate, { radiusMode: "arc" }), plate);
+</script>
+
+<style>
+    .BrandLink {
+        display: flex;
+    }
+    .Plate {
+        /* the global token is divided by 7 for the obese hero; this hero has
+           6 char columns, so the plate divides by 6 and fills edge to edge */
+        --grid-col: calc((min(100%, 1200px) - 5 * 0.6rem) / 6);
+        display: flex;
+        flex-direction: column;
+        /* first screen exactly: viewport minus the header band (0.6x) + its rules */
+        min-height: calc(100svh - var(--size-header-height) * 0.6 - 2px);
+        /* top edge is the header's bottom rule; container draws only its bottom */
+        border-bottom: var(--border);
+    }
+    .Plate :global(.SkewGrid) {
+        flex: 1;
+        min-height: 0;
+    }
+</style>
+
+<style is:global>
+    svg.tglyph { display: inline-block; height: 1.05em; width: auto; vertical-align: -0.18em; }
+    svg.tglyph .ink { fill: rgb(var(--color-primary-foreground)); }
+</style>

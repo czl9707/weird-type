@@ -1,5 +1,3 @@
-// Sloppy ripple scene, shared by the type page's cursor sheet and the home
-// card's scripted round. All knobs arrive as parameters; nothing reads CSS.
 // spawnAt(x, y) takes sheet pixel coordinates; resize re-layouts the sheet.
 import { makeLattice, makeLatticeCircles, compileChar, CHAR_ROWS, R_MAX } from "./render.ts";
 import specJson from "./spec.json";

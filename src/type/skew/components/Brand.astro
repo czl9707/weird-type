@@ -1,0 +1,26 @@
+---
+import { skewGlyph, ACCENT_STYLE } from "@/type/skew/work/ssr.ts";
+
+// Brand glyphs at the hero rest pose (full skew toward top-right).
+const { word = "SKEW" } = Astro.props;
+const brand = [...word].map(ch =>
+    `<svg class="brandglyph" viewBox="0 0 480 480"><path d="${skewGlyph(ch, ACCENT_STYLE)}"/></svg>`
+).join('');
+---
+
+<span class="Brand" set:html={brand} />
+
+<style>
+    .Brand {
+        display: flex;
+        gap: 0.09rem;
+    }
+    .Brand :global(svg.brandglyph) {
+        display: block;
+        height: 1.3rem;
+        width: auto;
+    }
+    .Brand :global(svg.brandglyph path) {
+        fill: rgb(var(--color-primary-foreground));
+    }
+</style>

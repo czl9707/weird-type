@@ -12,13 +12,20 @@ interface Field {
     value: number;
     out: string;
 }
-const { fields } = Astro.props as { fields: Field[] };
+interface Switch {
+    k: string;
+    label: string;
+    checked?: boolean;
+}
+const { fields, switches } = Astro.props as { fields: Field[]; switches: Switch[] };
 ---
 
-<label class="SpecimenRow SpecimenSwitchRow">
-    <Typography as="span" variant="body2">Cell Hairline</Typography>
-    <input type="checkbox" class="SpecimenSwitch" data-k="hl" checked />
-</label>
+{switches.map(s => (
+    <label class="SpecimenRow SpecimenSwitchRow">
+        <Typography as="span" variant="body2">{s.label}</Typography>
+        <input type="checkbox" class="SpecimenSwitch" data-k={s.k} checked={s.checked} />
+    </label>
+))}
 <div class="SpecimenRow SpecimenPresetsRow"><Typography as="span" variant="body2">Presets</Typography></div>
 <div class="SpecimenPresets">
     <button type="button" data-preset="uniform"><Typography as="span" variant="body2">Uniform</Typography></button>
@@ -47,6 +54,7 @@ const { fields } = Astro.props as { fields: Field[] };
     .SpecimenRow output { font-variant-numeric: tabular-nums; }
 
     .SpecimenSwitchRow { margin-top: 0; }
+    .SpecimenSwitchRow + .SpecimenSwitchRow { margin-top: 0.5rem; }
     .SpecimenSwitch {
         appearance: none;
         width: 2rem;

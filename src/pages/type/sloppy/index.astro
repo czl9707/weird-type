@@ -10,7 +10,7 @@ import MetricsCard from "@/components/ui/MetricsCard.astro";
 import Brand from "@/type/sloppy/components/Brand.astro";
 import { extentOf, CHAR_ROWS, R_MAX } from "@/type/sloppy/work/render.ts";
 import { WAVE_MIN } from "@/type/sloppy/work/scene.ts";
-import { sloppyGlyphSvg, sloppyFaviconD } from "@/type/sloppy/work/ssr.ts";
+import { sloppyGlyphSvg } from "@/type/sloppy/work/ssr.ts";
 import spec from "@/type/sloppy/work/spec.json";
 import "@/type/sloppy/work/tokens.css";
 import "@/type/sloppy/work/theme.css";
@@ -35,15 +35,9 @@ const PLATE_ROWS: { ch: string; cols: number }[][] = ROW_TEXT.map((word, idx) =>
 });
 if (PLATE_ROWS[0].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error("SLOPPY should span " + ROW_CELLS + " cells");
 if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error("TYPE + side cols should span " + ROW_CELLS + " cells");
-
-// the O at the hero's rest radius
-function faviconSvg() {
-    const cols = extentOf(spec["O"]);
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cols} ${CHAR_ROWS}"><style>path{fill:#e6dbce}@media (prefers-color-scheme:light){path{fill:#212529}}</style><path d="${sloppyFaviconD("O")}" fill-rule="evenodd"/></svg>`;
-}
 ---
 
-<Layout title="Sloppy Type" description="Coffee sloshed over a circle grid — ripples follow the cursor" icon={faviconSvg()} image="/sloppy-preview.png">
+<Layout title="Sloppy Type" description="Coffee sloshed over a circle grid — ripples follow the cursor" icon="/type/sloppy/favicon.svg" image="/sloppy-preview.png">
     <Fragment slot="brand">
         <a href="/" class="BrandLink" aria-label="Weird Type — home">
             <Brand />

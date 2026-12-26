@@ -10,6 +10,9 @@ const FIELDS = [
     { k: "rs", label: "Radius SM", min: 0, max: 150, step: 1, value: 30, out: "30" },
     { k: "rl", label: "Radius LG", min: 0, max: 150, step: 1, value: 100, out: "100" },
 ];
+const SWITCHES = [
+    { k: "hl", label: "Cell Hairline", checked: true },
+];
 ---
 
 <div class="GlyphPlayground">
@@ -24,13 +27,14 @@ const FIELDS = [
                 </div>
             ))}
         </div>
-        <SpecimenPanel slot="panel" fields={FIELDS} />
+        <SpecimenPanel slot="panel" fields={FIELDS} switches={SWITCHES} />
     </GlyphSpecimenLayout>
 </div>
 
 <script>
     import { renderSvg } from "@/type/obese/work/render.ts";
     import spec from "@/type/obese/work/spec.json";
+    import { obeseProgression } from "@/type/obese/work/scene.ts";
     import { layoutGlyphWall } from "@/scripts/glyph-wall.ts";
     import { RAIL_MIN_REM } from "@/scripts/specimen-rail.ts";
 
@@ -43,19 +47,6 @@ const FIELDS = [
     interface State { col: number; row: number; rs: number; rl: number; }
 
     const cache = new Map<string, string>();
-
-    // negative bias: fat left (cols) / fat bottom (rows); positive: the mirror
-    function progression(bias: number, total: number) {
-        const x = 40 * (Math.abs(bias) / 100);
-        let w = [0, 1, 2, 3, 4].map(i => Math.pow(150 + i * x, 2));
-        if (bias < 0) w = w.reverse();
-        const sum = w.reduce((a, b) => a + b, 0);
-        w = w.map(v => v * total / sum);
-        const b = [0];
-        for (let i = 0; i < 4; i++) b.push(b[i] + w[i]);
-        b.push(total);
-        return b;
-    }
 
     function inkD(ch: string, ux: number[], uy: number[], rs: number, rl: number) {
         const key = `${ch}|${ux}|${uy}|${rs}|${rl}`;
@@ -102,8 +93,8 @@ const FIELDS = [
     relayout();
 
     function render() {
-        const ux = progression(state.col, 600);
-        const uy = progression(state.row, 900);
+        const ux = obeseProgression(state.col / 100, 600, 40);
+        const uy = obeseProgression(state.row / 100, 900, 40);
         const hl = hairlineD(ux, uy);
         for (const c of cells) {
             c.ink.setAttribute("d", inkD(c.ch, ux, uy, state.rs, state.rl));

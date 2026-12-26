@@ -1,27 +1,13 @@
 ---
 import "@/components/ui/cards.css";
-import fs from "node:fs";
-import { extentOf, CHAR_ROWS } from "@/type/sloppy/work/render.ts";
-import { sloppyFaviconD } from "@/type/sloppy/work/ssr.ts";
-import sloppySpecJson from "@/type/sloppy/work/spec.json";
-
-const sloppySpec = sloppySpecJson as Record<string, any>;
-
-// obese mark: site favicon inlined — the file bakes prefers-color-scheme
-// fills (dark-on-dark when OS is light, page is dark); style + fills stripped
-// so ink follows the page token
-const obeseFaviconSvg = fs.readFileSync("public/favicon.svg", "utf8")
-    .replace(/<style>[\s\S]*?<\/style>/, "")
-    .replace("<svg ", '<svg class="MarkSvg" ')
-    .replace(/fill="#[0-9a-f]+"/g, "")
-    .replace("<path ", '<path class="MarkPath" ');
-
-// sloppy mark: the O at the hero's rest radius, same build as the type page's favicon
-const sloppyMarkSvg = `<svg class="MarkSvg" viewBox="0 0 ${extentOf(sloppySpec["O"])} ${CHAR_ROWS}"><path d="${sloppyFaviconD("O")}" fill-rule="evenodd"/></svg>`;
+import { obeseMarkSvg } from "@/pages/type/obese/favicon.svg.ts";
+import { sloppyMarkSvg } from "@/pages/type/sloppy/favicon.svg.ts";
+import { skewMarkSvg } from "@/pages/type/skew/favicon.svg.ts";
 
 const FACES = [
-    { id: "obese", name: "OBESE", href: "/type/obese", mark: obeseFaviconSvg, gif: "/obese-preview.gif" },
-    { id: "sloppy", name: "SLOPPY", href: "/type/sloppy", mark: sloppyMarkSvg, gif: "/sloppy-preview.gif" },
+    { id: "obese", name: "OBESE", href: "/type/obese", mark: obeseMarkSvg(), gif: "/obese-preview.gif" },
+    { id: "sloppy", name: "SLOPPY", href: "/type/sloppy", mark: sloppyMarkSvg(), gif: "/sloppy-preview.gif" },
+    { id: "skew", name: "SKEW", href: "/type/skew", mark: skewMarkSvg(), gif: "/skew-preview.gif" },
 ];
 ---
 
@@ -170,7 +156,6 @@ const FACES = [
         width: auto;
         fill: rgb(var(--color-primary-foreground));
     }
-    /* preview reuses the per-type card chrome (.Card, cards.css) */
     .Cat .PvWrap {
         position: absolute;
         right: 4rem;
@@ -199,7 +184,8 @@ const FACES = [
     }
     .Cat .Pv { display: none; }
     .Cat[data-active='obese'] .Pv[data-pv='obese'],
-    .Cat[data-active='sloppy'] .Pv[data-pv='sloppy'] {
+    .Cat[data-active='sloppy'] .Pv[data-pv='sloppy'],
+    .Cat[data-active='skew'] .Pv[data-pv='skew'] {
         display: block;
         opacity: 1;
         transform: none;

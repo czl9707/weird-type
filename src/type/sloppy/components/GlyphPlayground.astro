@@ -13,6 +13,9 @@ const FIELDS = [
     { k: "row", label: "Row Density", min: -100, max: 100, step: 1, value: 0, out: "0" },
     { k: "factor", label: "Radius Factor", min: 0.06, max: R_MAX, step: 0.01, value: 0.4, out: "0.40" },
 ];
+const SWITCHES = [
+    { k: "hl", label: "Cell Hairline", checked: true },
+];
 ---
 
 <div class="GlyphPlayground">
@@ -31,7 +34,7 @@ const FIELDS = [
                 </div>
             ))}
         </div>
-        <SpecimenPanel slot="panel" fields={FIELDS} />
+        <SpecimenPanel slot="panel" fields={FIELDS} switches={SWITCHES} />
     </GlyphSpecimenLayout>
 </div>
 
