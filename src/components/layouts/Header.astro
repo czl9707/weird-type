@@ -19,7 +19,7 @@ import ThemeToggle from "@/components/layouts/ThemeToggle.astro";
         z-index: 50;
         border-bottom: var(--border);
         background-color: rgb(var(--color-primary-background));
-        /* the container side rules sit outside the 1200px column; below the
+        /* the container side rules sit outside the 1440px column; below the
            container width they must clip at the viewport, not widen the page */
         overflow: clip;
     }
@@ -32,11 +32,11 @@ import ThemeToggle from "@/components/layouts/ThemeToggle.astro";
         width: 0;
         border-left: var(--border);
     }
-    .SideL { left: calc(50% - 601px); }
-    .SideR { left: calc(50% + 600px); }
+    .SideL { left: calc(50% - var(--size-container) / 2 - 1px); }
+    .SideR { left: calc(50% + var(--size-container) / 2); }
     .TopBarInner {
         /* border-box here: the site's containers are content-box, so plain padding
-           would be auto-centered outside the 1200px column and visually vanish */
+           would be auto-centered outside the 1440px column and visually vanish */
         box-sizing: border-box;
         height: calc(var(--size-header-height) * 0.6);
         display: flex;

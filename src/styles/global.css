@@ -32,10 +32,12 @@ body {
     --spacing-component: 2.5rem;
     --spacing-paragraph: 1rem;
 
-    /* one type grid column: 7 columns + 6 gap tracks fill the 1200px container.
+    --size-container: 1440px;
+
+    /* one type grid column: 7 columns + 6 gap tracks fill the 1440px container.
        100% (not 100vw): 100vw includes the scrollbar, which made the plate wider
        than the layout viewport and produced a horizontal scrollbar. */
-    --grid-col: calc((min(100%, 1200px) - 6 * 0.6rem) / 7);
+    --grid-col: calc((min(100%, var(--size-container)) - 6 * 0.6rem) / 7);
 
     --breakpoint-xs: 450px;
     --breakpoint-sm: 720px;
@@ -94,21 +96,26 @@ body {
     }
 }
 
+/* home default = fontshare's whiteTheme ramp (their black-b / gray-d1 /
+   gray-b / gray-l1 / white-b stops) */
+/* home default = fontshare's whiteTheme ramp (their black-b / gray-d1 /
+   gray-b / gray-l1 / white-b stops). Pages pick a ramp by importing
+   src/styles/themes/<name>.css + colorTheme on <Layout>. */
 body {
-    --color-primary-background: 229 222 214;
-    --color-secondary-background: 180 180 180;
+    --color-primary-background: 255 255 255;
+    --color-secondary-background: 232 232 232;
     --color-primary-foreground: 33 37 41;
-    --color-secondary-foreground: 75 75 75;
+    --color-secondary-foreground: 96 96 96;
 
     --border: 1px solid rgb(var(--color-primary-foreground) / 0.5);
     --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.25);
 }
 
 body[data-theme='dark'] {
-    --color-primary-background: 33 37 41;
-    --color-secondary-background: 72 74 78;
-    --color-primary-foreground: 229 222 214;
-    --color-secondary-foreground: 170 172 175;
+    --color-primary-background: 16 16 16;
+    --color-secondary-background: 48 48 48;
+    --color-primary-foreground: 255 255 255;
+    --color-secondary-foreground: 192 192 192;
 
     --border: 1px solid rgb(var(--color-primary-foreground) / 0.75);
     --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.5);
