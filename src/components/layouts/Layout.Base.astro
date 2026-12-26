@@ -20,11 +20,44 @@ const { title, description, noindex, image, icon } = Astro.props;
 <html lang="en">
   <head>
     <BaseHead title={title} description={description} noindex={noindex} image={image} icon={icon} />
+    <style is:inline>
+      /* is:inline keeps this out of postcss-custom-properties, which would
+         inline the var() references and freeze the JS-set texture + theme. */
+      :root {
+        --paper-texture: none;
+        --paper-offset: 0px 0px;
+        --paper-size: 512px 512px;
+        --paper-blend: multiply;
+        --paper-filter: none;
+        --paper-opacity: 1;
+      }
+      body[data-theme='dark'] {
+        --paper-blend: screen;
+        --paper-filter: invert(1);
+        --paper-opacity: 0.6;
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 2147483646;
+        pointer-events: none;
+        background-image: var(--paper-texture);
+        background-position: var(--paper-offset);
+        background-size: var(--paper-size);
+        mix-blend-mode: var(--paper-blend);
+        filter: var(--paper-filter);
+        opacity: var(--paper-opacity);
+      }
+    </style>
   </head>
   <body>
     <script is:inline>
       const theme = localStorage.getItem("theme") || "dark";
       document.body.setAttribute("data-theme", theme);
+    </script>
+    <script>
+      import "@/scripts/paper-grain.ts";
     </script>
     <Header>
       <slot name="brand" />

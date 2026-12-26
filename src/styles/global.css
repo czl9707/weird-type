@@ -114,6 +114,10 @@ body[data-theme='dark'] {
     --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.5);
 }
 
+/* paper grain: none of this may pass through postcss-custom-properties —
+   it inlines every var() to its static value, which would freeze the theme
+   switch and erase the JS-set texture. Lives in the layout's is:inline style. */
+
 @custom-media --smaller-than-xs (max-width:450px);
 @custom-media --larger-than-xs (min-width:450px);
 @custom-media --smaller-than-sm (max-width:720px);
