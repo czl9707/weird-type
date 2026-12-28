@@ -32,9 +32,13 @@ Keep new types on this shape.
 ## Layout model
 
 Sections choose between two widths: contained (wrap in `components/ui/Container.astro`,
-max `--size-container`) or full-bleed (span the window, inset by `--size-gutter`).
-Header, footer and `CenterBand` are always full-bleed; per-type pages decide for
-their own sections (hero plates, playground, specimen layout are contained today).
+max `--size-container`) or full-bleed (span the window, inset by
+`--spacing-component`). Header, footer and `CenterBand` are always full-bleed;
+per-type pages decide for their own sections (hero plates are full-bleed,
+playground and specimen layout are contained today). Full-bleed sections frame
+themselves with full-width top/bottom rules; a contained section closes with
+its own bottom rule except where a full-bleed section follows — that section's
+full-width top rule takes over, so two rules never stack.
 
 ## Core (necessary)
 

@@ -10,7 +10,7 @@ import Catalog from "./Catalog.astro";
 <style is:global>
     .HeroStage {
         /* one header band above; the stage fills the rest of the first screen */
-        --head: calc(var(--size-header-band) + 1px);
+        --head: calc(var(--size-header-height) + 1px);
         height: calc(100svh - var(--head));
         /* redeclare the border tokens: declared at body they substitute with
            the page's ink, so a stage-local palette flip could never reach them */

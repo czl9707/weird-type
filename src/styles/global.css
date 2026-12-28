@@ -31,9 +31,6 @@ body {
     --spacing-group: 4rem;
     --spacing-component: 2.5rem;
     --spacing-paragraph: 1rem;
-    /* full-bleed sections (header, footer bands) keep this inset from the
-       window edges; contained sections ignore it and center on the container */
-    --spacing-gutter: 2rem;
 
     --size-container: 1440px;
 
@@ -94,14 +91,12 @@ body {
     --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
     
     --size-border-radius: .25rem;
-    --size-header-height: 4.5rem;
-    @media(--larger-than-xs) {
-        --size-header-height: 6rem;
-    }
-
-    /* the sticky header band's inner height; the band's bottom rule is extra.
+    /* the sticky header band's height; the band's bottom rule is extra.
        Header owns the band; everything that aligns to it consumes this token */
-    --size-header-band: calc(var(--size-header-height) * 0.6);
+    --size-header-height: 2.7rem;
+    @media(--larger-than-xs) {
+        --size-header-height: 3.6rem;
+    }
 }
 
 /* pages pick a palette by importing src/styles/themes/<name>.css; the themes

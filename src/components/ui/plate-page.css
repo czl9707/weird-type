@@ -19,7 +19,7 @@
     /* first screen exactly: viewport minus the header band, its bottom rule
        and the specimen band's closing top rule; the plate draws no bottom
        rule of its own */
-    min-height: calc(100svh - var(--size-header-band) - 2px);
+    min-height: calc(100svh - var(--size-header-height) - 2px);
 }
 
 /* the plate's single grid child (CellGrid / SkewGrid / CharGrid): the char
