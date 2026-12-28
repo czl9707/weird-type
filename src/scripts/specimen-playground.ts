@@ -1,16 +1,13 @@
-// Controller shared by the type playgrounds: binds the SpecimenPanel's
-// sliders, switches and presets to a per-type state object, repaints the
-// panel outputs through the type's formatter, and lays out the glyph wall.
-// The type contributes the render math and the field metadata; the panel
-// contract (data-k / data-out / data-preset / "hl") lives here.
+// Controller shared by the type playgrounds: owns the panel contract
+// (data-k / data-out / data-preset / "hl") and the wall layout. The type
+// contributes render math, field metadata and formatting.
 import { layoutGlyphWall } from "./glyph-wall.ts";
 import { RAIL_MIN_REM, SM_QUERY } from "./specimen-rail.ts";
 
 export interface PlaygroundOptions<S extends Record<string, number | boolean>> {
     root: HTMLElement;
     glyphs: HTMLElement;
-    // wall cells in DOM order; required unless the type lays its own wall out
-    // (then it passes relayout and keeps its own geometry)
+    // required unless the type lays its own wall out via relayout
     cells?: HTMLElement[];
     cellPx?: number;
     fields: readonly string[];
@@ -18,13 +15,12 @@ export interface PlaygroundOptions<S extends Record<string, number | boolean>> {
     formatOut: (key: string, value: number) => string;
     initial: S;
     render: (state: S) => void;
-    // extra switches beyond the built-in "hl" hairline toggle; mutating state
-    // here is enough — the controller repaints afterwards
+    // beyond the built-in "hl" hairline toggle; mutating state is enough
     switches?: Record<string, (checked: boolean, state: S) => void>;
-    // types with a custom wall: called on resize/breakpoint change and once
-    // before the initial render
+    // custom wall: called on resize/breakpoint change and once before the
+    // initial render
     relayout?: () => void;
-    // also re-layout on window resize (walls measured in absolute px)
+    // walls measured in absolute px also need window resizes
     observeWindow?: boolean;
 }
 
@@ -54,8 +50,7 @@ export function bindSpecimenPlayground<S extends Record<string, number | boolean
                 vertical,
             });
         }
-        // the repaint covers custom walls whose re-layout drops static drawing
-        // (dummy knobs, band rules); the render call is what redraws them
+        // re-layout drops static drawing on custom walls; render redraws it
         repaint();
     }
     new ResizeObserver(relayout).observe(split);

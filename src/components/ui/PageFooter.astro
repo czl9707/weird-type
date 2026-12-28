@@ -1,6 +1,6 @@
 ---
-// Wordmark crop constants: SIDE_CROP lets a fifth of the first W and last E
-// run past the band edges; BOTTOM_KEEP cuts 22% of the caps at the bottom.
+// Crop constants from the designer's drawing: SIDE_CROP lets a fifth of the
+// first W and last E run past the band edges; BOTTOM_KEEP cuts 22% of the caps.
 import CenterBand from "@/components/ui/CenterBand.astro";
 const { main, note } = Astro.props;
 
@@ -60,7 +60,6 @@ const PITCH = 3.3 / UNIT_PX;
         font-family: var(--typography-body1-fontFamily);
         font-weight: 700;
     }
-    /* non-scaling-stroke keeps the stroke at screen px inside the scaled svg */
     .WordCut {
         fill: rgb(var(--color-primary-background));
         stroke: rgb(var(--color-primary-foreground));

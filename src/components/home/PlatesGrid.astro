@@ -9,9 +9,8 @@ const cards = [
     { id: "skew", href: "/type/skew", Card: SkewPlateCard },
 ];
 
-// the 2-column grid drops the last card's bottom rule (the footer's top rule
-// closes it); with an even count the last ROW holds two cards and both would
-// need the drop — keep the count odd until that CSS exists
+// the CSS below drops the last card's bottom rule; with an even count the
+// last row holds two cards and both would need the drop
 if (cards.length % 2 === 0) throw new Error("PlatesGrid expects an odd card count; the last-row rule drop assumes a single-card final row");
 ---
 
@@ -25,14 +24,9 @@ if (cards.length % 2 === 0) throw new Error("PlatesGrid expects an odd card coun
         display: grid;
         grid-template-columns: 1fr 1fr;
     }
-    /* the column separator rides the left card of each row; each card owns
-       its bottom rule, so no extra grid rule at the collection's end.
-       exception: the last row's card(s) drop it — the footer's full-width top
-       rule closes the grid there, and a card rule would double under it.
-       assumes the last row holds a single card (odd count in 2 columns) */
+    .Grid .Plate:nth-child(odd) { border-right: var(--border); }
     /* :last-of-type, not :last-child — astro hoists each card's script tag
        into the grid as a trailing sibling */
-    .Grid .Plate:nth-child(odd) { border-right: var(--border); }
     .Grid .Plate:last-of-type { border-bottom: none; }
     .Plate {
         position: relative;
@@ -44,8 +38,8 @@ if (cards.length % 2 === 0) throw new Error("PlatesGrid expects an odd card coun
         padding: 1.5rem 2rem;
         border-bottom: var(--border);
         overflow: hidden;
-        /* redeclare the border tokens here: declared at body they substitute
-           with the page's ink, so the local palette flip never reached them */
+        /* redeclared here: body-level declarations bake in the page ink, so
+           the hover palette flip could not reach them */
         --border: 1px solid rgb(var(--color-primary-foreground) / 0.5);
         --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.25);
     }
@@ -53,9 +47,6 @@ if (cards.length % 2 === 0) throw new Error("PlatesGrid expects an odd card coun
         --border: 1px solid rgb(var(--color-primary-foreground) / 0.75);
         --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.5);
     }
-    /* hover flips the card's palette; children re-resolve from the two
-       tokens, so bg, ink, strokes, rules and dots travel together —
-       independent of the shape animations */
     .Plate {
         background-color: rgb(var(--color-primary-background));
         transition: background-color var(--transition-short) var(--ease-out-soft);

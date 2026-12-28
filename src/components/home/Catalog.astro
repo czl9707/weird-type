@@ -33,9 +33,9 @@ const FACES = [
 </section>
 
 <script>
-    // hover mechanics + timing constants from venice.inc's hero. The mark's
-    // expansion widens the line; the negative margin-right on the hovered
-    // line's last item pays it back so the line never rewraps.
+    // hover mechanics + timing constants from venice.inc's hero; the hovered
+    // line's negative margin-right pays back the mark's expansion so the
+    // line never rewraps
     const cat = document.querySelector<HTMLElement>("[data-cat]")!;
     const list = cat.querySelector<HTMLElement>("[data-cat-list]")!;
     let active: HTMLElement | null = null;
@@ -79,7 +79,6 @@ const FACES = [
         justify-content: center;
         padding: 4rem;
     }
-    /* same family as the names: one voice owns the hero */
     .Cat .Line {
         margin: 0 0 0.2rem;
         font-family: var(--typography-body1-fontFamily);

@@ -9,17 +9,13 @@ import Catalog from "./Catalog.astro";
 
 <style is:global>
     .HeroStage {
-        /* one header band above; the stage fills the rest of the first screen */
         --head: calc(var(--size-header-height) + 1px);
         height: calc(100svh - var(--head));
-        /* redeclare the border tokens: declared at body they substitute with
-           the page's ink, so a stage-local palette flip could never reach them */
+        /* redeclared here: body-level declarations bake in the page ink, so a
+           stage-local palette flip could not reach them */
         --border: 1px solid rgb(var(--color-primary-foreground) / 0.5);
         --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.25);
-        /* no bottom rule: the collection band's full-width top rule closes the
-           hero; a stage rule would stack under it as a 1440px double line */
         overflow: hidden;
-        /* the dotted field paints under the catalog content */
         position: relative;
         isolation: isolate;
         --hero-dot-o: 0.1;

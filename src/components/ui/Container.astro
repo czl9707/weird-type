@@ -13,8 +13,6 @@ const { class: className, ...others } = Astro.props;
     .Container {
         max-width: var(--size-container);
         margin: 0 auto;
-        /* the container draws its own vertical rules, so they cover only the
-           sections that opt into the container and stop where it stops */
         border-inline: var(--border);
     }
 </style>

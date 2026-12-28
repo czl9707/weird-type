@@ -93,9 +93,9 @@ const SWITCHES = [
     }));
     const cellByEl = new Map(cells.map(c => [c.el, c]));
 
-    // the wall is horizontal bands of one unit lattice; the leftover of
-    // every band is filled with dummy grid strips so each band reads as one
-    // continuous row, edge to edge
+    // the wall is horizontal bands of one unit lattice; leftover width in
+    // every band is filled with dummy strips so each band reads as one
+    // continuous row
     const UNIT = 36; // px per lattice unit
     const vertical = matchMedia(SM_QUERY);
     const NS = "http://www.w3.org/2000/svg";

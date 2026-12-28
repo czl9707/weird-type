@@ -1,37 +1,26 @@
-/* scaffolding shared by the per-type plate pages: the full-bleed hero
-   section, the first-screen plate height, the plate's grid child and the
-   floating cards' glyph samples. Per-type facts stay in each page (skew's
-   --grid-col override, sloppy's --sloppy-cell). */
+/* scaffolding shared by the per-type plate pages. Per-type facts stay in
+   each page (skew's --grid-col override, sloppy's --sloppy-cell). */
 
 .BrandLink {
     display: flex;
 }
 
 .PlateWrap {
-    /* the lattice runs to the window edges; the extra tracks overflow and
-       crop here instead of widening the page */
     overflow: clip;
 }
 
 .PlateWrap .Plate {
     display: flex;
     flex-direction: column;
-    /* first screen exactly: viewport minus the header band, its bottom rule
-       and the specimen band's closing top rule; the plate draws no bottom
-       rule of its own */
     min-height: calc(100svh - var(--size-header-height) - 2px);
 }
 
-/* the plate's single grid child (CellGrid / SkewGrid / CharGrid): the char
-   zone keeps its container-width size and centers; edge tracks overflow
-   both sides symmetrically */
 .PlateWrap .Plate > div {
     flex: 1;
     min-height: 0;
     justify-content: center;
 }
 
-/* floating phrase/metric cards' inline glyph samples */
 svg.tglyph {
     display: inline-block;
     height: 1.05em;

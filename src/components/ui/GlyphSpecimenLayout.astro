@@ -20,12 +20,8 @@ const { label } = Astro.props as { label: string[] };
 </Container>
 
 <style>
-    /* the band frames the section full-width at page level; the Container
-       under it supplies max-width, centering and the side rules for the body */
-
-    /* the preview column sizes to max-content because the wall scripts set the
-       preview's exact track width — without them this grid collapses.
-       no bottom rule: the footer band's full-width top rule closes the section */
+    /* the preview column sizes to max-content because the wall scripts set
+       the preview's exact track width — without them this grid collapses */
     .GlyphSpecimenLayoutBody {
         display: grid;
         grid-template-columns: minmax(0, max-content) minmax(0, 1fr);

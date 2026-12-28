@@ -34,10 +34,8 @@ body {
 
     --size-container: 1440px;
 
-    /* one char-zone cell for the hero plates, at the container's width.
-       100% (not 100vw): 100vw includes the scrollbar, which made the plate
-       wider than the layout viewport and produced a horizontal scrollbar.
-       pages with a different column count redefine it (skew divides by 6). */
+    /* 100%, not 100vw: 100vw includes the scrollbar and widened the plate
+       into a horizontal scrollbar. */
     --grid-col: calc((min(100%, var(--size-container)) - 6 * 0.6rem) / 7);
 
     --breakpoint-xs: 450px;
@@ -91,16 +89,14 @@ body {
     --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
     
     --size-border-radius: .25rem;
-    /* the sticky header band's height; the band's bottom rule is extra.
-       Header owns the band; everything that aligns to it consumes this token */
+    /* sticky header band height; its bottom rule is extra */
     --size-header-height: 2.7rem;
     @media(--larger-than-xs) {
         --size-header-height: 3.6rem;
     }
 }
 
-/* pages pick a palette by importing src/styles/themes/<name>.css; the themes
-   select `html body`, out-specifying this file's plain `body` regardless of
+/* themes select `html body`, so they win on specificity regardless of
    import order. */
 body {
     --color-primary-background: 255 255 255;

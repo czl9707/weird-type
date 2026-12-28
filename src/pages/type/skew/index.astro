@@ -22,9 +22,8 @@ const ROWS: string[][] = [
     ["", "", "", "", "", ""],
 ];
 
-// pattern cell pairs flanking the char zone each side; 8 pairs reach ~5.3k px
-// of window — wider views just crop the outermost pair, and narrower views
-// crop deeper into the same lattice
+// flanking pattern pairs cover ~5.3k px of window; wider views crop the
+// outermost pair, narrower views crop deeper into the lattice
 const EDGE_CELLS = 8;
 ---
 
