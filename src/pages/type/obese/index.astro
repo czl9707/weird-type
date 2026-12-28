@@ -1,7 +1,6 @@
 ---
 import Layout from "@/components/layouts/Layout.Base.astro";
 import "@/styles/themes/red.css";
-import Container from "@/components/ui/Container.astro";
 import PageFooter from "@/components/ui/PageFooter.astro";
 import GlyphPlayground from "@/type/obese/components/GlyphPlayground.astro";
 import Brand from "@/type/obese/components/Brand.astro";
@@ -28,6 +27,11 @@ const ROWS: string[][] = (() => {
     }
     return out;
 })();
+
+// pattern cell pairs flanking the char zone each side; 8 pairs of (cell
+// 197.5px + gap) reach ~4.7k px of window — wider views just crop the
+// outermost pair, and narrower views crop deeper into the same lattice
+const EDGE_CELLS = 8;
 ---
 
 <Layout title="Obese Type" description="You might gain few pounds over the vacation, so as the type" icon="/type/obese/favicon.svg" image="/obese-preview.png">
@@ -37,14 +41,15 @@ const ROWS: string[][] = (() => {
         </a>
     </Fragment>
 
-    <Container class="PlateWrap">
+    <section class="PlateWrap">
         <div class="Plate">
             <ObesePlate
                 rows={ROWS}
-                columns="var(--grid-col) repeat(6, 0.6rem var(--grid-col))"
+                columns={`repeat(${EDGE_CELLS}, 0.6rem var(--grid-col)) 0.6rem var(--grid-col) repeat(6, 0.6rem var(--grid-col)) 0.6rem repeat(${EDGE_CELLS}, var(--grid-col) 0.6rem)`}
                 rowTracks="1fr 0.6rem auto 0.6rem auto 0.6rem 1fr"
                 rowStart={1}
-                colStart={1}
+                colStart={2 * EDGE_CELLS + 2}
+                edgeCells={EDGE_CELLS}
             />
         </div>
 
@@ -63,7 +68,7 @@ const ROWS: string[][] = (() => {
             ["unit", "120 × 180"],
             ["radii", `S ${RADII.S} · L ${RADII.L}`],
         ]} />
-    </Container>
+    </section>
 
     <GlyphPlayground />
 
@@ -87,6 +92,11 @@ const ROWS: string[][] = (() => {
     .BrandLink {
         display: flex;
     }
+    .PlateWrap {
+        /* the lattice runs to the window edges; the extra tracks overflow and
+           crop here instead of widening the page */
+        overflow: clip;
+    }
     .Plate {
         display: flex;
         flex-direction: column;
@@ -97,6 +107,9 @@ const ROWS: string[][] = (() => {
     .Plate :global(.CellGrid) {
         flex: 1;
         min-height: 0;
+        /* the char zone keeps its container-width size and centers; edge
+           tracks overflow both sides symmetrically */
+        justify-content: center;
     }
 </style>
 

@@ -14,12 +14,15 @@ interface Props {
     rowStart: number;
     colStart: number;
     extend?: boolean;
+    // pattern cell pairs added on each side of the char zone, so a full-bleed
+    // hero can run the lattice past the type to the window edges
+    edgeCells?: number;
     rest?: { a: number; b: number }; // SSR rest pose (axis strengths)
     radiusMode?: "chamfer" | "arc";
     class?: string;
 }
 
-const { rows, columns, rowTracks, rowStart, colStart, extend = false, rest, radiusMode = "chamfer", class: className } = Astro.props;
+const { rows, columns, rowTracks, rowStart, colStart, extend = false, edgeCells = 0, rest, radiusMode = "chamfer", class: className } = Astro.props;
 
 const restA = rest?.a ?? 1, restB = rest?.b ?? 1;
 const restGrid = { size: 480, axes: buildAxes(480, restA, restB) };
@@ -54,8 +57,8 @@ const rowCount = trackCount(rowTracks);
 
 const minRow = Math.max(1, rowStart - (extend ? 2 : 0));
 const maxRow = rowStart + 2 * (rows.length - 1) + (extend ? 2 : 0);
-const minCol = Math.max(1, colStart - (extend ? 2 : 0));
-const maxCol = colStart + 2 * (rows[0].length - 1) + (extend ? 2 : 0);
+const minCol = Math.max(1, colStart - 2 * edgeCells - (extend ? 2 : 0));
+const maxCol = colStart + 2 * (rows[0].length - 1) + 2 * edgeCells + (extend ? 2 : 0);
 
 const cells: { ch: string; r: number; c: number }[] = [];
 const patterns: { r: number; c: number }[] = [];

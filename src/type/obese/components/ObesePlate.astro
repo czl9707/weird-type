@@ -13,23 +13,47 @@ interface Props {
     colStart: number;
     // extend the pattern lattice one step past the char rows
     extend?: boolean;
+    // pattern cell pairs added on each side of the char zone, so a full-bleed
+    // hero can run the lattice past the type to the window edges
+    edgeCells?: number;
     rest?: { qx: number; qy: number; xMax: number }; // SSR rest pose
     class?: string;
 }
 
-const { rows, columns, rowTracks, rowStart, colStart, extend = false, rest, class: className } = Astro.props;
+const { rows, columns, rowTracks, rowStart, colStart, extend = false, edgeCells = 0, rest, class: className } = Astro.props;
 
 function cellSvg(ch: string) {
     const p = obesePose(ch, rest?.qx ?? 0, rest?.qy ?? 0, rest?.xMax ?? 0);
     return `<svg class="cell" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet"><path class="hairline" d="${p.hair}" vector-effect="non-scaling-stroke"/><path class="ink" d="${p.d}"/></svg>`;
 }
 
-const trackCount = rowTracks.trim().split(/\s+/).length;
+function trackCount(spec: string): number {
+    const tokens = spec.trim().split(/\s+/);
+    let n = 0;
+    for (let i = 0; i < tokens.length; i++) {
+        const m = tokens[i].match(/^repeat\((\d+),$/);
+        if (!m) { n += 1; continue; }
+        let depth = 1;
+        let items = 0;
+        for (let j = i + 1; j < tokens.length && depth > 0; j++) {
+            const t = tokens[j];
+            depth += (t.match(/\(/g) ?? []).length - (t.match(/\)/g) ?? []).length;
+            if (depth <= 0) { items += 1; i = j; break; }
+            items += 1;
+            i = j;
+        }
+        n += Number(m[1]) * items;
+    }
+    return n;
+}
+
+const colTracks = trackCount(columns);
+const rowTrackCount = trackCount(rowTracks);
 
 const minRow = Math.max(1, rowStart - (extend ? 2 : 0));
 const maxRow = rowStart + 2 * (rows.length - 1) + (extend ? 2 : 0);
-const minCol = Math.max(1, colStart - (extend ? 2 : 0));
-const maxCol = colStart + 2 * (rows[0].length - 1) + (extend ? 2 : 0);
+const minCol = Math.max(1, colStart - 2 * edgeCells - (extend ? 2 : 0));
+const maxCol = colStart + 2 * (rows[0].length - 1) + 2 * edgeCells + (extend ? 2 : 0);
 
 const cells: { ch: string; r: number; c: number }[] = [];
 const patterns: { r: number; c: number }[] = [];
@@ -48,8 +72,8 @@ for (let r = minRow; r <= maxRow; r += 2) {
         <div class="PCell" data-ch={cell.ch} style={`grid-row:${cell.r};grid-column:${cell.c}`} set:html={cellSvg(cell.ch)} />
     ))}
     {patterns.map(p => <div class="PCell Pattern" style={`grid-row:${p.r};grid-column:${p.c}`} />)}
-    {Array.from({ length: 12 }, (_, k) => <i class="RuleV" style={`grid-row:1/${trackCount + 1};grid-column:${k + 2}`} />)}
-    {Array.from({ length: trackCount - 1 }, (_, k) => <i class="RuleH" style={`grid-row:${k + 2};grid-column:1/14`} />)}
+    {Array.from({ length: colTracks - 1 }, (_, k) => <i class="RuleV" style={`grid-row:1/${rowTrackCount + 1};grid-column:${k + 2}`} />)}
+    {Array.from({ length: rowTrackCount - 1 }, (_, k) => <i class="RuleH" style={`grid-row:${k + 2};grid-column:1/${colTracks + 1}`} />)}
 </div>
 
 <style is:global>

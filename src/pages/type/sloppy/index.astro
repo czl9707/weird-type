@@ -1,7 +1,6 @@
 ---
 import Layout from "@/components/layouts/Layout.Base.astro";
 import "@/styles/themes/yellow.css";
-import Container from "@/components/ui/Container.astro";
 import PageFooter from "@/components/ui/PageFooter.astro";
 import GlyphPlayground from "@/type/sloppy/components/GlyphPlayground.astro";
 import SloppyPlate from "@/type/sloppy/components/SloppyPlate.astro";
@@ -34,6 +33,11 @@ const PLATE_ROWS: { ch: string; cols: number }[][] = ROW_TEXT.map((word, idx) =>
 });
 if (PLATE_ROWS[0].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error("SLOPPY should span " + ROW_CELLS + " cells");
 if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error("TYPE + side cols should span " + ROW_CELLS + " cells");
+
+// pattern cell pairs flanking the sheet each side; 20 pairs of (cell 45.8px +
+// gap 9.6px) reach ~3.6k px of window — wider views just crop the outermost
+// pair, and narrower views crop deeper into the same lattice
+const EDGE_CELLS = 20;
 ---
 
 <Layout title="Sloppy Type" description="Coffee sloshed over a circle grid — ripples follow the cursor" icon="/type/sloppy/favicon.svg" image="/sloppy-preview.png">
@@ -43,14 +47,14 @@ if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error
         </a>
     </Fragment>
 
-    <Container class="PlateWrap">
+    <section class="PlateWrap">
         <div class="Plate">
             <SloppyPlate
                 rows={PLATE_ROWS}
-                columns="3.5fr 0.6rem repeat(24, 1fr) 0.6rem 3.5fr"
+                columns={`repeat(${EDGE_CELLS}, 0.6rem var(--sloppy-cell)) 0.6rem repeat(24, var(--sloppy-cell)) 0.6rem repeat(${EDGE_CELLS}, var(--sloppy-cell) 0.6rem)`}
                 rowTracks="1fr 0.6rem auto auto 0.6rem 1fr"
                 rowStart={3}
-                colStart={3}
+                colStart={2 * EDGE_CELLS + 2}
             />
         </div>
 
@@ -69,7 +73,7 @@ if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error
             ["unit", "1 pitch"],
             ["circle", `${R_MAX} rest · ${WAVE_MIN} wave min`],
         ]} />
-    </Container>
+    </section>
 
     <GlyphPlayground />
 
@@ -144,7 +148,16 @@ if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error
     .BrandLink {
         display: flex;
     }
+    .PlateWrap {
+        /* the lattice runs to the window edges; the extra tracks overflow and
+           crop here instead of widening the page */
+        overflow: clip;
+    }
     .Plate {
+        /* one cell of the old sheet: 24 char cells + 2 gaps + 2 × 3.5fr
+           margins filled the container, so a cell was (container - 1.2rem)/31.
+           the type keeps that exact size; the margins become pattern cells */
+        --sloppy-cell: calc((min(100%, var(--size-container)) - 1.2rem) / 31);
         display: flex;
         flex-direction: column;
         /* first screen exactly: viewport minus the header band (0.6x) + its rules;
@@ -154,6 +167,9 @@ if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error
     .Plate :global(.CharGrid) {
         flex: 1;
         min-height: 0;
+        /* the char zone keeps its container-width size and centers; edge
+           tracks overflow both sides symmetrically */
+        justify-content: center;
     }
 </style>
 
