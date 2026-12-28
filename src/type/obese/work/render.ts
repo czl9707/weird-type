@@ -435,7 +435,6 @@ function buildLoops(pieces: ResolvedShape[], sharp?: boolean): Sub[][] {
   return loops;
 }
 
-// sharp-union vertex -> [lenPrev, lenNext]
 function sharpSegMap(loopsSharp: Sub[][]): Map<string, [number, number]> {
   const map = new Map<string, [number, number]>();
   for (const subs of loopsSharp) {
