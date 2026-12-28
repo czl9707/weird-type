@@ -1,17 +1,18 @@
 ---
 import { makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX } from "@/type/sloppy/work/render.ts";
 import spec from "@/type/sloppy/work/spec.json";
+import { sloppyFieldOut } from "@/type/sloppy/work/ssr.ts";
 import "@/type/sloppy/work/tokens.css";
 import GlyphSpecimenLayout from "@/components/ui/GlyphSpecimenLayout.astro";
 import SpecimenPanel from "@/components/ui/SpecimenPanel.astro";
 
 const ORDER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const CELLS = ORDER.split("");
-const BOX_COLS = 5; // cap for the per-cell knob element pool (widest extent)
+const BOX_COLS = 5;
 const FIELDS = [
-    { k: "col", label: "Col Density", min: -100, max: 100, step: 1, value: 0, out: "0" },
-    { k: "row", label: "Row Density", min: -100, max: 100, step: 1, value: 0, out: "0" },
-    { k: "factor", label: "Radius Factor", min: 0.06, max: R_MAX, step: 0.01, value: 0.4, out: "0.40" },
+    { k: "col", label: "Col Density", min: -100, max: 100, step: 1, value: 0, out: sloppyFieldOut("col", 0) },
+    { k: "row", label: "Row Density", min: -100, max: 100, step: 1, value: 0, out: sloppyFieldOut("row", 0) },
+    { k: "factor", label: "Radius Factor", min: 0.06, max: R_MAX, step: 0.01, value: 0.4, out: sloppyFieldOut("factor", 0.4) },
 ];
 const SWITCHES = [
     { k: "hl", label: "Cell Hairline", checked: true },
@@ -39,10 +40,12 @@ const SWITCHES = [
 </div>
 
 <script>
-    // UI col density negative = fat left → makeLattice off > 0; row density
-    // positive = fat bottom → off < 0 (a positive off reverses the weights)
     import { makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX } from "@/type/sloppy/work/render.ts";
     import spec from "@/type/sloppy/work/spec.json";
+    import { sloppyFieldOut } from "@/type/sloppy/work/ssr.ts";
+    import { bindSpecimenPlayground } from "@/scripts/specimen-playground.ts";
+    import { WALL_GAP_REM } from "@/scripts/glyph-wall.ts";
+    import { SM_QUERY } from "@/scripts/specimen-rail.ts";
 
     const PRESETS: Record<string, { col: number; row: number }> = {
         uniform: { col: 0, row: 0 },
@@ -51,7 +54,6 @@ const SWITCHES = [
     };
 
     interface State { col: number; row: number; factor: number; }
-    const state: State = { col: 0, row: 0, factor: 0.4 };
 
     const BOX_COLS = 5;
     const cache = new Map<string, { cols: number; xs: number[]; ys: number[]; circles: ReturnType<typeof makeLatticeCircles> }>();
@@ -89,12 +91,8 @@ const SWITCHES = [
     }));
     const cellByEl = new Map(cells.map(c => [c.el, c]));
 
-    // the wall is horizontal bands of one unit lattice; the leftover of
-    // every band is filled with dummy grid strips so each band reads as one
-    // continuous row, edge to edge
-    const UNIT = 36; // px per lattice unit
-    const GAP_REM = 0.6;
-    const vertical = matchMedia("(max-width: 720px)");
+    const UNIT = 36;
+    const vertical = matchMedia(SM_QUERY);
     const NS = "http://www.w3.org/2000/svg";
     const dummies: { w: number; hair: SVGPathElement; dot: SVGPathElement; knobs: SVGCircleElement[]; first: boolean }[] = [];
 
@@ -139,13 +137,11 @@ const SWITCHES = [
 
     function relayout() {
         const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-        const gap = GAP_REM * rem;
+        const gap = WALL_GAP_REM * rem;
         let avail;
         if (vertical.matches) {
             avail = split.clientWidth;
         } else {
-            // the rail's floor is declared as its CSS min-width; read it
-            // instead of copying the number here
             const railMin = parseFloat(getComputedStyle(rail).minWidth) || 0;
             avail = split.clientWidth - railMin;
         }
@@ -171,8 +167,6 @@ const SWITCHES = [
         dummies.length = 0;
         for (const el of glyphs.querySelectorAll(".GlyphPlaygroundDummy")) el.remove();
         for (const r of glyphs.querySelectorAll("i.WallRule")) r.remove();
-        // only the internal band boundaries draw rules — the head rule above
-        // and the body's bottom rule are the wall's outer edges
         bands.forEach((b, bi) => {
             const top = bi * (bandH + gap);
             for (const p of b) {
@@ -183,31 +177,25 @@ const SWITCHES = [
                 cellByEl.get(p.el)!.first = p.x === 0;
             }
             if (bi < bands.length - 1) {
-                // the obese double rule: one rule on each side of the gap
                 rule(top + bandH);
                 rule(top + bandH + gap);
             }
             const usedBand = b.reduce((a, p) => a + p.e, 0);
             if (usedBand < cols) addDummy(usedBand, top, cols - usedBand);
         });
-        // dummies carry no static drawing — knobs and rules come from
-        // render(), including on the ResizeObserver's initial fire
-        render();
     }
     new ResizeObserver(relayout).observe(split);
     vertical.addEventListener("change", relayout);
     window.addEventListener("resize", relayout);
     relayout();
 
-    function render() {
+    function render(state: State) {
         for (const c of cells) {
             const lat = cellLattice(c.ch, state.col, state.row, state.factor);
             let d = "";
             for (const x of lat.xs.slice(1, -1)) d += `M${x.toFixed(4)} 0V${CHAR_ROWS}`;
             for (const y of lat.ys.slice(1, -1)) d += `M0 ${y.toFixed(4)}H${lat.cols}`;
             c.hairline.setAttribute("d", d);
-            // char-box boundary rule: each piece draws its left edge; a
-            // band-start piece borders the wall edge and skips
             c.dotline.setAttribute("d", c.first ? "" : `M0 0V${CHAR_ROWS}`);
             lat.circles.forEach((cir, k) => {
                 c.circles[k].setAttribute("cx", cir.x.toFixed(4));
@@ -232,45 +220,23 @@ const SWITCHES = [
                 d.knobs[k].setAttribute("r", cir.r.toFixed(4));
             });
         }
-        for (const [k, v] of Object.entries(state)) {
-            const out = root.querySelector<HTMLOutputElement>(`[data-out="${k}"]`);
-            if (out) out.textContent = k === "factor" ? (v as number).toFixed(2) : String(v > 0 ? `+${v}` : v);
-        }
     }
 
-    function syncInputs() {
-        for (const [k, v] of Object.entries(state)) {
-            const input = root.querySelector<HTMLInputElement>(`[data-k="${k}"]`);
-            if (input) input.value = String(v);
-        }
-    }
-
-    const hlSwitch = root.querySelector<HTMLInputElement>('[data-k="hl"]')!;
-    hlSwitch.addEventListener("change", () => {
-        glyphs.dataset.hairline = hlSwitch.checked ? "on" : "off";
+    bindSpecimenPlayground<State>({
+        root,
+        glyphs,
+        fields: ["col", "row", "factor"],
+        presets: PRESETS,
+        formatOut: sloppyFieldOut,
+        initial: { col: 0, row: 0, factor: 0.4 },
+        relayout,
+        observeWindow: true,
+        render,
     });
-
-    for (const input of root.querySelectorAll<HTMLInputElement>('input[type="range"][data-k]')) {
-        input.addEventListener("input", () => {
-            const k = input.dataset.k as keyof State;
-            state[k] = Number(input.value);
-            render();
-        });
-    }
-    for (const btn of root.querySelectorAll<HTMLButtonElement>("[data-preset]")) {
-        btn.addEventListener("click", () => {
-            Object.assign(state, PRESETS[btn.dataset.preset!]);
-            syncInputs();
-            render();
-        });
-    }
-
-    render();
 </script>
 
 <style>
-    /* the wall is one absolutely-positioned canvas: cells, dummy fill strips
-       and the band rules are placed by the script, hence :global() */
+    /* elements are script-placed, hence :global() */
     .GlyphPlaygroundGlyphs {
         position: relative;
     }
@@ -323,9 +289,6 @@ const SWITCHES = [
         width: 100%;
         height: 100%;
     }
-    /* knob styling matches the hero sheet; non-scaling stroke keeps widths
-       in px — the cell viewBox is unit space at exactly UNIT px per unit,
-       so the hero's 1px/4px dashes are 1/36 and 4/36 here */
     .GlyphPlaygroundCell .hairline {
         fill: none;
         stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-whisper));

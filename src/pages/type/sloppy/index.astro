@@ -1,8 +1,6 @@
 ---
 import Layout from "@/components/layouts/Layout.Base.astro";
 import "@/styles/themes/yellow.css";
-import Container from "@/components/ui/Container.astro";
-import PageRules from "@/components/ui/PageRules.astro";
 import PageFooter from "@/components/ui/PageFooter.astro";
 import GlyphPlayground from "@/type/sloppy/components/GlyphPlayground.astro";
 import SloppyPlate from "@/type/sloppy/components/SloppyPlate.astro";
@@ -15,6 +13,7 @@ import { sloppyGlyphSvg } from "@/type/sloppy/work/ssr.ts";
 import spec from "@/type/sloppy/work/spec.json";
 import "@/type/sloppy/work/tokens.css";
 import "@/components/ui/cards.css";
+import "@/components/ui/plate-page.css";
 
 const ROW_TEXT = ["SLOPPY", "TYPE"];
 const ROW_CELLS = 24;
@@ -35,6 +34,8 @@ const PLATE_ROWS: { ch: string; cols: number }[][] = ROW_TEXT.map((word, idx) =>
 });
 if (PLATE_ROWS[0].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error("SLOPPY should span " + ROW_CELLS + " cells");
 if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error("TYPE + side cols should span " + ROW_CELLS + " cells");
+
+const EDGE_CELLS = 20;
 ---
 
 <Layout title="Sloppy Type" description="Coffee sloshed over a circle grid — ripples follow the cursor" icon="/type/sloppy/favicon.svg" image="/sloppy-preview.png">
@@ -43,16 +44,15 @@ if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error
             <Brand />
         </a>
     </Fragment>
-    <PageRules />
 
-    <Container class="PlateWrap">
+    <section class="PlateWrap">
         <div class="Plate">
             <SloppyPlate
                 rows={PLATE_ROWS}
-                columns="3.5fr 0.6rem repeat(24, 1fr) 0.6rem 3.5fr"
+                columns={`repeat(${EDGE_CELLS}, 0.6rem var(--sloppy-cell)) 0.6rem repeat(24, var(--sloppy-cell)) 0.6rem repeat(${EDGE_CELLS}, var(--sloppy-cell) 0.6rem)`}
                 rowTracks="1fr 0.6rem auto auto 0.6rem 1fr"
                 rowStart={3}
-                colStart={3}
+                colStart={2 * EDGE_CELLS + 2}
             />
         </div>
 
@@ -71,7 +71,7 @@ if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error
             ["unit", "1 pitch"],
             ["circle", `${R_MAX} rest · ${WAVE_MIN} wave min`],
         ]} />
-    </Container>
+    </section>
 
     <GlyphPlayground />
 
@@ -79,18 +79,14 @@ if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error
 </Layout>
 
 <script>
-    // the plate locks its load-time track widths, so a smaller screen crops
-    // the sheet instead of shrinking the type
     import { createSloppyScene } from "@/type/sloppy/work/scene.ts";
     import { CHAR_ROWS } from "@/type/sloppy/work/render.ts";
 
-    const SPEED = 280;   // px/s
-    const DECAY = 1.1;   // 1/s
-    const LIFE = 4;      // s: exp(-DECAY·LIFE) < 0.02 — safe to cut off
-    const SWELL_DIST = 130;  // px of cursor travel per spawn
-    const SWELL_EVERY = 0.22; // s min between spawns: a fast sweep crosses
-    // SWELL_DIST several times per frame, so distance alone burst-spawns and
-    // evicts in-flight ripples (each spawn drops the oldest, visible mid-flight)
+    const SPEED = 280;
+    const DECAY = 1.1;
+    const LIFE = 4;
+    const SWELL_DIST = 130;
+    const SWELL_EVERY = 0.22;
     const TRACKS = 24;
     const NS = "http://www.w3.org/2000/svg";
 
@@ -143,20 +139,8 @@ if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error
 </script>
 
 <style>
-    .BrandLink {
-        display: flex;
-    }
     .Plate {
-        display: flex;
-        flex-direction: column;
-        /* first screen exactly: viewport minus the header band (0.6x) + its rules */
-        min-height: calc(100svh - var(--size-header-height) * 0.6 - 2px);
-        /* top edge is the header's bottom rule; container draws only its bottom */
-        border-bottom: var(--border);
-    }
-    .Plate :global(.CharGrid) {
-        flex: 1;
-        min-height: 0;
+        --sloppy-cell: calc((min(100%, var(--size-container)) - 1.2rem) / 31);
     }
 </style>
 
@@ -164,6 +148,4 @@ if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error
     /* decorate-hook elements are client DOM: astro scope can't reach them */
     svg.SheetBg .dotline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-frame)); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
     svg.SheetBg .whisperline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-whisper)); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
-    svg.tglyph { display: inline-block; height: 1.05em; width: auto; vertical-align: -0.18em; }
-    svg.tglyph .ink { fill: rgb(var(--color-primary-foreground)); }
 </style>

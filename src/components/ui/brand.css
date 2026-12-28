@@ -1,0 +1,12 @@
+.Brand {
+    display: flex;
+    gap: 0.09rem;
+}
+.Brand svg.brandglyph {
+    display: block;
+    height: 1.3rem;
+    width: auto;
+}
+.Brand svg.brandglyph path {
+    fill: rgb(var(--color-primary-foreground));
+}

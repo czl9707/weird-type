@@ -1,14 +1,12 @@
 ---
-// Preview/rail proportion is locked by one JS constant — RAIL_MIN_REM in
-// src/scripts/specimen-rail.ts: it sets the rail floor here and is what the
-// wall scripts measure.
 import { RAIL_MIN_REM } from "@/scripts/specimen-rail.ts";
 import CenterBand from "@/components/ui/CenterBand.astro";
+import Container from "@/components/ui/Container.astro";
 const { label } = Astro.props as { label: string[] };
 ---
 
-<div class="GlyphSpecimenLayout">
-    <CenterBand items={label.map((text) => ({ label: text }))} />
+<CenterBand top items={label.map((text) => ({ label: text }))} />
+<Container>
     <div class="GlyphSpecimenLayoutBody">
         <div class="GlyphSpecimenLayoutPreview">
             <slot />
@@ -19,20 +17,13 @@ const { label } = Astro.props as { label: string[] };
             </aside>
         </div>
     </div>
-</div>
+</Container>
 
 <style>
-    .GlyphSpecimenLayout {
-        max-width: var(--size-container);
-        margin: 0 auto;
-    }
-
-    /* the preview column sizes to max-content because the wall scripts set the
-       preview's exact track width — without them this grid collapses */
+    /* wall scripts set the preview's exact track width; the column sizes to max-content */
     .GlyphSpecimenLayoutBody {
         display: grid;
         grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
-        border-bottom: var(--border);
     }
 
     .GlyphSpecimenLayoutPreview {
@@ -44,7 +35,7 @@ const { label } = Astro.props as { label: string[] };
     }
     .GlyphSpecimenLayoutPanel {
         position: sticky;
-        top: calc(var(--size-header-height) * 0.6);
+        top: var(--size-header-height);
         padding: 1.25rem;
     }
 
@@ -53,7 +44,7 @@ const { label } = Astro.props as { label: string[] };
         .GlyphSpecimenLayoutRail {
             order: -1;
             position: sticky;
-            top: calc(var(--size-header-height) * 0.6);
+            top: var(--size-header-height);
             z-index: 5;
             border-left: none;
             border-bottom: var(--border);

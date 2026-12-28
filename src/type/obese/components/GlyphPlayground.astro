@@ -1,14 +1,15 @@
 ---
 import GlyphSpecimenLayout from "@/components/ui/GlyphSpecimenLayout.astro";
 import SpecimenPanel from "@/components/ui/SpecimenPanel.astro";
+import { obeseFieldOut } from "@/type/obese/work/ssr.ts";
 
 const ORDER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const CELLS = ORDER.split("");
 const FIELDS = [
-    { k: "col", label: "Col Density", min: -100, max: 100, step: 1, value: 0, out: "0" },
-    { k: "row", label: "Row Density", min: -100, max: 100, step: 1, value: 0, out: "0" },
-    { k: "rs", label: "Radius SM", min: 0, max: 150, step: 1, value: 30, out: "30" },
-    { k: "rl", label: "Radius LG", min: 0, max: 150, step: 1, value: 100, out: "100" },
+    { k: "col", label: "Col Density", min: -100, max: 100, step: 1, value: 0, out: obeseFieldOut(0) },
+    { k: "row", label: "Row Density", min: -100, max: 100, step: 1, value: 0, out: obeseFieldOut(0) },
+    { k: "rs", label: "Radius SM", min: 0, max: 150, step: 1, value: 30, out: obeseFieldOut(30) },
+    { k: "rl", label: "Radius LG", min: 0, max: 150, step: 1, value: 100, out: obeseFieldOut(100) },
 ];
 const SWITCHES = [
     { k: "hl", label: "Cell Hairline", checked: true },
@@ -32,17 +33,11 @@ const SWITCHES = [
 </div>
 
 <script>
-    import { renderSvg } from "@/type/obese/work/render.ts";
+    import { renderD } from "@/type/obese/work/render.ts";
     import spec from "@/type/obese/work/spec.json";
-    import { obeseProgression } from "@/type/obese/work/scene.ts";
-    import { layoutGlyphWall } from "@/scripts/glyph-wall.ts";
-    import { RAIL_MIN_REM } from "@/scripts/specimen-rail.ts";
-
-    const PRESETS: Record<string, { col: number; row: number }> = {
-        uniform: { col: 0, row: 0 },
-        lb: { col: -100, row: 100 },
-        rt: { col: 100, row: -100 },
-    };
+    import { obeseProgression, obeseHairD } from "@/type/obese/work/scene.ts";
+    import { obeseFieldOut } from "@/type/obese/work/ssr.ts";
+    import { bindSpecimenPlayground } from "@/scripts/specimen-playground.ts";
 
     interface State { col: number; row: number; rs: number; rl: number; }
 
@@ -52,21 +47,14 @@ const SWITCHES = [
         const key = `${ch}|${ux}|${uy}|${rs}|${rl}`;
         let d = cache.get(key);
         if (!d) {
-            d = renderSvg(spec.chars[ch], ux, uy, { S: rs, L: rl }).match(/ d="([^"]+)"/)![1];
+            d = renderD(spec.chars[ch], ux, uy, { S: rs, L: rl });
             cache.set(key, d);
         }
         return d;
     }
 
-    function hairlineD(ux: number[], uy: number[]) {
-        return ux.slice(1, -1).map(x => `M${x} 0V900`).join("")
-            + uy.slice(1, -1).map(y => `M0 ${y}H600`).join("");
-    }
-
     const root = document.querySelector<HTMLElement>(".GlyphPlayground")!;
-    const split = root.querySelector<HTMLElement>(".GlyphSpecimenLayoutBody")!;
     const glyphs = root.querySelector<HTMLElement>(".GlyphPlaygroundGlyphs")!;
-    const state: State = { col: 0, row: 0, rs: 30, rl: 100 };
     const cells = Array.from(root.querySelectorAll<HTMLElement>(".GlyphPlaygroundCell")).map(el => ({
         el,
         ch: el.dataset.ch as string,
@@ -74,76 +62,33 @@ const SWITCHES = [
         hairline: el.querySelector("svg .hairline") as SVGPathElement,
     }));
 
-    // below the breakpoint there is no rail beside the wall, so the slack
-    // becomes an empty padding track on each side and the wall stays centered
-    const CELL_PX = 112;
-    const vertical = matchMedia("(max-width: 720px)");
-    function relayout() {
-        layoutGlyphWall({
-            split,
-            glyphs,
-            cells: cells.map(c => c.el),
-            cellPx: CELL_PX,
-            panelMinRem: RAIL_MIN_REM,
-            vertical,
-        });
-    }
-    new ResizeObserver(relayout).observe(split);
-    vertical.addEventListener("change", relayout);
-    relayout();
-
-    function render() {
-        const ux = obeseProgression(state.col / 100, 600, 40);
-        const uy = obeseProgression(state.row / 100, 900, 40);
-        const hl = hairlineD(ux, uy);
-        for (const c of cells) {
-            c.ink.setAttribute("d", inkD(c.ch, ux, uy, state.rs, state.rl));
-            c.hairline.setAttribute("d", hl);
-        }
-        for (const [k, v] of Object.entries(state)) {
-            const out = root.querySelector<HTMLOutputElement>(`[data-out="${k}"]`);
-            if (out) out.textContent = String(v > 0 ? `+${v}` : v);
-            const input = root.querySelector<HTMLInputElement>(`input[type="range"][data-k="${k}"]`);
-            if (input) {
-                const pct = ((v - Number(input.min)) / (Number(input.max) - Number(input.min))) * 100;
-                input.style.setProperty("--fill", pct + "%");
+    bindSpecimenPlayground<State>({
+        root,
+        glyphs,
+        cells: cells.map(c => c.el),
+        cellPx: 112,
+        fields: ["col", "row", "rs", "rl"],
+        presets: {
+            uniform: { col: 0, row: 0 },
+            lb: { col: -100, row: 100 },
+            rt: { col: 100, row: -100 },
+        },
+        formatOut: (_k, v) => obeseFieldOut(v),
+        initial: { col: 0, row: 0, rs: 30, rl: 100 },
+        render(state) {
+            const ux = obeseProgression(state.col / 100, 600, 40);
+            const uy = obeseProgression(state.row / 100, 900, 40);
+            const hl = obeseHairD(ux, uy);
+            for (const c of cells) {
+                c.ink.setAttribute("d", inkD(c.ch, ux, uy, state.rs, state.rl));
+                c.hairline.setAttribute("d", hl);
             }
-        }
-    }
-
-    function syncInputs() {
-        for (const [k, v] of Object.entries(state)) {
-            const input = root.querySelector<HTMLInputElement>(`[data-k="${k}"]`);
-            if (input) input.value = String(v);
-        }
-    }
-
-    const hlSwitch = root.querySelector<HTMLInputElement>('[data-k="hl"]')!;
-    hlSwitch.addEventListener("change", () => {
-        glyphs.dataset.hairline = hlSwitch.checked ? "on" : "off";
+        },
     });
-
-    for (const input of root.querySelectorAll<HTMLInputElement>('input[type="range"][data-k]')) {
-        input.addEventListener("input", () => {
-            const k = input.dataset.k as keyof State;
-            state[k] = Number(input.value);
-            render();
-        });
-    }
-    for (const btn of root.querySelectorAll<HTMLButtonElement>("[data-preset]")) {
-        btn.addEventListener("click", () => {
-            Object.assign(state, PRESETS[btn.dataset.preset!]);
-            syncInputs();
-            render();
-        });
-    }
-
-    render();
 </script>
 
 <style>
-    /* tracks and cell placement come from the shared wall script; the rules
-       are script-built elements, hence :global() */
+    /* rules are script-built elements, hence :global() */
     .GlyphPlaygroundGlyphs {
         display: grid;
     }
@@ -151,8 +96,6 @@ const SWITCHES = [
     .GlyphPlaygroundGlyphs :global(i.RuleH) { height: 0; border-top: var(--border-secondary); }
     .GlyphPlaygroundGlyphs :global(i.RuleV), .GlyphPlaygroundGlyphs :global(i.RuleH) { pointer-events: none; }
 
-    /* aspect-ratio + absolute svg: without it the svg's 300x450 intrinsic size
-       feeds the auto-row sizing and every row inflates to 450px */
     .GlyphPlaygroundCell {
         position: relative;
         aspect-ratio: 600 / 900;

@@ -34,9 +34,6 @@ body {
 
     --size-container: 1440px;
 
-    /* one type grid column: 7 columns + 6 gap tracks fill the 1440px container.
-       100% (not 100vw): 100vw includes the scrollbar, which made the plate wider
-       than the layout viewport and produced a horizontal scrollbar. */
     --grid-col: calc((min(100%, var(--size-container)) - 6 * 0.6rem) / 7);
 
     --breakpoint-xs: 450px;
@@ -90,14 +87,14 @@ body {
     --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
     
     --size-border-radius: .25rem;
-    --size-header-height: 4.5rem;
+    --size-header-height: 2.7rem;
     @media(--larger-than-xs) {
-        --size-header-height: 6rem;
+        --size-header-height: 3.6rem;
     }
 }
 
-/* pages pick a palette by importing src/styles/themes/<name>.css; the import
-   must come after this file so the later rules win the cascade. */
+/* themes select `html body`, so they win on specificity regardless of
+   import order. */
 body {
     --color-primary-background: 255 255 255;
     --color-secondary-background: 232 232 232;
@@ -118,9 +115,6 @@ body[data-theme='dark'] {
     --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.5);
 }
 
-/* paper grain: feTurbulence baked into the css as an inline data URI — the
-   browser rasterizes it at paint time and no texture file is ever fetched.
-   dark flips the dark speckle to light via invert + screen. */
 body::after {
     content: "";
     position: fixed;

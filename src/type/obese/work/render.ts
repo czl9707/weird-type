@@ -5,7 +5,6 @@ export type CornerToken = 'S' | 'L';
 export type Rect = { x0: number; x1: number; y0: number; y1: number };
 export type Corners = Partial<Record<CornerKey, CornerToken>>;
 
-// corners carry the raw token spelling until resolveShape validates it
 export type CharAdd = { rect: Rect; corners?: Partial<Record<CornerKey, string>> };
 export type ShapeFit = Partial<Record<CornerKey, number>> & { _rect?: Partial<Rect>; _corners?: Corners };
 export type CharFit = Record<string, ShapeFit | number>;
@@ -49,9 +48,6 @@ function resolveShape(shape: CharAdd, X: Mapper, Y: Mapper, R: Radii, fit?: Shap
   for (const key of ['tl', 'tr', 'br', 'bl'] as const) {
     if (c[key] !== undefined && c[key] !== 'S' && c[key] !== 'L') throw new Error('bad corner token: ' + key + '=' + c[key]);
   }
-  // figma clamp semantics: corners sharing an edge scale down together when
-  // their sum exceeds the edge length; a lone corner keeps its full radius up
-  // to the edge length
   const rad: Record<CornerKey, number> = { tl: c.tl ? R[c.tl as CornerToken] : 0, tr: c.tr ? R[c.tr as CornerToken] : 0, br: c.br ? R[c.br as CornerToken] : 0, bl: c.bl ? R[c.bl as CornerToken] : 0 };
   for (const [a, b, len] of [['tl', 'tr', w], ['tr', 'br', h], ['br', 'bl', w], ['bl', 'tl', h]] as [CornerKey, CornerKey, number][]) {
     const sum = rad[a] + rad[b];
@@ -64,7 +60,7 @@ function resolveShape(shape: CharAdd, X: Mapper, Y: Mapper, R: Radii, fit?: Shap
   if (fit) for (const key of ['tl', 'tr', 'br', 'bl'] as const) {
     if (Number.isFinite(fit[key])) rad[key] = fit[key] as number;
   }
-  const snap = (v: number) => (v >= 1 ? v : 0); // sub-pixel radii render as sharp corners
+  const snap = (v: number) => (v >= 1 ? v : 0);
   return { x0, x1, y0, y1, tl: snap(rad.tl), tr: snap(rad.tr), br: snap(rad.br), bl: snap(rad.bl), cuts: [] };
 }
 
@@ -106,8 +102,6 @@ function unionInk(pieces: ResolvedShape[], p: Pt, sharp?: boolean): boolean {
   return false;
 }
 
-// connected groups of pieces whose rects overlap with positive area
-// (diagonal contact has zero area and stays separate)
 function unionComponents(pieces: ResolvedShape[]): number[] {
   const n = pieces.length;
   const parent = Array.from({ length: n }, (_, i) => i);
@@ -129,8 +123,6 @@ type LineEdge = {
 type ArcEdge = { type: 'A'; cx: number; cy: number; r: number; a0: number; a1: number; splits: Split[] };
 type Edge = (LineEdge | ArcEdge) & { pi?: number };
 
-// one piece's boundary as a cyclic edge list, clockwise (ink on the right);
-// sharp=true returns the plain rect edges (stage-2 reference outline)
 function pieceEdges(s: ResolvedShape, sharp?: boolean): (LineEdge | ArcEdge)[] {
   const rad = sharp ? { tl: 0, tr: 0, br: 0, bl: 0 } : s;
   const { x0, x1, y0, y1 } = s;
@@ -167,7 +159,6 @@ function pointAt(e: Edge, t: number): Pt {
 function startDir(e: Edge): [number, number] { return e.type === 'L' ? [e.dx, e.dy] : [-Math.sin(e.a0), Math.cos(e.a0)]; }
 function endDir(e: Edge): [number, number] { return e.type === 'L' ? [e.dx, e.dy] : [-Math.sin(e.a1), Math.cos(e.a1)]; }
 
-// right-of-travel normal; arcs sweep with increasing angle
 function rightAt(e: Edge, t: number): [number, number] {
   if (e.type === 'L') return [-e.dy, e.dx];
   return [-Math.cos(t), -Math.sin(t)];
@@ -179,8 +170,6 @@ function inSpan(e: ArcEdge, t: number): boolean {
   return d <= e.a1 - e.a0 + 1e-9;
 }
 
-// atan2 results live in (-pi, pi] but arc params run [a0, a1] — fold an
-// intersection angle into the arc's own range
 function arcParam(e: ArcEdge, t: number): number {
   let d = t - e.a0;
   d = ((d % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
@@ -202,9 +191,6 @@ function intersectEdges(e1: Edge, e2: Edge): void {
     if (Math.abs(den) <= 1e-12 * scale) return;
     const t1 = ((e2.ax - e1.ax) * dy2 - (e2.ay - e1.ay) * dx2) / den;
     const t2 = ((e2.ax - e1.ax) * dy1 - (e2.ay - e1.ay) * dx1) / den;
-    // both params must land on their own edges (endpoints count — T-junctions
-    // split only the crossed edge; addSplit skips endpoint placement since
-    // those vertices exist already)
     if (t1 < -1e-12 || t1 > 1 + 1e-12 || t2 < -1e-12 || t2 > 1 + 1e-12) return;
     const p = pointAt(e1, Math.max(0, Math.min(1, t1)));
     addSplit(e1, t1, p);
@@ -238,8 +224,6 @@ function intersectEdges(e1: Edge, e2: Edge): void {
   const b = 2 * (dx * ox + dy * oy);
   const c = ox * ox + oy * oy - arc.r * arc.r;
   let disc = b * b - 4 * a * c;
-  // exact tangencies compute disc as fp noise around zero (~1e-9 of b^2);
-  // a miss this small (d⊥ off by <1e-4px) is topologically a touch
   if (disc < -1e-9 * b * b) return;
   if (disc < 0) disc = 0;
   const root = Math.sqrt(disc);
@@ -260,10 +244,6 @@ type Sub = {
   sd: [number, number]; ed: [number, number]; comp: number; consumed?: boolean;
 };
 
-// junction pairing: stay on the same ink component through pinch points,
-// then turn as far right as possible (right-turn -> straight -> non-reverse,
-// pure reverse kept last to close degenerate slivers). Component identity is
-// chirality-free.
 function chooseNext(cur: Sub, outs: Sub[]): Sub {
   let pool = outs.filter(o => o.comp === cur.comp);
   if (!pool.length) pool = outs;
@@ -286,8 +266,6 @@ function buildLoops(pieces: ResolvedShape[], sharp?: boolean): Sub[][] {
   });
   for (let i = 0; i < edges.length; i++) {
     for (let j = i + 1; j < edges.length; j++) {
-      // same-piece arcs still cross when a unified/fitted disc outgrows its
-      // rect (center past the far edge); only line-line pairs can't
       if (edges[i].pi !== edges[j].pi || edges[i].type === 'A' || edges[j].type === 'A') intersectEdges(edges[i], edges[j]);
     }
   }
@@ -296,10 +274,7 @@ function buildLoops(pieces: ResolvedShape[], sharp?: boolean): Sub[][] {
     for (const s of pieces) if (inPiece(s, p, sharp)) return comp[pieces.indexOf(s)];
     return -1;
   };
-  // the same geometric junction can arrive with small fp differences (exact
-  // piece endpoint vs a tangency root) and must become ONE vertex, or
-  // micro-sliver subs strand the loops. Feature geometry is never finer than
-  // ~0.5px, so 1e-4 is safe.
+  // fp-near copies of one geometric junction must collapse to ONE vertex
   const vmap = new Map<string, Vert>();
   const V = (p: Pt): Vert => {
     const cx = Math.round(p.x * 1e4), cy = Math.round(p.y * 1e4);
@@ -326,9 +301,6 @@ function buildLoops(pieces: ResolvedShape[], sharp?: boolean): Sub[][] {
       const [rx, ry] = rightAt(e, tm);
       const [lx, ly] = [-rx, -ry];
       const comp = compAt({ x: pm.x + rx * EPS, y: pm.y + ry * EPS });
-      // a sub with no piece on its right side is inkless on BOTH sides (a
-      // sliver wall left over when a unified disc outgrows its piece) and
-      // must not enter the walk
       if (comp < 0) continue;
       if (unionInk(pieces, { x: pm.x + lx * EPS, y: pm.y + ly * EPS }, sharp)) continue;
       subs.push({
@@ -339,8 +311,7 @@ function buildLoops(pieces: ResolvedShape[], sharp?: boolean): Sub[][] {
       });
     }
   }
-  // coincident pieces can produce identical directed boundary edges —
-  // duplicates would walk and emit twice
+  // coincident pieces can produce identical directed boundary edges
   const seenSub = new Set<string>();
   const uniq: Sub[] = [];
   for (const s of subs) {
@@ -351,14 +322,10 @@ function buildLoops(pieces: ResolvedShape[], sharp?: boolean): Sub[][] {
     seenSub.add(sig);
     uniq.push(s);
   }
-  // stacked pieces can duplicate a boundary span along one line (one piece's
-  // edge continues along another's) — keep one chain, drop fully covered subs
   const along = (s: Sub): [number, number] => {
     const e = s.e as LineEdge;
     return e.axis === 'v' ? [s.v0.y, s.v1.y] : [s.v0.x, s.v1.x];
   };
-  // coincident unified discs duplicate arcs across pieces: within an
-  // identical-circle group keep a longest-non-covered subset
   const arcDropped = new Set<Sub>();
   {
     const groups: { cx: number; cy: number; r: number; subs: Sub[] }[] = [];
@@ -468,9 +435,6 @@ function buildLoops(pieces: ResolvedShape[], sharp?: boolean): Sub[][] {
   return loops;
 }
 
-// stage-2 capping map: sharp-union vertex -> [lenPrev, lenNext]. Stage-2
-// radii must cap against the SHARP segment lengths — cut-loop segments are
-// shortened by stage-1 arcs and would under-round.
 function sharpSegMap(loopsSharp: Sub[][]): Map<string, [number, number]> {
   const map = new Map<string, [number, number]>();
   for (const subs of loopsSharp) {
@@ -497,8 +461,6 @@ function sharpSegMap(loopsSharp: Sub[][]): Map<string, [number, number]> {
 
 type Extent = { dir: [number, number]; len: number };
 
-// stage-1 arc extent index: cut (x,y) into (ix,iy) consumes (ix,0) and
-// (0,iy) along its shape edges, length r
 function extentMap(adds: ResolvedShape[]): Map<string, Extent[]> {
   const map = new Map<string, Extent[]>();
   for (const s of adds) {
@@ -514,8 +476,6 @@ function extentMap(adds: ResolvedShape[]): Map<string, Extent[]> {
 
 type AnalyticLine = { axis: 'v' | 'h'; at: number };
 
-// analytic lines the straight boundary runs lie on (deduped by position so
-// run merging can rely on object identity)
 function straightLines(adds: ResolvedShape[]): AnalyticLine[] {
   const lines: AnalyticLine[] = [];
   const seen = new Map<string, AnalyticLine>();
@@ -549,9 +509,6 @@ type ArcRun = RunBase & { type: 'arc'; cut: Cut };
 type Run = LineRun | ArcRun;
 type RunInfo = { type: 'line'; line: AnalyticLine } | { type: 'arc'; cut: Cut };
 
-// merge one loop's subs into runs: straight runs bound to an exact analytic
-// line, arc runs bound to a stage-1 notch circle, with the exact clockwise
-// sweep accumulated from its sub-arcs (no side ambiguity)
 function loopRuns(subs: Sub[], adds: ResolvedShape[]): Run[] {
   const lines = straightLines(adds);
   const circles = dedupCircles(adds);
@@ -592,10 +549,7 @@ function loopRuns(subs: Sub[], adds: ResolvedShape[]): Run[] {
       }) as Run);
     }
   }
-  // merge across the loop seam (the walk can start mid-run). Line runs merge
-  // only when traversed in the same direction: an out-and-back pair on one
-  // line is real topology (a seam sliver) whose junction vertex caps stage-2
-  // fallback radii.
+  // merge across the loop seam (the walk can start mid-run)
   if (runs.length > 1) {
     const first = runs[0], last = runs[runs.length - 1];
     const s0 = first.subs[0], sl = last.subs[last.subs.length - 1];
@@ -645,8 +599,6 @@ function emitLoopV(runs: Run[], S: number, sharpSegs: Map<string, [number, numbe
     const eP = runs[(k - 1 + m) % m], eN = runs[k];
     const arcP = eP.type === 'arc', arcN = eN.type === 'arc';
     if (arcP !== arcN) {
-      // fitted fillet at an arc-line vertex: tangent to the line run and to
-      // the wall through the vertex perpendicular to the arc's tangent
       const v = vert[k];
       const fitted = vFit && vFit.get(Math.round(v.x) + ',' + Math.round(v.y));
       if (!Number.isFinite(fitted)) continue;
@@ -689,7 +641,6 @@ function emitLoopV(runs: Run[], S: number, sharpSegs: Map<string, [number, numbe
     const pv = P(k - 1), nx = P(k + 1);
     const rawPrev = Math.abs(v.x - pv.x) + Math.abs(v.y - pv.y);
     const rawNext = Math.abs(nx.x - v.x) + Math.abs(nx.y - v.y);
-    // stage-1 arc extents consumed from the far end of the sharp segment
     const capLen = (len: number, dir: [number, number]): number => {
       const farKey = Math.round((v.x + dir[0] * len) * 2) + ':' + Math.round((v.y + dir[1] * len) * 2);
       let rem = len;
@@ -706,9 +657,6 @@ function emitLoopV(runs: Run[], S: number, sharpSegs: Map<string, [number, numbe
     } else {
       r = Math.min(S, rawPrev / 2, rawNext / 2);
     }
-    // the feet must land inside the adjacent cut-loop segments for the path
-    // to stay continuous (jogs on degenerate grids can carry a far-away
-    // sharp key; the local fit wins)
     r = Math.min(r, rawPrev, rawNext);
     const fitted = vFit && vFit.get(Math.round(v.x) + ',' + Math.round(v.y));
     if (Number.isFinite(fitted)) r = fitted as number;
@@ -730,7 +678,6 @@ function emitLoopV(runs: Run[], S: number, sharpSegs: Map<string, [number, numbe
       let to: Pt = endRound
         ? (endRound.arcSide === 'next' ? { x: endRound.pb.x, y: endRound.pb.y } : { x: endRound.pa.x, y: endRound.pa.y })
         : { x: endV.x, y: endV.y };
-      // project onto the line for exactness
       if (e.line.axis === 'v') { from.x = e.line.at; to.x = e.line.at; }
       else { from.y = e.line.at; to.y = e.line.at; }
       d += (k === 0 ? `M${f(from.x)} ${f(from.y)}` : `L${f(from.x)} ${f(from.y)}`);
@@ -777,9 +724,6 @@ function emitLoopV(runs: Run[], S: number, sharpSegs: Map<string, [number, numbe
 
 function unionPath(charSpec: CharSpec, X: Mapper, Y: Mapper, R: Radii): string {
   if (charSpec.subs && charSpec.subs.length) throw new Error('adds-only spec: subs are not supported');
-  // per-setting hand-fitted data from the reference exports: "i.corner"
-  // overrides a piece's disc radius, "i.rect"/"i.corners" reshape a piece,
-  // "v:x,y" pins a stage-2 vertex radius
   const fitAll = charSpec.fit && charSpec.fit[R.S + ',' + R.L];
   const discFit: ShapeFit[] = [];
   const vFit = new Map<string, number>();
@@ -793,11 +737,6 @@ function unionPath(charSpec: CharSpec, X: Mapper, Y: Mapper, R: Radii): string {
     if (k.startsWith('v:')) { vFit.set(k.slice(2), v as number); continue; }
   }
   const adds = charSpec.adds.map((s, i) => resolveShape(s, X, Y, R, discFit[i]));
-  // coincident corners of different pieces are one visual corner: same
-  // position AND same quadrant resolve to the max radius. Per-piece edge
-  // clamps otherwise diverge them on stretched grids, leaving thin white
-  // slivers between the two notch arcs (opposite quadrants at one position
-  // stay independent — those are genuinely different corners).
   const cornerMax = new Map<string, number>();
   for (const p of adds) {
     for (const key of ['tl', 'tr', 'br', 'bl'] as const) {
@@ -829,12 +768,15 @@ function unionPath(charSpec: CharSpec, X: Mapper, Y: Mapper, R: Radii): string {
   return parts.join(' ');
 }
 
-function renderSvg(charSpec: CharSpec, ux: number[], uy: number[], radii: Radii = RADII): string {
+function renderD(charSpec: CharSpec, ux: number[], uy: number[], radii: Radii = RADII): string {
   if (!radii || !Number.isFinite(radii.S) || !Number.isFinite(radii.L)) throw new Error('radii must be {S, L} in px');
-  const X = makeMapper(ux), Y = makeMapper(uy);
+  return unionPath(charSpec, makeMapper(ux), makeMapper(uy), radii);
+}
+
+function renderSvg(charSpec: CharSpec, ux: number[], uy: number[], radii: Radii = RADII): string {
+  const d = renderD(charSpec, ux, uy, radii);
   const W = ux[ux.length - 1], H = uy[uy.length - 1];
-  const d = unionPath(charSpec, X, Y, radii);
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none" xmlns="http://www.w3.org/2000/svg">\n<path d="${d}" fill="black"/>\n</svg>\n`;
 }
 
-export { RADII, renderSvg };
+export { RADII, renderD, renderSvg };

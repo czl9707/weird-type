@@ -1,0 +1,29 @@
+.BrandLink {
+    display: flex;
+}
+
+.PlateWrap {
+    overflow: clip;
+}
+
+.PlateWrap .Plate {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - var(--size-header-height) - 2px);
+}
+
+.PlateWrap .Plate > div {
+    flex: 1;
+    min-height: 0;
+    justify-content: center;
+}
+
+svg.tglyph {
+    display: inline-block;
+    height: 1.05em;
+    width: auto;
+    vertical-align: -0.18em;
+}
+svg.tglyph .ink {
+    fill: rgb(var(--color-primary-foreground));
+}

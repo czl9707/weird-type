@@ -2,22 +2,6 @@
 
 import type { Axes, AxisPair } from './render.ts';
 
-// Skew lattice generator. x and y are two independent signed bend depths in
-// [-1, 1]; the four slider corners are the four squeeze corners tr/tl/br/bl.
-// Each family's compression and its tilt are decoupled onto the two axes:
-// the columns' overall compression tracks x, their top/bottom tilt tracks y;
-// the rows mirror that. The max with the corner-owned strength keeps the
-// four corners reproducing the design cascade exactly:
-//   top edge    max(max(y, 0),  |x|·(1+y)/2)
-//   bottom edge max(max(-y, 0), |x|·(1-y)/2)
-//   right edge  max(max(x, 0),  |y|·(1+x)/2)
-//   left edge   max(max(-x, 0), |y|·(1-x)/2)
-// The cascade's dense point slides the edge with the signed depth, so each
-// knob travels one direction for one direction of animation: dense at the
-// tl/bl end at -1, under the edge middle at 0, at the tr/br end at +1.
-// Weights grow away from the dense point by factor 2 per line, capped at
-// the farthest gap so the single void stays at one end — verified
-// backtrack-free over the full slide.
 function cascadeTable(size: number, m: number): number[] {
     const w: number[] = [];
     for (let j = 0; j < 6; j++) w.push(Math.pow(2, Math.abs(j - m) - 2.5));
@@ -38,7 +22,6 @@ export function buildAxes(size: number, a: number, b: number): Axes {
     const x = clamp(a, -1, 1);
     const y = clamp(b, -1, 1);
     const cell = size / 6;
-    // the shared table per family keeps mirrored corners exact mirrors
     const horizontal = cascadeTable(size, (5 * (x + 1)) / 2);
     const vertical = cascadeTable(size, (5 * (1 - y)) / 2);
     const border = (atEnd: boolean): AxisPair => (atEnd ? [size, size] : [0, 0]);
@@ -64,12 +47,6 @@ export function buildAxes(size: number, a: number, b: number): Axes {
     };
 }
 
-// carve taper: cuts run thick at the squeeze corner and thin at the
-// opposite one — the direction points away from the squeeze corner as a
-// continuous (-x, y) vector, so the thickness flip at every state boundary
-// stays jump-free. Strength is the mean of the two bend depths, 0 when the
-// grid is uniform. Null when nothing is skewed — the renderer then keeps
-// every carve at uniform width.
 export function skewTaper(size: number, a: number, b: number): { dir: [number, number]; strength: number } | null {
     const strength = (Math.abs(a) + Math.abs(b)) / 2;
     if (strength <= 0) return null;

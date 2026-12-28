@@ -1,14 +1,9 @@
-// Obese reactive-grid scene. Renderer- and grid-agnostic: every knob arrives
-// as a parameter, nothing reads CSS.
-import { renderSvg } from "@/type/obese/work/render.ts";
+import { renderD } from "@/type/obese/work/render.ts";
 import { cubicBezier } from "@/scripts/easing.ts";
 import specJson from "@/type/obese/work/spec.json";
 
 const spec = specJson as Record<string, any>;
 
-// Quadratic progression the reactive grid drives: o in [-1, 1] bunches the
-// five cells toward one end of the axis. Poses: qx < 0 left-heavy, qy < 0
-// bottom-heavy (the y flip happens here, in the uy call).
 export function obeseProgression(o: number, total: number, xMax: number): number[] {
     const step = xMax * Math.abs(o);
     let w = [0, 1, 2, 3, 4].map((i) => Math.pow(150 + i * step, 2));
@@ -26,8 +21,6 @@ export function obeseHairD(ux: number[], uy: number[]): string {
         + uy.slice(1, -1).map((y) => `M0 ${y}H600`).join("");
 }
 
-// the home card rests at the left-bottom pose — the engine's scripted pass
-// starts and ends here
 export const OBESE_CARD_REST = { qx: -1, qy: -1, xMax: 30 };
 
 export interface ObeseCell {
@@ -51,7 +44,7 @@ export interface ObeseScene {
 
 export function createObeseScene(root: HTMLElement, opts: {
     xMax: number;
-    leg?: number; // seconds per segment of the scripted round
+    leg?: number;
 }): ObeseScene {
     const xMax = opts.xMax;
     const leg = opts.leg ?? 0.35;
@@ -64,7 +57,7 @@ export function createObeseScene(root: HTMLElement, opts: {
         if (!v) {
             const ux = obeseProgression(qx, 600, xMax), uy = obeseProgression(-qy, 900, xMax);
             v = {
-                ds: cells.map((c) => renderSvg(spec.chars[c.ch], ux, uy).match(/ d="([^"]+)"/)![1]),
+                ds: cells.map((c) => renderD(spec.chars[c.ch], ux, uy)),
                 h: obeseHairD(ux, uy),
             };
             cache.set(key, v);
@@ -77,7 +70,6 @@ export function createObeseScene(root: HTMLElement, opts: {
     let raf = 0;
     let t0 = 0;
     let playing = false;
-    // the catalogue hover's curve — fast attack, long settle, 350ms per step
     const ease = cubicBezier(0.2, 0.8, 0.2, 1);
     function tick(now: number) {
         const t = Math.max(0, (now - t0) / 1000);
@@ -108,9 +100,6 @@ export function createObeseScene(root: HTMLElement, opts: {
     };
 }
 
-// cursor deflection: the pointer offset sets the pose, quantized to a
-// 1/step grid with hysteresis — without it, cursor wiggle near a clamp edge
-// flips the grid between adjacent steps and the plate visibly flickers
 export function bindObeseCursor(scene: ObeseScene, plate: HTMLElement): void {
     const STEP = 48;
     const HYST = 0.7 / STEP;

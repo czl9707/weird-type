@@ -1,20 +1,16 @@
-// Glyph-wall layout shared by the type playgrounds: cells on real gap tracks
-// (0.6rem, same as the plates). Every gap reads as two full-span rules, built
-// as i.WallRule elements the host CSS styles as i.RuleV / i.RuleH.
+export const WALL_GAP_REM = 0.6;
 export interface WallOptions {
     split: HTMLElement;
     glyphs: HTMLElement;
     cells: HTMLElement[];
     cellPx: number;
     panelMinRem: number;
-    // must match the caller's --smaller-than-sm breakpoint, where the panel
-    // stacks above the preview and stops taking a fixed slice
     vertical: MediaQueryList;
 }
 
 export function layoutGlyphWall(o: WallOptions): void {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const gap = rem * 0.6;
+    const gap = rem * WALL_GAP_REM;
     const available = Math.max(
         o.cellPx,
         o.vertical.matches ? o.split.clientWidth : o.split.clientWidth - o.panelMinRem * rem,
@@ -22,8 +18,6 @@ export function layoutGlyphWall(o: WallOptions): void {
     const cell = Math.min(o.cellPx, available);
     const cols = Math.max(1, Math.floor((available + gap) / (cell + gap)));
     const rows = Math.ceil(o.cells.length / cols);
-    // pads sit a gap track off each wall edge, hence (cols + 1) gaps in the
-    // budget
     const pad = o.vertical.matches
         ? Math.max(0, (o.split.clientWidth - (cols * cell + (cols + 1) * gap)) / 2)
         : 0;
@@ -32,10 +26,9 @@ export function layoutGlyphWall(o: WallOptions): void {
         tracks.unshift(`${pad}px`);
         tracks.push(`${pad}px`);
     }
-    // joined explicitly — repeat(0, ...) is invalid CSS
-    o.glyphs.style.gridTemplateColumns = tracks.join(" 0.6rem ");
-    o.glyphs.style.gridTemplateRows = Array(rows).fill("auto").join(" 0.6rem ");
-    // with pads, tracks 1 / -1 are the pads; cells start at track 3
+    const gapTrack = `${WALL_GAP_REM}rem`;
+    o.glyphs.style.gridTemplateColumns = tracks.join(` ${gapTrack} `);
+    o.glyphs.style.gridTemplateRows = Array(rows).fill("auto").join(` ${gapTrack} `);
     const colBase = pad > 0 ? 3 : 1;
     o.cells.forEach((c, i) => {
         c.style.gridRow = String(2 * Math.floor(i / cols) + 1);
@@ -43,8 +36,6 @@ export function layoutGlyphWall(o: WallOptions): void {
     });
     for (const r of o.glyphs.querySelectorAll("i.WallRule")) r.remove();
     if (pad > 0) {
-        // flank gaps get both rules too: their right-side rules are the first
-        // cell track and the right pad track
         for (const col of [2, 3, 2 * cols + 2, 2 * cols + 3]) {
             o.glyphs.appendChild(wallRule("RuleV", "1 / -1", String(col)));
         }

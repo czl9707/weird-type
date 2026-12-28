@@ -1,6 +1,4 @@
 ---
-// Presentational only: section scripts bind the state logic through the
-// data-k / data-out / data-preset attributes.
 import Typography from "./Typography.astro";
 
 interface Field {
@@ -43,6 +41,17 @@ const { fields, switches } = Astro.props as { fields: Field[]; switches: Switch[
         </label>
     ))}
 </div>
+
+<script>
+    function paintFill(input: HTMLInputElement) {
+        const pct = ((Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min))) * 100;
+        input.style.setProperty("--fill", pct + "%");
+    }
+    for (const input of document.querySelectorAll<HTMLInputElement>(".SpecimenField input[type='range']")) {
+        paintFill(input);
+        input.addEventListener("input", () => paintFill(input));
+    }
+</script>
 
 <style>
     .SpecimenRow {
@@ -107,9 +116,6 @@ const { fields, switches } = Astro.props as { fields: Field[]; switches: Switch[
     }
     .SpecimenFieldHead output { font-variant-numeric: tabular-nums; }
 
-    /* slider ported from fontshare's playground: hairline track with a solid
-       fill up to the thumb (--fill set by the section script); webkit uses a
-       hollow square thumb that fills solid on hover, firefox a small solid one */
     input[type="range"] {
         --fill: 0%;
         appearance: none;
@@ -121,7 +127,7 @@ const { fields, switches } = Astro.props as { fields: Field[]; switches: Switch[
     }
     input[type="range"]::-webkit-slider-runnable-track {
         height: 1px;
-        background: linear-gradient(to right, rgb(var(--color-primary-foreground)) var(--fill), rgb(var(--color-primary-foreground) / .5) var(--fill));
+        background: linear-gradient(to right, rgb(var(--color-primary-foreground)) var(--fill), rgb(var(--color-primary-foreground) / .25) var(--fill));
     }
     input[type="range"]::-webkit-slider-thumb {
         appearance: none;

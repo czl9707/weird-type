@@ -9,16 +9,12 @@ import Catalog from "./Catalog.astro";
 
 <style is:global>
     .HeroStage {
-        /* one header band above; the stage fills the rest of the first screen */
-        --head: calc(var(--size-header-height) * 0.6 + 1px);
+        --head: calc(var(--size-header-height) + 1px);
         height: calc(100svh - var(--head));
-        /* redeclare the border tokens: declared at body they substitute with
-           the page's ink, so a stage-local palette flip could never reach them */
+        /* redeclared: a stage-local palette flip cannot reach body-level declarations */
         --border: 1px solid rgb(var(--color-primary-foreground) / 0.5);
         --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.25);
-        border-bottom: var(--border);
         overflow: hidden;
-        /* the dotted field paints under the catalog content */
         position: relative;
         isolation: isolate;
         --hero-dot-o: 0.1;

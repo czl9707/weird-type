@@ -18,6 +18,12 @@ export function skewGlyph(ch: string, style: SkewGlyphStyle = {}): string {
     return glyphD(spec.chars[ch], { size, axes: buildAxes(size, a, b) }, { skewA: 1, skewB: 1, radiusSize, carveWidth, radiusMode, taper: skewTaper(size, a, b) ?? undefined });
 }
 
-// small accent glyphs (brand, phrase cards) read better with the wide carve
-// and arc radius than the plate's rest pose
 export const ACCENT_STYLE: SkewGlyphStyle = { radiusMode: "arc", radiusSize: 1, carveWidth: 30 };
+
+export type SkewFieldKey = "skewA" | "skewB" | "radiusSize" | "carveWidth";
+
+export function skewFieldOut(k: SkewFieldKey, v: number): string {
+    if (k === "radiusSize") return (v / 100).toFixed(2);
+    if (k === "carveWidth") return v + "px";
+    return (v > 0 ? "+" : "") + v + "%";
+}

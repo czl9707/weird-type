@@ -41,7 +41,6 @@ export function createSkewScene(plate: HTMLElement, opts: { radiusMode?: RadiusM
     let raf = 0;
     let t0 = 0;
     let playing = false;
-    // the catalogue hover's curve — fast attack, long settle, 350ms per step
     const ease = cubicBezier(0.2, 0.8, 0.2, 1);
     function tick(now: number) {
         const t = Math.max(0, (now - t0) / 1000);
@@ -72,11 +71,6 @@ export function createSkewScene(plate: HTMLElement, opts: { radiusMode?: RadiusM
     };
 }
 
-// cursor drives both signed strengths from the plate center: right/left of
-// center bends the horizontal axis, above/below the vertical one, so every
-// corner and every edge-middle pose is reachable. Poses are quantized to a
-// 1/step grid with hysteresis — without it, cursor wiggle near a step
-// boundary flips the lattice between adjacent steps and the plate flickers.
 export function bindSkewCursor(scene: SkewScene, plate: HTMLElement, rest = { a: 1, b: 1 }): void {
     const STEP = 48;
     const HYST = 0.7 / STEP;

@@ -1,23 +1,5 @@
 'use strict';
 
-// Tangent-arc renderer for the sloppy type.
-//
-// Spec model: char = [loop, ...], loop = [{ col, row, dir }, ...] — closed
-// node loops on a lattice of circles. Consecutive nodes join by the exact
-// bitangent line under their wrap directions; each node carries its circular
-// arc from the incoming tangent point to the outgoing one. A loop drawn
-// inside another subtracts: the loops render as ONE path with
-// fill-rule="evenodd", so containment alone punches the hole. (Compositing
-// several antialiased shapes multiplies coverages at shared edges and
-// produces gray ghost hairlines at fractional display scales.)
-//
-// Grid: boundary arrays xs/ys (strictly increasing, edge to edge) define
-// cells, one circle per cell at its center, r = factor × min(cell w, h).
-// The rules to draw are the interior cell boundaries, never the
-// circle-center axes. Emphasis is enlarge-only, weighted by relative cell
-// size (u = m / mMax) — nothing ever drops below its base radius. The
-// boundary progression follows the obese quadratic.
-
 type Dir = 'CW' | 'CCW';
 type SloppyNode = { col: number; row: number; dir: Dir };
 type SloppyCharSpec = SloppyNode[][];
@@ -26,21 +8,14 @@ type Circle = { col: number; row: number; key: string; x: number; y: number; r: 
 const TWO_PI = Math.PI * 2;
 const EPS = 1e-6;
 
-// overlap-safe scale ceiling: two adjacent circles at R_MAX sum to 0.96 ×
-// their point spacing, and 0.48 < 0.5 keeps every circle inside its cell,
-// leaving a margin at every factor/emphasis setting
 export const R_MAX = 0.48;
 
-// obese quadratic constants
 const N0 = 150;
 const X_MAX = 40;
 export const CHAR_ROWS = 4;
 
 type Pt = { x: number; y: number };
 
-// exact bitangent of two circles under wrap dirs s = ±1 (CW = 1): the line
-// touching both circles so a path wrapping c1 CW / c2 CCW stays on-in /
-// on-out. Valid iff |r2·s2 − r1·s1| < d; at contact it degenerates.
 function computeBitangent(c1: Circle, dir1: Dir, c2: Circle, dir2: Dir) {
   const dx = c2.x - c1.x;
   const dy = c2.y - c1.y;
@@ -79,7 +54,6 @@ function getCircleAt(circles: Circle[], col: number, row: number): Circle | null
 function compileClosedLoop(nodes: SloppyNode[], circles: Circle[]) {
   if (!nodes || nodes.length < 2) return { valid: false, d: '', arcs: [] as unknown[] };
 
-  // a loop that visits one circle twice is the circle itself
   if (nodes.length === 2 && nodes[0].col === nodes[1].col && nodes[0].row === nodes[1].row) {
     const c = getCircleAt(circles, nodes[0].col, nodes[0].row);
     if (!c) return { valid: false, d: '', arcs: [] as unknown[] };
@@ -170,7 +144,6 @@ export function compileChar(charSpec: SloppyCharSpec, circles: Circle[]): { vali
   return { valid: true, ds };
 }
 
-// char col extent: highest node col + 1 (M/W span 5, most 4)
 export function extentOf(charSpec: SloppyCharSpec): number {
   let maxCol = 0;
   for (const nodes of charSpec) for (const n of nodes) if (n.col > maxCol) maxCol = n.col;
@@ -185,10 +158,6 @@ function checkBoundaries(lines: number[], name: string): void {
   }
 }
 
-// warped grid boundaries [0..total] for `cols` cells: quadratic weights
-// (N + i·step)² normalized to total; |off| sets the step (0 = uniform), and
-// off > 0 reverses the weights so the fattest cells land on the side away
-// from the cursor. Returns cols + 1 boundaries spanning [0, total].
 export function makeLattice(cols: number, off: number, warp: number, total: number): number[] {
   if (!Number.isInteger(cols) || cols < 1) throw new Error('lattice cols: need >= 1');
   if (!Number.isFinite(off) || off < -1 || off > 1) throw new Error('lattice offset out of [-1, 1]: ' + off);
@@ -203,9 +172,6 @@ export function makeLattice(cols: number, off: number, warp: number, total: numb
   return b;
 }
 
-// one circle per grid cell: r = factor × min(cell width, cell height),
-// emphasis enlarging toward R_MAX weighted by relative cell size (enlarge
-// only — the scale never drops below the base factor)
 export function makeLatticeCircles(xs: number[], ys: number[], factor: number, emphasis: number): Circle[] {
   checkBoundaries(xs, 'xs');
   checkBoundaries(ys, 'ys');

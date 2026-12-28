@@ -8,10 +8,12 @@ const cards = [
     { id: "sloppy", href: "/type/sloppy", Card: SloppyPlateCard },
     { id: "skew", href: "/type/skew", Card: SkewPlateCard },
 ];
+
+if (cards.length % 2 === 0) throw new Error("PlatesGrid expects an odd card count; the last-row rule drop assumes a single-card final row");
 ---
 
 <div class="Grid">
-    {cards.map(({ id, href, Card }) => <Card href={href} data-tf-row={id} />)}
+    {cards.map(({ href, Card }) => <Card href={href} />)}
 </div>
 
 <style is:global>
@@ -20,9 +22,9 @@ const cards = [
         display: grid;
         grid-template-columns: 1fr 1fr;
     }
-    /* the column separator rides the left card of each row; each card owns
-       its bottom rule, so no extra grid rule at the collection's end */
     .Grid .Plate:nth-child(odd) { border-right: var(--border); }
+    /* :last-of-type, not :last-child — astro hoists card script tags as trailing siblings */
+    .Grid .Plate:last-of-type { border-bottom: none; }
     .Plate {
         position: relative;
         display: flex;
@@ -33,8 +35,7 @@ const cards = [
         padding: 1.5rem 2rem;
         border-bottom: var(--border);
         overflow: hidden;
-        /* redeclare the border tokens here: declared at body they substitute
-           with the page's ink, so the local palette flip never reached them */
+        /* redeclared: the hover palette flip cannot reach body-level declarations */
         --border: 1px solid rgb(var(--color-primary-foreground) / 0.5);
         --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.25);
     }
@@ -42,9 +43,6 @@ const cards = [
         --border: 1px solid rgb(var(--color-primary-foreground) / 0.75);
         --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.5);
     }
-    /* hover flips the card's palette; children re-resolve from the two
-       tokens, so bg, ink, strokes, rules and dots travel together —
-       independent of the shape animations */
     .Plate {
         background-color: rgb(var(--color-primary-background));
         transition: background-color var(--transition-short) var(--ease-out-soft);
