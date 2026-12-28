@@ -1,12 +1,9 @@
-// owns the SpecimenPanel contract (data-k / data-out / data-preset / "hl")
-// and the glyph-wall layout for all three type playgrounds
 import { layoutGlyphWall } from "./glyph-wall.ts";
 import { RAIL_MIN_REM, SM_QUERY } from "./specimen-rail.ts";
 
 export interface PlaygroundOptions<S extends Record<string, number | boolean>> {
     root: HTMLElement;
     glyphs: HTMLElement;
-    // required unless the type lays its own wall out via relayout
     cells?: HTMLElement[];
     cellPx?: number;
     fields: readonly string[];
@@ -14,12 +11,8 @@ export interface PlaygroundOptions<S extends Record<string, number | boolean>> {
     formatOut: (key: string, value: number) => string;
     initial: S;
     render: (state: S) => void;
-    // beyond the built-in "hl" hairline toggle; mutating state is enough
     switches?: Record<string, (checked: boolean, state: S) => void>;
-    // custom wall: called on resize/breakpoint change and once before the
-    // initial render
     relayout?: () => void;
-    // walls measured in absolute px also need window resizes
     observeWindow?: boolean;
 }
 
@@ -49,7 +42,6 @@ export function bindSpecimenPlayground<S extends Record<string, number | boolean
                 vertical,
             });
         }
-        // re-layout drops static drawing on custom walls; render redraws it
         repaint();
     }
     new ResizeObserver(relayout).observe(split);
@@ -83,8 +75,7 @@ export function bindSpecimenPlayground<S extends Record<string, number | boolean
         });
     }
 
-    // preset clicks move values programmatically, which fires no event; the
-    // dispatched one repaints the panel's slider fill through its own listener
+    // preset clicks move values programmatically, which fires no event
     function syncInputs() {
         for (const k of o.fields) {
             const input = o.root.querySelector<HTMLInputElement>(`input[type="range"][data-k="${k}"]`);

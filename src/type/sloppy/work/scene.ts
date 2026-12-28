@@ -1,21 +1,15 @@
-// spawnAt(x, y) takes sheet pixel coordinates; resize re-layouts the sheet.
 import { makeLattice, makeLatticeCircles, compileChar, CHAR_ROWS, R_MAX } from "./render.ts";
 import specJson from "./spec.json";
 
 const spec = specJson as Record<string, any>;
 
-// the rest state sits at the R_MAX ceiling; passing waves shrink each circle
-// toward this floor
 export const WAVE_MIN = 0.2;
 
 export interface SloppyBox {
     ch: string;
     cols: number;
     el: SVGPathElement;
-    // the svg carrying el; boxes may share one svg (a text-run mark)
     svg: SVGSVGElement;
-    // the glyph's lattice origin inside svg, in unit coords (0 when each
-    // glyph has its own svg)
     unitX?: number;
     unitY?: number;
 }
@@ -38,11 +32,10 @@ export function sloppyBoxes(root: HTMLElement): SloppyBox[] {
     });
 }
 
-// scene bound to a SloppyPlate root
 export function createSloppyScene(root: HTMLElement, opts: {
-    speed: number;   // wave front, px/s
-    decay: number;   // amplitude falloff, 1/s
-    life: number;    // s before a ripple is cut off
+    speed: number;
+    decay: number;
+    life: number;
     maxRipples?: number;
     decorate?(g: SVGGElement, geo: { pitch: number; origin: { x: number; y: number }; width: number; height: number }): void;
 }): SloppyRippleScene {
@@ -62,12 +55,11 @@ export function createSloppyScene(root: HTMLElement, opts: {
 function createRippleScene(opts: {
     sheet: SVGSVGElement;
     boxes: SloppyBox[];
-    geometry(): number; // lattice pitch in px
-    // sheet decoration drawn under the circles; receives the resolved lattice geometry
+    geometry(): number;
     decorate?(g: SVGGElement, geo: { pitch: number; origin: { x: number; y: number }; width: number; height: number }): void;
-    speed: number;   // wave front, px/s
-    decay: number;   // amplitude falloff, 1/s
-    life: number;    // s before a ripple is cut off
+    speed: number;
+    decay: number;
+    life: number;
     maxRipples?: number;
 }): SloppyRippleScene {
     const NS = "http://www.w3.org/2000/svg";
@@ -84,8 +76,6 @@ function createRippleScene(opts: {
         const sr = sheet.getBoundingClientRect();
         pitch = opts.geometry();
         sheet.setAttribute("viewBox", `0 0 ${sr.width} ${sr.height}`);
-        // the sheet's lattice origin is the first glyph box's top-left, so
-        // the sheet's rules and circles line up exactly with the glyphs
         const b0 = opts.boxes[0]?.svg.getBoundingClientRect();
         origin = b0 ? { x: b0.left - sr.left, y: b0.top - sr.top } : { x: 0, y: 0 };
         boxPos = opts.boxes.map((b) => {
@@ -96,9 +86,6 @@ function createRippleScene(opts: {
 
         const g = document.createElementNS(NS, "g");
         if (opts.decorate) opts.decorate(g, { pitch, origin, width: sr.width, height: sr.height });
-        // circles kept while they intersect the sheet at all (center within
-        // one radius past the edge), so cells clipped by the frame keep their
-        // circles and the grid reads as continuing past the crop
         bgPos = []; bgEls = [];
         const kx0 = Math.ceil(-origin.x / pitch - 1e-6), kx1 = Math.floor((sr.width - origin.x) / pitch + 1e-6);
         const ky0 = Math.ceil(-origin.y / pitch - 1e-6), ky1 = Math.floor((sr.height - origin.y) / pitch + 1e-6);
@@ -137,9 +124,6 @@ function createRippleScene(opts: {
         }
         cs.forEach((c, i) => bgEls[i].setAttribute("r", String(c.r)));
 
-        // glyph ink: the same ripple field in each box's unit lattice, so
-        // the compiled paths stay resolution-independent (smaller sums only
-        // loosen the bitangent bound — every adjacent pair stays valid)
         const uSpeed = opts.speed / pitch;
         const uAmp = R_MAX - WAVE_MIN;
         const uBand = 0.5;

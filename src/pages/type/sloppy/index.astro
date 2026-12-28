@@ -79,18 +79,14 @@ const EDGE_CELLS = 20;
 </Layout>
 
 <script>
-    // the plate locks its load-time track widths, so a smaller screen crops
-    // the sheet instead of shrinking the type
     import { createSloppyScene } from "@/type/sloppy/work/scene.ts";
     import { CHAR_ROWS } from "@/type/sloppy/work/render.ts";
 
-    const SPEED = 280;   // px/s
-    const DECAY = 1.1;   // 1/s
-    const LIFE = 4;      // s: exp(-DECAY·LIFE) < 0.02 — safe to cut off
-    const SWELL_DIST = 130;  // px of cursor travel per spawn
-    const SWELL_EVERY = 0.22; // s min between spawns: a fast sweep crosses
-    // SWELL_DIST several times per frame, so distance alone burst-spawns and
-    // evicts in-flight ripples (each spawn drops the oldest, visible mid-flight)
+    const SPEED = 280;
+    const DECAY = 1.1;
+    const LIFE = 4;
+    const SWELL_DIST = 130;
+    const SWELL_EVERY = 0.22;
     const TRACKS = 24;
     const NS = "http://www.w3.org/2000/svg";
 
@@ -144,9 +140,6 @@ const EDGE_CELLS = 20;
 
 <style>
     .Plate {
-        /* one cell of the old sheet: 24 char cells + 2 gaps + 2 × 3.5fr
-           margins filled the container, so a cell was (container - 1.2rem)/31.
-           the type keeps that exact size; the margins become pattern cells */
         --sloppy-cell: calc((min(100%, var(--size-container)) - 1.2rem) / 31);
     }
 </style>

@@ -96,8 +96,6 @@ const SWITCHES = [
     .GlyphPlaygroundGlyphs :global(i.RuleH) { height: 0; border-top: var(--border-secondary); }
     .GlyphPlaygroundGlyphs :global(i.RuleV), .GlyphPlaygroundGlyphs :global(i.RuleH) { pointer-events: none; }
 
-    /* aspect-ratio + absolute svg: without it the svg's 300x450 intrinsic size
-       feeds the auto-row sizing and every row inflates to 450px */
     .GlyphPlaygroundCell {
         position: relative;
         aspect-ratio: 600 / 900;

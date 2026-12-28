@@ -33,9 +33,6 @@ const FACES = [
 </section>
 
 <script>
-    // hover mechanics + timing constants from venice.inc's hero; the hovered
-    // line's negative margin-right pays back the mark's expansion so the
-    // line never rewraps
     const cat = document.querySelector<HTMLElement>("[data-cat]")!;
     const list = cat.querySelector<HTMLElement>("[data-cat-list]")!;
     let active: HTMLElement | null = null;
@@ -167,7 +164,6 @@ const FACES = [
         position: absolute;
         inset: 0;
         overflow: hidden;
-        /* inset matches the per-type plates */
         padding: 0.25rem;
         opacity: 0;
         transform: translateY(8px) rotate(-5deg);

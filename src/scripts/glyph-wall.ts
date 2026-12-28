@@ -1,6 +1,3 @@
-// Glyph-wall layout shared by the type playgrounds: every gap reads as two
-// full-span rules, built as i.WallRule elements the host CSS styles as
-// i.RuleV / i.RuleH.
 export const WALL_GAP_REM = 0.6;
 export interface WallOptions {
     split: HTMLElement;
@@ -21,7 +18,6 @@ export function layoutGlyphWall(o: WallOptions): void {
     const cell = Math.min(o.cellPx, available);
     const cols = Math.max(1, Math.floor((available + gap) / (cell + gap)));
     const rows = Math.ceil(o.cells.length / cols);
-    // pads sit a gap track off each wall edge, hence (cols + 1) gaps
     const pad = o.vertical.matches
         ? Math.max(0, (o.split.clientWidth - (cols * cell + (cols + 1) * gap)) / 2)
         : 0;

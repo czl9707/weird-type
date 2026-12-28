@@ -4,8 +4,6 @@ import specJson from "@/type/sloppy/work/spec.json";
 
 const spec = specJson as Record<string, any>;
 
-// the O at the warped favicon pose — one source for the favicon endpoint and
-// the home hero mark
 export function sloppyMarkSvg(): string {
     return `<svg class="MarkSvg" viewBox="0 0 ${extentOf(spec["O"])} ${CHAR_ROWS}"><path d="${sloppyFaviconD("O")}" fill-rule="evenodd"/></svg>`;
 }

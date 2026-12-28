@@ -1,12 +1,7 @@
 ---
-// The hero plate and the home card's wordmark band render through this one
-// component, so markup, SSR rest state and the sheet can't drift.
 import { sloppyCharSvg } from "../work/ssr.ts";
 
 interface Props {
-    // glyph rows laid sequentially: cell ci of row ri sits at grid row
-    // rowStart + ri, starting at grid column colStart + c0 and spanning its
-    // cols tracks. ch "" places a vacant spacer cell (no svg).
     rows: { ch: string; cols: number }[][];
     columns: string;
     rowTracks: string;

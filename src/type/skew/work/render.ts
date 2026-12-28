@@ -2,14 +2,6 @@
 
 import ClipperLib from 'clipper-lib';
 
-// Skew renderer: each char is a full plate minus subtract regions, carving
-// strokes and radius corners. Both the uniform grid and the skew grid are two
-// families of straight axis lines (7 each); a char references lattice nodes by
-// axis index, so the same spec renders on any axis configuration. Every cut
-// carries figma stroke semantics: its polygon plus square-cap buffers of half
-// the carve width around each edge. Output is ONE path from a single boolean
-// difference, never stacked shapes.
-
 export type AxisPair = [number, number];
 export type Axes = { a: AxisPair[]; b: AxisPair[] };
 export type GridSpec = { size: number; axes: Axes };
@@ -25,8 +17,6 @@ export type RenderParams = {
     radiusMode: RadiusMode;
     skewA: number;
     skewB: number;
-    // optional carve taper: carve width scales linearly along each carve from
-    // thin at the skew corner to thick at the opposite corner
     taper?: Taper;
 };
 
@@ -39,8 +29,6 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 
 function lerp(a: number, b: number, t: number): number { return a + (b - a) * t; }
 
-// interior axis line k endpoints pull toward the uniform position 80k as the
-// skew factor goes to 0; border lines never move
 function resolvedAxes(grid: GridSpec, skewA: number, skewB: number): { a: [Pt, Pt][]; b: [Pt, Pt][] } {
     const S = grid.size;
     const cell = S / 6;
@@ -105,12 +93,6 @@ function segBuffer(a: Pt, b: Pt, half: number): number[][][] {
     return [[quad.map(p => [p.x, p.y])]];
 }
 
-// trapezoid stroke for a tapered carve: width scales linearly along the
-// taper direction (pointing at the squeeze corner) from thin near the corner
-// to thick at the opposite side. t = projection of the point onto the
-// direction, normalized by the half plate diagonal, so t = −1 at the squeeze
-// corner (width factor 1 − strength, zero only at full strength where the
-// carve meets the corner) and +1 at the opposite corner (factor 1 + strength).
 function taperedCut(a: Pt, b: Pt, half: number, taper: Taper, S: number): number[][][] {
     const c = S / 2;
     const R = (S * Math.SQRT2) / 2;
@@ -134,8 +116,6 @@ function taperedCut(a: Pt, b: Pt, half: number, taper: Taper, S: number): number
 
 const ARC_STEPS = 14;
 
-// how far the ray P->A can travel before leaving the plate box, as a multiple
-// of the P->A edge length (border clamp for radius legs)
 function edgeClamp(P: Pt, A: Pt, S: number): number {
     const dx = A.x - P.x, dy = A.y - P.y;
     let t = Infinity;
@@ -155,19 +135,10 @@ function radiusRegion(nodes: Pt[][], token: RadiusToken, params: RenderParams, S
     const B = nodes[k][m + dy];
     const lenA = Math.hypot(A.x - P.x, A.y - P.y);
     const lenB = Math.hypot(B.x - P.x, B.y - P.y);
-    // radius size is in grid cells: 1 = one full edge; the border clamps
     const legs = Math.min(params.radiusSize, edgeClamp(P, A, S), edgeClamp(P, B, S));
     const A2 = { x: P.x + (A.x - P.x) * legs, y: P.y + (A.y - P.y) * legs };
     const B2 = { x: P.x + (B.x - P.x) * legs, y: P.y + (B.y - P.y) * legs };
     if (params.radiusMode === 'chamfer') return [P, A2, B2];
-    // css-style elliptical corner in oblique coordinates: tangent to edge A at
-    // tA = legs·lenA and edge B at tB = legs·lenB, so each side keeps its own
-    // edge length (node language) at any skew; equal edges reduce it to the
-    // circular fillet r = t. Border-radius semantics: the tangent point stops
-    // at the adjacent node — a tangent pushed past the node grazes the
-    // neighboring region's axis-line edges and leaves uncovered ink needles
-    // (visible ~10px spike at legs as low as 1.05), so arc sizes beyond one
-    // cell hold at the cell
     const arcLegs = Math.min(legs, 1);
     const tA = arcLegs * lenA;
     const tB = arcLegs * lenB;
@@ -204,11 +175,7 @@ export function charCuts(spec: CharSpec, nodes: Pt[][], params: RenderParams, S:
         }
     }
     for (const token of spec.radii || []) {
-        // radius is fill-only: plain polygon, never stroked
         const region = radiusRegion(nodes, token, params, S);
-        // extreme skew extrapolation can make a cell's edges parallel or a
-        // leg collapse: that lattice state has no corner region, so the
-        // token drops out through the finite check
         if (finite(region)) parts.push([polyRing(region).map(p => [p.x, p.y])]);
     }
     return parts.filter(p => p.length);
@@ -216,11 +183,8 @@ export function charCuts(spec: CharSpec, nodes: Pt[][], params: RenderParams, S:
 
 function f(v: number): string { return String(Math.round(v * 100) / 100); }
 
-// the sweep must absorb collinear overlaps this construction produces by
-// design: jointed radius pairs share their tangent edge, radius legs lie on
-// axis lines that subtract edges also follow, and tangent arc endpoints are
-// zero-angle cusps. clipper-lib runs its sweep on an integer grid and
-// resolves all of these; polygon-clipping returned hairpin detours there.
+// clipper-lib over polygon-clipping: polygon-clipping hairpins on the
+// collinear overlaps this construction produces
 const SCALE = 1000;
 
 function scaleUp(poly: number[][][]): { X: number; Y: number }[] {
@@ -228,11 +192,6 @@ function scaleUp(poly: number[][][]): { X: number; Y: number }[] {
 }
 
 function booleanDifference(plate: number[][][], cuts: number[][][]): number[][][][] {
-    // subtracting all cuts in one Execute folds the output ring wherever cut
-    // boundaries cross near an exactly-collinear run (a radius edge lying on
-    // the axis line a carve strip straddles): the sweep attaches an extra ink
-    // wedge to the boundary. Cutting sequentially, one clip path per Execute,
-    // keeps every step simple and produces the true boundary.
     let acc: { X: number; Y: number }[][] = scaleUp([plate[0]]);
     for (const poly of cuts) {
         for (const ring of scaleUp(poly)) {
@@ -245,9 +204,6 @@ function booleanDifference(plate: number[][][], cuts: number[][][]): number[][][
             acc = [...solution];
         }
     }
-    // a clipper Paths solution is a flat ring list: outers and holes as
-    // siblings, hole winding opposite the outer, which one SVG path with the
-    // default nonzero fill rule renders correctly
     return [acc.map(ring => ring.map(p => [p.X / SCALE, p.Y / SCALE]))];
 }
 
@@ -255,11 +211,6 @@ function ringPath(ring: number[][]): string {
     return 'M' + ring.map(p => `${f(p[0])} ${f(p[1])}`).join('L') + 'Z';
 }
 
-// radius corner regions routinely share an exact edge with a neighboring cut
-// (jointed pairs share their tangent edge; a radius leg can lie on a subtract
-// edge along the same axis line). On those collinear overlaps the clipper
-// returns a hairpin detour instead of the chord; its length grows with the
-// radius, so strip every ~180° vertex until the boundary is clean.
 const HAIRCOS = -0.99;
 const SPIKE_HEIGHT = 0.75;
 const SPIKE_RATIO = 0.02;
@@ -267,9 +218,6 @@ const SPIKE_RATIO = 0.02;
 function cleanRing(ring: number[][]): number[][] {
     const pts = [...ring];
     for (;;) {
-        // clipper residue on cut-boundary crossings can double back through the
-        // same vertex: drop consecutive duplicates, then hairpin vertices
-        // (including zero-length chords, where the thinness test is degenerate)
         const n = pts.length;
         let drop = -1;
         for (let i = 0; i < n; i++) {
@@ -288,8 +236,6 @@ function cleanRing(ring: number[][]): number[][] {
                 const chord = Math.hypot(c[0] - a[0], c[1] - a[1]);
                 const cross = abx * bcy - aby * bcx;
                 const height = chord < 1e-9 ? 0 : Math.abs(cross) / chord;
-                // collinear-overlap detours are hairline relative to their length;
-                // a genuine sharp corner (e.g. crossing carves) is proportionally tall
                 const thin = height < Math.max(SPIKE_HEIGHT, SPIKE_RATIO * Math.max(l1, l2));
                 if (l1 > 0 && l2 > 0 && thin && (abx * bcx + aby * bcy) / (l1 * l2) < HAIRCOS) {
                     drop = i;
@@ -314,7 +260,6 @@ function multiPolyPath(multi: number[][][][]): string {
     return multi.map(poly => poly.map(ringPath).join('')).join(' ');
 }
 
-// path data for one char on one grid; empty when the char cuts everything away
 export function glyphD(spec: CharSpec, grid: GridSpec, params: Partial<RenderParams> = {}): string {
     const p = { ...DEFAULTS, ...params };
     const nodes = buildNodes(grid, p.skewA, p.skewB);
@@ -327,7 +272,6 @@ export function glyphD(spec: CharSpec, grid: GridSpec, params: Partial<RenderPar
     return multiPolyPath(cleanSpikes(out));
 }
 
-// hairline overlay: the resolved axis lines themselves
 export function gridD(grid: GridSpec, skewA: number, skewB: number): string {
     const { a, b } = resolvedAxes(grid, skewA, skewB);
     const seg = (l: [Pt, Pt]) => `M${f(l[0].x)} ${f(l[0].y)}L${f(l[1].x)} ${f(l[1].y)}`;

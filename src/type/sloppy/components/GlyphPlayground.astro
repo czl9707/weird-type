@@ -8,7 +8,7 @@ import SpecimenPanel from "@/components/ui/SpecimenPanel.astro";
 
 const ORDER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const CELLS = ORDER.split("");
-const BOX_COLS = 5; // cap for the per-cell knob element pool (widest extent)
+const BOX_COLS = 5;
 const FIELDS = [
     { k: "col", label: "Col Density", min: -100, max: 100, step: 1, value: 0, out: sloppyFieldOut("col", 0) },
     { k: "row", label: "Row Density", min: -100, max: 100, step: 1, value: 0, out: sloppyFieldOut("row", 0) },
@@ -40,8 +40,6 @@ const SWITCHES = [
 </div>
 
 <script>
-    // UI col density negative = fat left → makeLattice off > 0; row density
-    // positive = fat bottom → off < 0 (a positive off reverses the weights)
     import { makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX } from "@/type/sloppy/work/render.ts";
     import spec from "@/type/sloppy/work/spec.json";
     import { sloppyFieldOut } from "@/type/sloppy/work/ssr.ts";
@@ -93,10 +91,7 @@ const SWITCHES = [
     }));
     const cellByEl = new Map(cells.map(c => [c.el, c]));
 
-    // the wall is horizontal bands of one unit lattice; leftover width in
-    // every band is filled with dummy strips so each band reads as one
-    // continuous row
-    const UNIT = 36; // px per lattice unit
+    const UNIT = 36;
     const vertical = matchMedia(SM_QUERY);
     const NS = "http://www.w3.org/2000/svg";
     const dummies: { w: number; hair: SVGPathElement; dot: SVGPathElement; knobs: SVGCircleElement[]; first: boolean }[] = [];
@@ -147,8 +142,6 @@ const SWITCHES = [
         if (vertical.matches) {
             avail = split.clientWidth;
         } else {
-            // the rail's floor is declared as its CSS min-width; read it
-            // instead of copying the number here
             const railMin = parseFloat(getComputedStyle(rail).minWidth) || 0;
             avail = split.clientWidth - railMin;
         }
@@ -174,8 +167,6 @@ const SWITCHES = [
         dummies.length = 0;
         for (const el of glyphs.querySelectorAll(".GlyphPlaygroundDummy")) el.remove();
         for (const r of glyphs.querySelectorAll("i.WallRule")) r.remove();
-        // only the internal band boundaries draw rules — the head rule above
-        // and the body's bottom rule are the wall's outer edges
         bands.forEach((b, bi) => {
             const top = bi * (bandH + gap);
             for (const p of b) {
@@ -186,14 +177,12 @@ const SWITCHES = [
                 cellByEl.get(p.el)!.first = p.x === 0;
             }
             if (bi < bands.length - 1) {
-                // the obese double rule: one rule on each side of the gap
                 rule(top + bandH);
                 rule(top + bandH + gap);
             }
             const usedBand = b.reduce((a, p) => a + p.e, 0);
             if (usedBand < cols) addDummy(usedBand, top, cols - usedBand);
         });
-        // dummies carry no static drawing — knobs and rules come from render()
     }
     new ResizeObserver(relayout).observe(split);
     vertical.addEventListener("change", relayout);
@@ -207,8 +196,6 @@ const SWITCHES = [
             for (const x of lat.xs.slice(1, -1)) d += `M${x.toFixed(4)} 0V${CHAR_ROWS}`;
             for (const y of lat.ys.slice(1, -1)) d += `M0 ${y.toFixed(4)}H${lat.cols}`;
             c.hairline.setAttribute("d", d);
-            // char-box boundary rule: each piece draws its left edge; a
-            // band-start piece borders the wall edge and skips
             c.dotline.setAttribute("d", c.first ? "" : `M0 0V${CHAR_ROWS}`);
             lat.circles.forEach((cir, k) => {
                 c.circles[k].setAttribute("cx", cir.x.toFixed(4));
@@ -249,8 +236,7 @@ const SWITCHES = [
 </script>
 
 <style>
-    /* the wall is one absolutely-positioned canvas: cells, dummy fill strips
-       and the band rules are placed by the script, hence :global() */
+    /* elements are script-placed, hence :global() */
     .GlyphPlaygroundGlyphs {
         position: relative;
     }
@@ -303,9 +289,6 @@ const SWITCHES = [
         width: 100%;
         height: 100%;
     }
-    /* knob styling matches the hero sheet; non-scaling stroke keeps widths
-       in px — the cell viewBox is unit space at exactly UNIT px per unit,
-       so the hero's 1px/4px dashes are 1/36 and 4/36 here */
     .GlyphPlaygroundCell .hairline {
         fill: none;
         stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-whisper));

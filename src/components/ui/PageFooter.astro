@@ -1,11 +1,7 @@
 ---
-// Crop constants from the designer's drawing: SIDE_CROP lets a fifth of the
-// first W and last E run past the band edges; BOTTOM_KEEP cuts 22% of the caps.
 import CenterBand from "@/components/ui/CenterBand.astro";
 const { main, note } = Astro.props;
 
-// viewBox units (1 unit = footerWidth/48 on screen); Geist 700 metrics:
-// "WEIRD TYPE" advance 6.04em, cap height 0.71em
 const VB_W = 48;
 const SIDE_CROP = 0.2;
 const BOTTOM_KEEP = 0.78;

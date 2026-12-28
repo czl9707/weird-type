@@ -1,7 +1,5 @@
 import { skewGlyph } from "@/type/skew/work/ssr.ts";
 
-// the O at the hero's rest pose — one source for the favicon endpoint and
-// the home hero mark
 const REST_O_D = skewGlyph("O", { radiusMode: "arc" });
 
 export function skewMarkSvg(): string {

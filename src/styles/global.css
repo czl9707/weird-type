@@ -34,8 +34,6 @@ body {
 
     --size-container: 1440px;
 
-    /* 100%, not 100vw: 100vw includes the scrollbar and widened the plate
-       into a horizontal scrollbar. */
     --grid-col: calc((min(100%, var(--size-container)) - 6 * 0.6rem) / 7);
 
     --breakpoint-xs: 450px;
@@ -89,7 +87,6 @@ body {
     --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
     
     --size-border-radius: .25rem;
-    /* sticky header band height; its bottom rule is extra */
     --size-header-height: 2.7rem;
     @media(--larger-than-xs) {
         --size-header-height: 3.6rem;
@@ -118,8 +115,6 @@ body[data-theme='dark'] {
     --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.5);
 }
 
-/* paper grain: feTurbulence baked in as an inline data URI, rasterized at
-   paint time; dark flips the dark speckle to light via invert + screen. */
 body::after {
     content: "";
     position: fixed;

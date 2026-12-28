@@ -13,7 +13,6 @@ export function sloppyCharD(ch: string): string {
     return ds.join(" ");
 }
 
-// ink only: the rules and circles live on the plate's background sheet
 export function sloppyCharSvg(ch: string): string {
     return `<svg class="cell" viewBox="0 0 ${extentOf(spec[ch])} ${CHAR_ROWS}" preserveAspectRatio="xMidYMid meet"><path class="ink" d="${sloppyCharD(ch)}" fill-rule="evenodd"/></svg>`;
 }

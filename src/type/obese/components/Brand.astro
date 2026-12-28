@@ -2,8 +2,6 @@
 import "@/components/ui/brand.css";
 import { obesePose } from "@/type/obese/work/ssr.ts";
 
-// Brand glyphs at full deflection: reversed progression left-to-right,
-// ascending top-to-bottom (fat left + fat bottom).
 const { word = "OBESE" } = Astro.props;
 const brand = [...word].map(ch =>
     `<svg class="brandglyph" viewBox="0 0 600 900"><path d="${obesePose(ch, -1, -1, 25).d}"/></svg>`

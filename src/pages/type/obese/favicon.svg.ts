@@ -1,7 +1,5 @@
 import fs from "node:fs";
 
-// the obese icon: the brand mark drawing in public/favicon.svg — one source
-// for the site fallback link, the favicon endpoint and the home hero mark
 const MARK_FILE = "public/favicon.svg";
 
 export function obeseMarkSvg(): string {
