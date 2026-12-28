@@ -3,6 +3,7 @@ import Layout from "@/components/layouts/Layout.Base.astro";
 import "@/styles/themes/red.css";
 import PageFooter from "@/components/ui/PageFooter.astro";
 import GlyphPlayground from "@/type/obese/components/GlyphPlayground.astro";
+import PlaygroundPrototype from "@/type/obese/components/PlaygroundPrototype.astro";
 import Brand from "@/type/obese/components/Brand.astro";
 import ObesePlate from "@/type/obese/components/ObesePlate.astro";
 import PhraseCard from "@/components/ui/PhraseCard.astro";
@@ -70,7 +71,8 @@ const EDGE_CELLS = 8;
         ]} />
     </section>
 
-    <GlyphPlayground />
+    {/* PROTOTYPE: playground layout options — remove when the verdict lands */}
+    <PlaygroundPrototype />
 
     <PageFooter main="The Page Is On A Diet." note="Not Really Obese" />
 </Layout>
