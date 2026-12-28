@@ -8,10 +8,15 @@ const cards = [
     { id: "sloppy", href: "/type/sloppy", Card: SloppyPlateCard },
     { id: "skew", href: "/type/skew", Card: SkewPlateCard },
 ];
+
+// the 2-column grid drops the last card's bottom rule (the footer's top rule
+// closes it); with an even count the last ROW holds two cards and both would
+// need the drop — keep the count odd until that CSS exists
+if (cards.length % 2 === 0) throw new Error("PlatesGrid expects an odd card count; the last-row rule drop assumes a single-card final row");
 ---
 
 <div class="Grid">
-    {cards.map(({ id, href, Card }) => <Card href={href} data-tf-row={id} />)}
+    {cards.map(({ href, Card }) => <Card href={href} />)}
 </div>
 
 <style is:global>

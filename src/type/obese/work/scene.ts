@@ -1,6 +1,6 @@
 // Obese reactive-grid scene. Renderer- and grid-agnostic: every knob arrives
 // as a parameter, nothing reads CSS.
-import { renderSvg } from "@/type/obese/work/render.ts";
+import { renderD } from "@/type/obese/work/render.ts";
 import { cubicBezier } from "@/scripts/easing.ts";
 import specJson from "@/type/obese/work/spec.json";
 
@@ -64,7 +64,7 @@ export function createObeseScene(root: HTMLElement, opts: {
         if (!v) {
             const ux = obeseProgression(qx, 600, xMax), uy = obeseProgression(-qy, 900, xMax);
             v = {
-                ds: cells.map((c) => renderSvg(spec.chars[c.ch], ux, uy).match(/ d="([^"]+)"/)![1]),
+                ds: cells.map((c) => renderD(spec.chars[c.ch], ux, uy)),
                 h: obeseHairD(ux, uy),
             };
             cache.set(key, v);

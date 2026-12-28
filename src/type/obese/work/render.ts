@@ -829,12 +829,15 @@ function unionPath(charSpec: CharSpec, X: Mapper, Y: Mapper, R: Radii): string {
   return parts.join(' ');
 }
 
-function renderSvg(charSpec: CharSpec, ux: number[], uy: number[], radii: Radii = RADII): string {
+function renderD(charSpec: CharSpec, ux: number[], uy: number[], radii: Radii = RADII): string {
   if (!radii || !Number.isFinite(radii.S) || !Number.isFinite(radii.L)) throw new Error('radii must be {S, L} in px');
-  const X = makeMapper(ux), Y = makeMapper(uy);
+  return unionPath(charSpec, makeMapper(ux), makeMapper(uy), radii);
+}
+
+function renderSvg(charSpec: CharSpec, ux: number[], uy: number[], radii: Radii = RADII): string {
+  const d = renderD(charSpec, ux, uy, radii);
   const W = ux[ux.length - 1], H = uy[uy.length - 1];
-  const d = unionPath(charSpec, X, Y, radii);
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none" xmlns="http://www.w3.org/2000/svg">\n<path d="${d}" fill="black"/>\n</svg>\n`;
 }
 
-export { RADII, renderSvg };
+export { RADII, renderD, renderSvg };

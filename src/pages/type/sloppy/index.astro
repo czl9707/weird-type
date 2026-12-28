@@ -13,6 +13,7 @@ import { sloppyGlyphSvg } from "@/type/sloppy/work/ssr.ts";
 import spec from "@/type/sloppy/work/spec.json";
 import "@/type/sloppy/work/tokens.css";
 import "@/components/ui/cards.css";
+import "@/components/ui/plate-page.css";
 
 const ROW_TEXT = ["SLOPPY", "TYPE"];
 const ROW_CELLS = 24;
@@ -34,9 +35,9 @@ const PLATE_ROWS: { ch: string; cols: number }[][] = ROW_TEXT.map((word, idx) =>
 if (PLATE_ROWS[0].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error("SLOPPY should span " + ROW_CELLS + " cells");
 if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error("TYPE + side cols should span " + ROW_CELLS + " cells");
 
-// pattern cell pairs flanking the sheet each side; 20 pairs of (cell 45.8px +
-// gap 9.6px) reach ~3.6k px of window — wider views just crop the outermost
-// pair, and narrower views crop deeper into the same lattice
+// pattern cell pairs flanking the sheet each side; 20 pairs reach ~3.6k px of
+// window — wider views just crop the outermost pair, and narrower views crop
+// deeper into the same lattice
 const EDGE_CELLS = 20;
 ---
 
@@ -145,31 +146,11 @@ const EDGE_CELLS = 20;
 </script>
 
 <style>
-    .BrandLink {
-        display: flex;
-    }
-    .PlateWrap {
-        /* the lattice runs to the window edges; the extra tracks overflow and
-           crop here instead of widening the page */
-        overflow: clip;
-    }
     .Plate {
         /* one cell of the old sheet: 24 char cells + 2 gaps + 2 × 3.5fr
            margins filled the container, so a cell was (container - 1.2rem)/31.
            the type keeps that exact size; the margins become pattern cells */
         --sloppy-cell: calc((min(100%, var(--size-container)) - 1.2rem) / 31);
-        display: flex;
-        flex-direction: column;
-        /* first screen exactly: viewport minus the header band (0.6x) + its rules;
-           no bottom rule — the specimen band's full-width top rule closes the plate */
-        min-height: calc(100svh - var(--size-header-height) * 0.6 - 2px);
-    }
-    .Plate :global(.CharGrid) {
-        flex: 1;
-        min-height: 0;
-        /* the char zone keeps its container-width size and centers; edge
-           tracks overflow both sides symmetrically */
-        justify-content: center;
     }
 </style>
 
@@ -177,6 +158,4 @@ const EDGE_CELLS = 20;
     /* decorate-hook elements are client DOM: astro scope can't reach them */
     svg.SheetBg .dotline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-frame)); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
     svg.SheetBg .whisperline { fill: none; stroke: rgb(var(--color-primary-foreground) / var(--sloppy-rule-whisper)); stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
-    svg.tglyph { display: inline-block; height: 1.05em; width: auto; vertical-align: -0.18em; }
-    svg.tglyph .ink { fill: rgb(var(--color-primary-foreground)); }
 </style>

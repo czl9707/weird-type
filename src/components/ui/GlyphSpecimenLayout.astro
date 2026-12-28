@@ -1,7 +1,4 @@
 ---
-// Preview/rail proportion is locked by one JS constant — RAIL_MIN_REM in
-// src/scripts/specimen-rail.ts: it sets the rail floor here and is what the
-// wall scripts measure.
 import { RAIL_MIN_REM } from "@/scripts/specimen-rail.ts";
 import CenterBand from "@/components/ui/CenterBand.astro";
 import Container from "@/components/ui/Container.astro";
@@ -43,7 +40,7 @@ const { label } = Astro.props as { label: string[] };
     }
     .GlyphSpecimenLayoutPanel {
         position: sticky;
-        top: calc(var(--size-header-height) * 0.6);
+        top: var(--size-header-band);
         padding: 1.25rem;
     }
 
@@ -52,7 +49,7 @@ const { label } = Astro.props as { label: string[] };
         .GlyphSpecimenLayoutRail {
             order: -1;
             position: sticky;
-            top: calc(var(--size-header-height) * 0.6);
+            top: var(--size-header-band);
             z-index: 5;
             border-left: none;
             border-bottom: var(--border);

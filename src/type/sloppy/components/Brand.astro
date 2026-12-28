@@ -1,4 +1,5 @@
 ---
+import "@/components/ui/brand.css";
 import { extentOf, CHAR_ROWS } from "@/type/sloppy/work/render.ts";
 import { sloppyCharD } from "@/type/sloppy/work/ssr.ts";
 import spec from "@/type/sloppy/work/spec.json";
@@ -12,17 +13,3 @@ const brand = [..."SLOPPY"].map(glyphSvg).join("");
 
 <span class="Brand" set:html={brand} />
 
-<style>
-    .Brand {
-        display: flex;
-        gap: 0.09rem;
-    }
-    .Brand :global(svg.brandglyph) {
-        display: block;
-        height: 1.3rem;
-        width: auto;
-    }
-    .Brand :global(svg.brandglyph path) {
-        fill: rgb(var(--color-primary-foreground));
-    }
-</style>

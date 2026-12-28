@@ -3,7 +3,7 @@ import ObesePlate from "./ObesePlate.astro";
 import { OBESE_CARD_REST } from "../work/scene.ts";
 ---
 
-<a class="Plate Tf TfObese" {...Astro.props}>
+<a class="Plate Tf TfObese" data-tf-row="obese" {...Astro.props}>
     <ObesePlate
         rows={[["O", "B", "E", "S", "E"]]}
         columns="2rem 0.6rem repeat(4, 1fr 0.6rem) 1fr 0.6rem 2rem"

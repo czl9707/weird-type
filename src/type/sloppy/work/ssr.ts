@@ -31,3 +31,7 @@ export function sloppyFaviconD(ch: string): string {
     if (!valid) throw new Error("favicon glyph failed to compile: " + ch);
     return ds.join(" ");
 }
+
+export function sloppyFieldOut(k: string, v: number): string {
+    return k === "factor" ? v.toFixed(2) : v > 0 ? "+" + v : String(v);
+}
