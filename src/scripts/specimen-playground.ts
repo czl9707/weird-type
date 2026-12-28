@@ -1,6 +1,5 @@
-// Controller shared by the type playgrounds: owns the panel contract
-// (data-k / data-out / data-preset / "hl") and the wall layout. The type
-// contributes render math, field metadata and formatting.
+// owns the SpecimenPanel contract (data-k / data-out / data-preset / "hl")
+// and the glyph-wall layout for all three type playgrounds
 import { layoutGlyphWall } from "./glyph-wall.ts";
 import { RAIL_MIN_REM, SM_QUERY } from "./specimen-rail.ts";
 

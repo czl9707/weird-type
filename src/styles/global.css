@@ -118,9 +118,8 @@ body[data-theme='dark'] {
     --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.5);
 }
 
-/* paper grain: feTurbulence baked into the css as an inline data URI — the
-   browser rasterizes it at paint time and no texture file is ever fetched.
-   dark flips the dark speckle to light via invert + screen. */
+/* paper grain: feTurbulence baked in as an inline data URI, rasterized at
+   paint time; dark flips the dark speckle to light via invert + screen. */
 body::after {
     content: "";
     position: fixed;

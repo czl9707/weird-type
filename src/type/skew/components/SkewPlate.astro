@@ -1,6 +1,4 @@
 ---
-// The hero page and the home card render through this one component, so
-// markup, SSR rest poses and the static rules can't drift.
 import { skewGlyph } from "@/type/skew/work/ssr.ts";
 import { gridD } from "@/type/skew/work/render.ts";
 import { buildAxes } from "@/type/skew/work/grid.ts";
@@ -14,10 +12,8 @@ interface Props {
     rowStart: number;
     colStart: number;
     extend?: boolean;
-    // pattern cell pairs added on each side of the char zone, so a full-bleed
-    // hero can run the lattice past the type to the window edges
     edgeCells?: number;
-    rest?: { a: number; b: number }; // SSR rest pose (axis strengths)
+    rest?: { a: number; b: number };
     radiusMode?: "chamfer" | "arc";
     class?: string;
 }

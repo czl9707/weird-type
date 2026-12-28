@@ -2,7 +2,6 @@
 // full-span rules, built as i.WallRule elements the host CSS styles as
 // i.RuleV / i.RuleH.
 export const WALL_GAP_REM = 0.6;
-
 export interface WallOptions {
     split: HTMLElement;
     glyphs: HTMLElement;
@@ -31,11 +30,9 @@ export function layoutGlyphWall(o: WallOptions): void {
         tracks.unshift(`${pad}px`);
         tracks.push(`${pad}px`);
     }
-    // joined explicitly — repeat(0, ...) is invalid CSS
     const gapTrack = `${WALL_GAP_REM}rem`;
     o.glyphs.style.gridTemplateColumns = tracks.join(` ${gapTrack} `);
     o.glyphs.style.gridTemplateRows = Array(rows).fill("auto").join(` ${gapTrack} `);
-    // with pads, tracks 1 / -1 are the pads
     const colBase = pad > 0 ? 3 : 1;
     o.cells.forEach((c, i) => {
         c.style.gridRow = String(2 * Math.floor(i / cols) + 1);

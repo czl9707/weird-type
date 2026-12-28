@@ -9,8 +9,8 @@ const cards = [
     { id: "skew", href: "/type/skew", Card: SkewPlateCard },
 ];
 
-// the CSS below drops the last card's bottom rule; with an even count the
-// last row holds two cards and both would need the drop
+// the CSS below drops the last card's bottom rule; an even count would need
+// the drop on both last-row cards
 if (cards.length % 2 === 0) throw new Error("PlatesGrid expects an odd card count; the last-row rule drop assumes a single-card final row");
 ---
 

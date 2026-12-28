@@ -1,5 +1,4 @@
-/* scaffolding shared by the per-type plate pages. Per-type facts stay in
-   each page (skew's --grid-col override, sloppy's --sloppy-cell). */
+/* shared by the per-type plate pages */
 
 .BrandLink {
     display: flex;

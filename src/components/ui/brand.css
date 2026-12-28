@@ -1,6 +1,3 @@
-/* header brand wordmark, shared by every type's Brand component and the
-   home page's brand slot; imported by Brand.astro */
-
 .Brand {
     display: flex;
     gap: 0.09rem;

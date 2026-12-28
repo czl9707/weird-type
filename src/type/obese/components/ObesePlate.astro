@@ -1,6 +1,4 @@
 ---
-// The hero plate and the home card's OBESE row render through this one
-// component, so markup, SSR rest poses and the static rules can't drift.
 import { obesePose } from "@/type/obese/work/ssr.ts";
 
 interface Props {
@@ -11,12 +9,9 @@ interface Props {
     rowTracks: string;
     rowStart: number;
     colStart: number;
-    // extend the pattern lattice one step past the char rows
     extend?: boolean;
-    // pattern cell pairs added on each side of the char zone, so a full-bleed
-    // hero can run the lattice past the type to the window edges
     edgeCells?: number;
-    rest?: { qx: number; qy: number; xMax: number }; // SSR rest pose
+    rest?: { qx: number; qy: number; xMax: number };
     class?: string;
 }
 
