@@ -1,15 +1,12 @@
 ---
-import Container from "@/components/ui/Container.astro";
 import ThemeToggle from "@/components/layouts/ThemeToggle.astro";
 ---
 
 <header class="TopBar">
-    <i class="SideRule SideL" aria-hidden="true" />
-    <i class="SideRule SideR" aria-hidden="true" />
-    <Container class="TopBarInner">
+    <div class="TopBarInner">
         <slot />
         <ThemeToggle />
-    </Container>
+    </div>
 </header>
 
 <style>
@@ -19,29 +16,12 @@ import ThemeToggle from "@/components/layouts/ThemeToggle.astro";
         z-index: 50;
         border-bottom: var(--border);
         background-color: rgb(var(--color-primary-background));
-        /* the container side rules sit outside the 1440px column; below the
-           container width they must clip at the viewport, not widen the page */
-        overflow: clip;
     }
-    /* container side rules duplicated here: the page-level fixed ones run under
-       this opaque bar, so the header carries its own copies of the same lines */
-    .SideRule {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 0;
-        border-left: var(--border);
-    }
-    .SideL { left: calc(50% - var(--size-container) / 2 - 1px); }
-    .SideR { left: calc(50% + var(--size-container) / 2); }
     .TopBarInner {
-        /* border-box here: the site's containers are content-box, so plain padding
-           would be auto-centered outside the 1440px column and visually vanish */
-        box-sizing: border-box;
         height: calc(var(--size-header-height) * 0.6);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding-inline: 1rem;
+        padding-inline: var(--spacing-gutter);
     }
 </style>

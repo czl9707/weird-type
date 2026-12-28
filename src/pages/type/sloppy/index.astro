@@ -2,7 +2,6 @@
 import Layout from "@/components/layouts/Layout.Base.astro";
 import "@/styles/themes/yellow.css";
 import Container from "@/components/ui/Container.astro";
-import PageRules from "@/components/ui/PageRules.astro";
 import PageFooter from "@/components/ui/PageFooter.astro";
 import GlyphPlayground from "@/type/sloppy/components/GlyphPlayground.astro";
 import SloppyPlate from "@/type/sloppy/components/SloppyPlate.astro";
@@ -43,7 +42,6 @@ if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error
             <Brand />
         </a>
     </Fragment>
-    <PageRules />
 
     <Container class="PlateWrap">
         <div class="Plate">
@@ -149,10 +147,9 @@ if (PLATE_ROWS[1].reduce((a, c) => a + c.cols, 0) !== ROW_CELLS) throw new Error
     .Plate {
         display: flex;
         flex-direction: column;
-        /* first screen exactly: viewport minus the header band (0.6x) + its rules */
+        /* first screen exactly: viewport minus the header band (0.6x) + its rules;
+           no bottom rule — the specimen band's full-width top rule closes the plate */
         min-height: calc(100svh - var(--size-header-height) * 0.6 - 2px);
-        /* top edge is the header's bottom rule; container draws only its bottom */
-        border-bottom: var(--border);
     }
     .Plate :global(.CharGrid) {
         flex: 1;

@@ -21,8 +21,14 @@ const cards = [
         grid-template-columns: 1fr 1fr;
     }
     /* the column separator rides the left card of each row; each card owns
-       its bottom rule, so no extra grid rule at the collection's end */
+       its bottom rule, so no extra grid rule at the collection's end.
+       exception: the last row's card(s) drop it — the footer's full-width top
+       rule closes the grid there, and a card rule would double under it.
+       assumes the last row holds a single card (odd count in 2 columns) */
+    /* :last-of-type, not :last-child — astro hoists each card's script tag
+       into the grid as a trailing sibling */
     .Grid .Plate:nth-child(odd) { border-right: var(--border); }
+    .Grid .Plate:last-of-type { border-bottom: none; }
     .Plate {
         position: relative;
         display: flex;

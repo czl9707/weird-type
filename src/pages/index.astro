@@ -2,7 +2,6 @@
 import "@/styles/global.css";
 import "@/type/sloppy/work/tokens.css";
 import Layout from "@/components/layouts/Layout.Base.astro";
-import PageRules from "@/components/ui/PageRules.astro";
 import Container from "@/components/ui/Container.astro";
 import CenterBand from "@/components/ui/CenterBand.astro";
 import PageFooter from "@/components/ui/PageFooter.astro";
@@ -15,12 +14,11 @@ import PlatesGrid from "@/components/home/PlatesGrid.astro";
     <Fragment slot="brand">
         <Brand word="WEIRD" />
     </Fragment>
-    <PageRules />
 
     <Container>
         <Hero />
     </Container>
-    <CenterBand items={["Weird Type", "Collection"].map((label) => ({ label }))} />
+    <CenterBand top items={["Weird Type", "Collection"].map((label) => ({ label }))} />
     <Container>
         <PlatesGrid />
     </Container>

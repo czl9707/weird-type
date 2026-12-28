@@ -29,6 +29,13 @@ helpers), `components/<Name>Plate.astro` (the plate markup both surfaces
 render through) and `components/PlateCard.astro` (the home index card).
 Keep new types on this shape.
 
+## Layout model
+
+Sections choose between two widths: contained (wrap in `components/ui/Container.astro`,
+max `--size-container`) or full-bleed (span the window, inset by `--size-gutter`).
+Header, footer and `CenterBand` are always full-bleed; per-type pages decide for
+their own sections (hero plates, playground, specimen layout are contained today).
+
 ## Core (necessary)
 
 - `src/type/obese/work/spec.json` — THE artifact. `grids`: boundary tables for the

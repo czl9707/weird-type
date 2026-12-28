@@ -1,13 +1,12 @@
 ---
-import Container from "./Container.astro";
 import Typography from "./Typography.astro";
 
 interface Item { label: string; href?: string }
-interface Props { statement?: string; items?: Item[]; open?: boolean }
-const { statement, items = [], open = false } = Astro.props;
+interface Props { statement?: string; items?: Item[]; top?: boolean; bottom?: boolean }
+const { statement, items = [], top = false, bottom = true } = Astro.props;
 ---
 
-<Container class:list={["CenterBand", open && "BandOpen"]}>
+<div class:list={["CenterBand", top && "BandTop", !bottom && "BandOpen"]}>
     {statement && <Typography as="p" variant="body1" class="BandStatement">{statement}</Typography>}
     {items.length > 0 && (
         <Typography as="p" variant="body1" color="secondary" class="BandItems">
@@ -21,15 +20,20 @@ const { statement, items = [], open = false } = Astro.props;
             ))}
         </Typography>
     )}
-</Container>
+</div>
 
 <style>
+    /* full-bleed band: spans the window, gutter keeps the text off the edges;
+       inside a contained parent it fills that parent instead */
     .CenterBand {
-        padding: 14rem 0 12rem;
+        padding: 14rem var(--spacing-gutter) 12rem;
         border-bottom: var(--border);
         text-align: center;
         color: rgb(var(--color-primary-foreground));
     }
+    /* a full-bleed band frames itself: full-width rule at its start and end,
+       so contained neighbors never have to close it with a narrower line */
+    .BandTop { border-top: var(--border); }
     .BandOpen { border-bottom: none; }
     .BandStatement + .BandItems { margin-top: 1.1rem; }
     .CenterBand a {

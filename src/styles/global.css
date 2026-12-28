@@ -31,6 +31,9 @@ body {
     --spacing-group: 4rem;
     --spacing-component: 2.5rem;
     --spacing-paragraph: 1rem;
+    /* full-bleed sections (header, footer bands) keep this inset from the
+       window edges; contained sections ignore it and center on the container */
+    --spacing-gutter: 2rem;
 
     --size-container: 1440px;
 

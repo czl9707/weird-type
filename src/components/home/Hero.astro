@@ -16,7 +16,8 @@ import Catalog from "./Catalog.astro";
            the page's ink, so a stage-local palette flip could never reach them */
         --border: 1px solid rgb(var(--color-primary-foreground) / 0.5);
         --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.25);
-        border-bottom: var(--border);
+        /* no bottom rule: the collection band's full-width top rule closes the
+           hero; a stage rule would stack under it as a 1440px double line */
         overflow: hidden;
         /* the dotted field paints under the catalog content */
         position: relative;

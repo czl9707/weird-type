@@ -2,7 +2,6 @@
 import Layout from "@/components/layouts/Layout.Base.astro";
 import "@/styles/themes/blue.css";
 import Container from "@/components/ui/Container.astro";
-import PageRules from "@/components/ui/PageRules.astro";
 import PageFooter from "@/components/ui/PageFooter.astro";
 import GlyphPlayground from "@/type/skew/components/GlyphPlayground.astro";
 import Brand from "@/type/skew/components/Brand.astro";
@@ -30,7 +29,6 @@ const ROWS: string[][] = [
             <Brand />
         </a>
     </Fragment>
-    <PageRules />
 
     <Container class="PlateWrap">
         <div class="Plate">
@@ -87,10 +85,9 @@ const ROWS: string[][] = [
         --grid-col: calc((min(100%, var(--size-container)) - 5 * 0.6rem) / 6);
         display: flex;
         flex-direction: column;
-        /* first screen exactly: viewport minus the header band (0.6x) + its rules */
+        /* first screen exactly: viewport minus the header band (0.6x) + its rules;
+           no bottom rule — the specimen band's full-width top rule closes the plate */
         min-height: calc(100svh - var(--size-header-height) * 0.6 - 2px);
-        /* top edge is the header's bottom rule; container draws only its bottom */
-        border-bottom: var(--border);
     }
     .Plate :global(.SkewGrid) {
         flex: 1;
