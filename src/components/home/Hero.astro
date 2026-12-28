@@ -11,8 +11,7 @@ import Catalog from "./Catalog.astro";
     .HeroStage {
         --head: calc(var(--size-header-height) + 1px);
         height: calc(100svh - var(--head));
-        /* redeclared here: body-level declarations bake in the page ink, so a
-           stage-local palette flip could not reach them */
+        /* redeclared: a stage-local palette flip cannot reach body-level declarations */
         --border: 1px solid rgb(var(--color-primary-foreground) / 0.5);
         --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.25);
         overflow: hidden;

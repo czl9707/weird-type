@@ -274,8 +274,7 @@ function buildLoops(pieces: ResolvedShape[], sharp?: boolean): Sub[][] {
     for (const s of pieces) if (inPiece(s, p, sharp)) return comp[pieces.indexOf(s)];
     return -1;
   };
-  // the same geometric junction can arrive with small fp differences and
-  // must become ONE vertex
+  // fp-near copies of one geometric junction must collapse to ONE vertex
   const vmap = new Map<string, Vert>();
   const V = (p: Pt): Vert => {
     const cx = Math.round(p.x * 1e4), cy = Math.round(p.y * 1e4);
@@ -436,7 +435,7 @@ function buildLoops(pieces: ResolvedShape[], sharp?: boolean): Sub[][] {
   return loops;
 }
 
-// stage-2 capping map: sharp-union vertex -> [lenPrev, lenNext]
+// sharp-union vertex -> [lenPrev, lenNext]
 function sharpSegMap(loopsSharp: Sub[][]): Map<string, [number, number]> {
   const map = new Map<string, [number, number]>();
   for (const subs of loopsSharp) {

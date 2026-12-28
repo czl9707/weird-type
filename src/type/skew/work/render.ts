@@ -183,8 +183,7 @@ export function charCuts(spec: CharSpec, nodes: Pt[][], params: RenderParams, S:
 
 function f(v: number): string { return String(Math.round(v * 100) / 100); }
 
-// clipper-lib over polygon-clipping: polygon-clipping hairpins on the
-// collinear overlaps this construction produces
+// clipper-lib over polygon-clipping: polygon-clipping hairpins on collinear overlaps
 const SCALE = 1000;
 
 function scaleUp(poly: number[][][]): { X: number; Y: number }[] {

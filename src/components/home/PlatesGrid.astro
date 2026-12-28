@@ -23,8 +23,7 @@ if (cards.length % 2 === 0) throw new Error("PlatesGrid expects an odd card coun
         grid-template-columns: 1fr 1fr;
     }
     .Grid .Plate:nth-child(odd) { border-right: var(--border); }
-    /* :last-of-type, not :last-child — astro hoists each card's script tag
-       into the grid as a trailing sibling */
+    /* :last-of-type, not :last-child — astro hoists card script tags as trailing siblings */
     .Grid .Plate:last-of-type { border-bottom: none; }
     .Plate {
         position: relative;
@@ -36,8 +35,7 @@ if (cards.length % 2 === 0) throw new Error("PlatesGrid expects an odd card coun
         padding: 1.5rem 2rem;
         border-bottom: var(--border);
         overflow: hidden;
-        /* redeclared here: body-level declarations bake in the page ink, so
-           the hover palette flip could not reach them */
+        /* redeclared: the hover palette flip cannot reach body-level declarations */
         --border: 1px solid rgb(var(--color-primary-foreground) / 0.5);
         --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.25);
     }

@@ -75,7 +75,6 @@ export function bindSpecimenPlayground<S extends Record<string, number | boolean
         });
     }
 
-    // preset clicks move values programmatically, which fires no event
     function syncInputs() {
         for (const k of o.fields) {
             const input = o.root.querySelector<HTMLInputElement>(`input[type="range"][data-k="${k}"]`);
