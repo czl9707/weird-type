@@ -638,6 +638,15 @@ function heroMarkup(): string {
         .PvCard, .CardPhrase {
             display: none;
         }
+        .Hero, .Wall,
+        body > .LandingBar.LandingBar,
+        body .CenterBand.CenterBand {
+            padding-inline: var(--spacing-paragraph);
+        }
+        .HeroRule {
+            left: var(--spacing-paragraph);
+            right: var(--spacing-paragraph);
+        }
         .WallGrid {
             grid-template-columns: 1fr;
         }
