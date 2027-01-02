@@ -1,15 +1,9 @@
-import fs from "node:fs";
+import { renderChar } from "@/type/obese/work/render.ts";
+import { HEIGHT, MARK, MARK_CHAR } from "@/type/obese/work/constants.ts";
 
-const MARK_FILE = "public/favicon.svg";
-
-export function obeseMarkSvg(): string {
-    return fs.readFileSync(MARK_FILE, "utf8")
-        .replace(/<style>[\s\S]*?<\/style>/, "")
-        .replace("<svg ", '<svg class="MarkSvg" ')
-        .replace(/fill="#[0-9a-f]+"/g, "")
-        .replace("<path ", '<path class="MarkPath" ');
-}
+const mark = renderChar(MARK_CHAR, MARK);
 
 export function GET() {
-    return new Response(fs.readFileSync(MARK_FILE, "utf8"), { headers: { "Content-Type": "image/svg+xml" } });
+    const body = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${mark.advance} ${HEIGHT}"><style>path{fill:#fcecec}@media (prefers-color-scheme:light){path{fill:#212529}}</style><path d="${mark.d}"/></svg>`;
+    return new Response(body, { headers: { "Content-Type": "image/svg+xml" } });
 }

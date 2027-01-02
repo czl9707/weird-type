@@ -1,5 +1,7 @@
 ---
-import { sloppyCharSvg } from "../work/ssr.ts";
+import "@/type/sloppy/work/tokens.css";
+import { renderChar } from "../work/render.ts";
+import { HEIGHT } from "../work/constants.ts";
 
 interface Props {
     rows: { ch: string; cols: number }[][];
@@ -11,6 +13,11 @@ interface Props {
 }
 
 const { rows, columns, rowTracks, rowStart, colStart, class: className } = Astro.props;
+
+function cellSvg(ch: string) {
+    const g = renderChar(ch);
+    return `<svg class="cell" viewBox="0 0 ${g.advance} ${HEIGHT}" preserveAspectRatio="xMidYMid meet"><path class="ink" d="${g.d}" fill-rule="${g.fillRule}"/></svg>`;
+}
 
 const placed = rows.map((row, ri) => {
     let c0 = 0;
@@ -26,14 +33,15 @@ const placed = rows.map((row, ri) => {
     <svg class="SheetBg" aria-hidden="true"></svg>
     {placed.map(row => row.map(cell => (
         cell.ch
-            ? <div class="PCell" data-ch={cell.ch} data-cols={cell.cols} style={`grid-row:${cell.r};grid-column:${cell.c} / span ${cell.cols}`} set:html={sloppyCharSvg(cell.ch)} />
+            ? <div class="PCell" data-ch={cell.ch} data-cols={cell.cols} style={`grid-row:${cell.r};grid-column:${cell.c} / span ${cell.cols}`} set:html={cellSvg(cell.ch)} />
             : <div class="PCell" data-empty style={`grid-row:${cell.r};grid-column:${cell.c} / span ${cell.cols}`} />
     )))}
 </div>
 
 <style is:global>
-    /* glyphs render via set:html and client DOM, so these stay global */
-    .CharGrid {
+    /* glyphs render via set:html and client DOM, so these stay global;
+       :where keeps the default containing block below parent layout overrides */
+    :where(.CharGrid) {
         position: relative;
     }
     svg.SheetBg {

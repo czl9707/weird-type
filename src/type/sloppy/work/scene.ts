@@ -1,4 +1,4 @@
-import { makeLattice, makeLatticeCircles, compileChar, CHAR_ROWS, R_MAX } from "./render.ts";
+import { makeLattice, makeLatticeCircles, compileChar, CHAR_ROWS, R_MAX } from "./engine.ts";
 import specJson from "./spec.json";
 
 const spec = specJson as Record<string, any>;
@@ -171,4 +171,17 @@ function createRippleScene(opts: {
     });
     layout();
     return { spawnAt, layout };
+}
+
+export function bindCard(plate: HTMLElement): () => void {
+    const scene = createSloppyScene(plate, { speed: 520, decay: 2.4, life: 1.4 });
+    let busyUntil = 0;
+    return () => {
+        const now = performance.now();
+        if (now < busyUntil) return;
+        busyUntil = now + (0.16 + 1.4) * 1000;
+        const r = plate.getBoundingClientRect();
+        scene.spawnAt(0.3 * r.width, 0.55 * r.height);
+        setTimeout(() => scene.spawnAt(0.72 * r.width, 0.5 * r.height), 160);
+    };
 }

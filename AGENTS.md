@@ -23,11 +23,25 @@ shared with the home plate card — the card passes the same engine a smaller
 `src/type/obese/components/ObesePlate.astro`, and the home card is
 `components/PlateCard.astro`.
 
-Every type keeps the same interface: `work/scene.ts` (the client engine,
-shared by its hero page and home card), `work/ssr.ts` (server-side glyph
-helpers), `components/<Name>Plate.astro` (the plate markup both surfaces
-render through) and `components/PlateCard.astro` (the home index card).
-Keep new types on this shape.
+Every type keeps the same interface: `work/engine.ts` (the raw renderer,
+char-agnostic and grid-agnostic), `work/constants.ts` (the type's constants:
+char gap, glyph box height, tune presets, mark data), `work/render.ts`
+(`renderChar(ch, tune?)` — the ONE char-level API, returns path `d`, char
+advance and fill rule), `work/scene.ts` (the client engine, shared by its
+hero page and home card; `bindCard(plate)` is the home-card hover binding
+with the card-tuned params), `components/<Name>Plate.astro` (the plate
+markup both surfaces render through) and `components/PlateCard.astro` (the
+home wall-card plate, config included). Cross-type consumers pass only
+`work/api.ts` (client: `bindCard`), `work/render.ts` and `work/constants.ts`;
+`ssr.ts` is gone — svg wrappers and their CSS classes live with the CSS that
+defines them. The landing page composes through `src/type/registry.client.ts`
+(face metadata + tile hover binding) and `src/type/registry.server.ts`
+(`HOME_TYPES`: face + `char`, `mark`, `markBox`, `gap`, `height`). Every
+favicon is an SSR endpoint at `src/pages/type/<name>/favicon.svg.ts` —
+`renderChar(MARK_CHAR, MARK)` + a `prefers-color-scheme` style block, dark fill
+= the type's dark-ink token — and the root `/favicon.svg` is an SSR endpoint
+at `src/pages/favicon.svg.ts`. `public/apple-touch-icon.png` is a 180×180
+black-ink raster of the obese endpoint's svg. Keep new types on this shape.
 
 ## Layout model
 
@@ -51,7 +65,7 @@ full-width top rule takes over, so two rules never stack.
   export; T, I, J and Y carry the designer's later Figma revisions. The spec is
   the current design — don't "correct" it against old exports. Sole off-grid
   edges: glyph S (see Edge rule).
-- `src/type/obese/work/render.ts` — the renderer. Char-agnostic and grid-agnostic is
+- `src/type/obese/work/engine.ts` — the renderer. Char-agnostic and grid-agnostic is
   principle #1: no per-char or per-grid branching, ever. Two-stage rounding,
   mirroring Figma:
   1. *Stage 1 (local)*: every tokened corner of every add gets its token
@@ -75,7 +89,8 @@ full-width top rule takes over, so two rules never stack.
   produces gray ghost hairlines at fractional display scales. Do not regress
   this to a mask or multi-path construction, and do not reintroduce per-cell
   raster tracing.
-  API: `renderSvg(charSpec, ux, uy, radii = {S, L})`, `RADII`.
+  API: `renderSvg(charSpec, ux, uy, radii = {S, L})`; the `S`/`L` defaults
+  (`RADII`) live in `work/constants.ts`.
 - Coincident corners: overlapping decomposition pieces can share one visual
   corner. The renderer unifies them to the max radius (one corner, one disc)
   and drops the inkless slivers that a unified disc can leave when it

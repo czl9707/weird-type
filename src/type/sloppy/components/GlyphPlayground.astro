@@ -1,10 +1,11 @@
 ---
-import { makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX } from "@/type/sloppy/work/render.ts";
+import { makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX } from "@/type/sloppy/work/engine.ts";
 import spec from "@/type/sloppy/work/spec.json";
-import { sloppyFieldOut } from "@/type/sloppy/work/ssr.ts";
 import "@/type/sloppy/work/tokens.css";
 import GlyphSpecimenLayout from "@/components/ui/GlyphSpecimenLayout.astro";
 import SpecimenPanel from "@/components/ui/SpecimenPanel.astro";
+
+const sloppyFieldOut = (k: string, v: number): string => (k === "factor" ? v.toFixed(2) : v > 0 ? "+" + v : String(v));
 
 const ORDER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const CELLS = ORDER.split("");
@@ -40,10 +41,11 @@ const SWITCHES = [
 </div>
 
 <script>
-    import { makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX } from "@/type/sloppy/work/render.ts";
+    import { makeLattice, makeLatticeCircles, compileChar, extentOf, CHAR_ROWS, R_MAX } from "@/type/sloppy/work/engine.ts";
     import spec from "@/type/sloppy/work/spec.json";
-    import { sloppyFieldOut } from "@/type/sloppy/work/ssr.ts";
     import { bindSpecimenPlayground } from "@/scripts/specimen-playground.ts";
+
+    const sloppyFieldOut = (k: string, v: number): string => (k === "factor" ? v.toFixed(2) : v > 0 ? "+" + v : String(v));
     import { WALL_GAP_REM } from "@/scripts/glyph-wall.ts";
     import { SM_QUERY } from "@/scripts/specimen-rail.ts";
 

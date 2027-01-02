@@ -1,6 +1,6 @@
 'use strict';
 
-import type { Axes, AxisPair } from './render.ts';
+import type { Axes, AxisPair } from './engine.ts';
 
 function cascadeTable(size: number, m: number): number[] {
     const w: number[] = [];

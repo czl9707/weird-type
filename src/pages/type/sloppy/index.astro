@@ -7,13 +7,20 @@ import SloppyPlate from "@/type/sloppy/components/SloppyPlate.astro";
 import PhraseCard from "@/components/ui/PhraseCard.astro";
 import MetricsCard from "@/components/ui/MetricsCard.astro";
 import Brand from "@/type/sloppy/components/Brand.astro";
-import { extentOf, CHAR_ROWS, R_MAX } from "@/type/sloppy/work/render.ts";
+import { extentOf, R_MAX } from "@/type/sloppy/work/engine.ts";
+import { renderChar } from "@/type/sloppy/work/render.ts";
+import { HEIGHT } from "@/type/sloppy/work/constants.ts";
 import { WAVE_MIN } from "@/type/sloppy/work/scene.ts";
-import { sloppyGlyphSvg } from "@/type/sloppy/work/ssr.ts";
+
 import spec from "@/type/sloppy/work/spec.json";
 import "@/type/sloppy/work/tokens.css";
 import "@/components/ui/cards.css";
 import "@/components/ui/plate-page.css";
+
+function glyphSvg(ch: string) {
+    const g = renderChar(ch);
+    return `<svg class="tglyph" viewBox="0 0 ${g.advance} ${HEIGHT}"><path class="ink" d="${g.d}" fill-rule="${g.fillRule}"/></svg>`;
+}
 
 const ROW_TEXT = ["SLOPPY", "TYPE"];
 const ROW_CELLS = 24;
@@ -57,13 +64,13 @@ const EDGE_CELLS = 20;
         </div>
 
         <PhraseCard style="left:4%;top:5%">
-            Coffee Spilled Everywhere! <Fragment set:html={sloppyGlyphSvg('C')} /> What You Did!
+            Coffee Spilled Everywhere! <Fragment set:html={glyphSvg('C')} /> What You Did!
         </PhraseCard>
         <PhraseCard style="left:56%;top:4%">
-            <Fragment set:html={sloppyGlyphSvg('U')} />, Clean This up!
+            <Fragment set:html={glyphSvg('U')} />, Clean This up!
         </PhraseCard>
         <PhraseCard style="left:5%;top:84%">
-            <Fragment set:html={sloppyGlyphSvg('Y')} /> Making These Stupid Type? Just For Fun!
+            <Fragment set:html={glyphSvg('Y')} /> Making These Stupid Type? Just For Fun!
         </PhraseCard>
         <MetricsCard style="right:3%;bottom:5%" rows={[
             ["canvas", "extent × 4 / cell"],
@@ -80,7 +87,7 @@ const EDGE_CELLS = 20;
 
 <script>
     import { createSloppyScene } from "@/type/sloppy/work/scene.ts";
-    import { CHAR_ROWS } from "@/type/sloppy/work/render.ts";
+    import { CHAR_ROWS } from "@/type/sloppy/work/engine.ts";
 
     const SPEED = 280;
     const DECAY = 1.1;
