@@ -11,7 +11,7 @@ const { label } = Astro.props as { label: string[] };
         <div class="GlyphSpecimenLayoutPreview">
             <slot />
         </div>
-        <div class="GlyphSpecimenLayoutRail" style={`min-width: ${RAIL_MIN_REM}rem`}>
+        <div class="GlyphSpecimenLayoutRail" style={`--rail-min: ${RAIL_MIN_REM}rem`}>
             <aside class="GlyphSpecimenLayoutPanel">
                 <slot name="panel" />
             </aside>
@@ -31,6 +31,7 @@ const { label } = Astro.props as { label: string[] };
     }
 
     .GlyphSpecimenLayoutRail {
+        min-width: var(--rail-min);
         border-left: var(--border);
     }
     .GlyphSpecimenLayoutPanel {
@@ -42,6 +43,7 @@ const { label } = Astro.props as { label: string[] };
     @media (--smaller-than-sm) {
         .GlyphSpecimenLayoutBody { grid-template-columns: 1fr; }
         .GlyphSpecimenLayoutRail {
+            min-width: 0;
             order: -1;
             position: sticky;
             top: var(--size-header-height);

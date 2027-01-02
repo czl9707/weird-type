@@ -83,7 +83,7 @@ const { fields, switches } = Astro.props as { fields: Field[]; switches: Switch[
         width: 0.7rem;
         height: 0.7rem;
         background: rgb(var(--color-primary-foreground) / 0.4);
-        transition: translate 0.15s, background-color 0.15s;
+        transition: translate var(--transition-short), background-color var(--transition-short);
     }
     .SpecimenSwitch:checked::before {
         translate: 0.9rem -50%;
@@ -137,7 +137,7 @@ const { fields, switches } = Astro.props as { fields: Field[]; switches: Switch[
         border: 2px solid rgb(var(--color-primary-foreground));
         border-radius: 0;
         background: rgb(var(--color-primary-background));
-        transition: background-color 0.15s;
+        transition: background-color var(--transition-short);
     }
     input[type="range"]::-webkit-slider-thumb:hover {
         background: rgb(var(--color-primary-foreground));

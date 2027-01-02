@@ -1,0 +1,11 @@
+---
+import ObeseCard from "@/type/obese/components/PlateCard.astro";
+import SkewCard from "@/type/skew/components/PlateCard.astro";
+import SloppyCard from "@/type/sloppy/components/PlateCard.astro";
+
+const { id } = Astro.props;
+---
+
+{id === "obese" && <ObeseCard />}
+{id === "skew" && <SkewCard />}
+{id === "sloppy" && <SloppyCard />}

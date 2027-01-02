@@ -1,6 +1,6 @@
 ---
 import CenterBand from "@/components/ui/CenterBand.astro";
-const { main, note } = Astro.props;
+const { main, note, topRule = true } = Astro.props;
 
 const VB_W = 48;
 const SIDE_CROP = 0.2;
@@ -18,7 +18,7 @@ const PITCH = 3.3 / UNIT_PX;
 
 <footer class="PageFooter">
     <CenterBand
-        top
+        top={topRule}
         bottom={false}
         statement={main}
         items={[

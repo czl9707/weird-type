@@ -5,6 +5,7 @@ import '@fontsource-variable/geist';
 
 import BaseHead from "@/components/layouts/BaseHead.astro";
 import Header from "@/components/layouts/Header.astro";
+import ThemeToggle from "@/components/layouts/ThemeToggle.astro";
 
 interface Props {
   title: string;
@@ -12,9 +13,10 @@ interface Props {
   noindex?: boolean;
   image?: string;
   icon?: string;
+  landingHeader?: boolean;
 }
 
-const { title, description, noindex, image, icon } = Astro.props;
+const { title, description, noindex, image, icon, landingHeader = false } = Astro.props;
 ---
 
 <html lang="en">
@@ -23,12 +25,20 @@ const { title, description, noindex, image, icon } = Astro.props;
   </head>
   <body>
     <script is:inline>
-      const theme = localStorage.getItem("theme") || "dark";
+      const stored = localStorage.getItem("theme");
+      const theme = stored ?? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
       document.body.setAttribute("data-theme", theme);
     </script>
-    <Header>
-      <slot name="brand" />
-    </Header>
+    {landingHeader ? (
+        <header class="LandingBar">
+            <slot name="brand" />
+            <ThemeToggle />
+        </header>
+    ) : (
+      <Header>
+        <slot name="brand" />
+      </Header>
+    )}
     <main>
       <slot />
     </main>
@@ -59,5 +69,17 @@ const { title, description, noindex, image, icon } = Astro.props;
     :target {
       scroll-margin-top: calc(var(--size-header-height) + var(--spacing-group));
     }
+  }
+
+  .LandingBar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-component);
   }
 </style>
