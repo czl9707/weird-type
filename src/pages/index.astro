@@ -635,6 +635,9 @@ function heroMarkup(): string {
         }
     }
     @media (--smaller-than-sm) {
+        .PvCard, .CardPhrase {
+            display: none;
+        }
         .WallGrid {
             grid-template-columns: 1fr;
         }
