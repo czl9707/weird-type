@@ -1,7 +1,8 @@
 ---
 import GlyphSpecimenLayout from "@/components/ui/GlyphSpecimenLayout.astro";
 import SpecimenPanel from "@/components/ui/SpecimenPanel.astro";
-import { obeseFieldOut } from "@/type/obese/work/ssr.ts";
+
+const obeseFieldOut = (v: number): string => (v > 0 ? "+" + v : String(v));
 
 const ORDER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const CELLS = ORDER.split("");
@@ -33,11 +34,12 @@ const SWITCHES = [
 </div>
 
 <script>
-    import { renderD } from "@/type/obese/work/render.ts";
+    import { renderD } from "@/type/obese/work/engine.ts";
     import spec from "@/type/obese/work/spec.json";
     import { obeseProgression, obeseHairD } from "@/type/obese/work/scene.ts";
-    import { obeseFieldOut } from "@/type/obese/work/ssr.ts";
     import { bindSpecimenPlayground } from "@/scripts/specimen-playground.ts";
+
+    const obeseFieldOut = (v: number): string => (v > 0 ? "+" + v : String(v));
 
     interface State { col: number; row: number; rs: number; rl: number; }
 

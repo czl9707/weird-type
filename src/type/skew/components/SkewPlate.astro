@@ -1,6 +1,6 @@
 ---
-import { skewGlyph } from "@/type/skew/work/ssr.ts";
-import { gridD } from "@/type/skew/work/render.ts";
+import { renderChar } from "@/type/skew/work/render.ts";
+import { gridD } from "@/type/skew/work/engine.ts";
 import { buildAxes } from "@/type/skew/work/grid.ts";
 
 interface Props {
@@ -22,7 +22,7 @@ const restA = rest?.a ?? 1, restB = rest?.b ?? 1;
 const restGrid = { size: 480, axes: buildAxes(480, restA, restB) };
 
 function cellSvg(ch: string) {
-    const d = skewGlyph(ch, { a: restA, b: restB, radiusMode });
+    const d = renderChar(ch, { a: restA, b: restB, radiusMode }).d;
     return `<svg class="cell" viewBox="0 0 480 480" preserveAspectRatio="xMidYMid meet"><path class="hairline" d="${gridD(restGrid, 1, 1)}" vector-effect="non-scaling-stroke"/><path class="ink" d="${d}"/></svg>`;
 }
 

@@ -7,13 +7,14 @@ import Brand from "@/type/obese/components/Brand.astro";
 import ObesePlate from "@/type/obese/components/ObesePlate.astro";
 import PhraseCard from "@/components/ui/PhraseCard.astro";
 import MetricsCard from "@/components/ui/MetricsCard.astro";
-import { obeseGlyphD } from "@/type/obese/work/ssr.ts";
-import { RADII } from "@/type/obese/work/render.ts";
+import { renderChar } from "@/type/obese/work/render.ts";
+import { HEIGHT, RADII } from "@/type/obese/work/constants.ts";
 import "@/components/ui/cards.css";
 import "@/components/ui/plate-page.css";
 
 function glyphSvg(ch: string) {
-    return `<svg class="tglyph" viewBox="0 0 600 900"><path class="ink" d="${obeseGlyphD(ch)}"/></svg>`;
+    const g = renderChar(ch);
+    return `<svg class="tglyph" viewBox="0 0 ${g.advance} ${HEIGHT}"><path class="ink" d="${g.d}"/></svg>`;
 }
 
 const ROWS: string[][] = (() => {

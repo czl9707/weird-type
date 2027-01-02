@@ -1,6 +1,6 @@
 'use strict';
 
-import { glyphD, gridD, type RadiusMode } from './render.ts';
+import { glyphD, gridD, type RadiusMode } from './engine.ts';
 import { buildAxes, skewTaper } from './grid.ts';
 import { cubicBezier } from '@/scripts/easing.ts';
 import spec from './spec.json';
@@ -97,4 +97,9 @@ export function bindSkewCursor(scene: SkewScene, plate: HTMLElement, rest = { a:
         target.b = clamp(((r.top + r.bottom) / 2 - e.clientY) / (r.height / 2));
         schedule();
     });
+}
+
+export function bindCard(plate: HTMLElement): () => void {
+    const scene = createSkewScene(plate, { radiusMode: "arc" });
+    return () => scene.round();
 }

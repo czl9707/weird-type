@@ -1,4 +1,4 @@
-import { renderD } from "@/type/obese/work/render.ts";
+import { renderD } from "@/type/obese/work/engine.ts";
 import { cubicBezier } from "@/scripts/easing.ts";
 import specJson from "@/type/obese/work/spec.json";
 
@@ -126,4 +126,15 @@ export function bindObeseCursor(scene: ObeseScene, plate: HTMLElement): void {
         target.y = clamp((e.clientY - (r.top + r.bottom) / 2) / (r.height / 2));
         schedule();
     });
+}
+
+export function bindCard(plate: HTMLElement): () => void {
+    const scene = createObeseScene(plate, { xMax: OBESE_CARD_REST.xMax, leg: 0.35 });
+    return () => scene.round();
+}
+
+export function obesePose(ch: string, qx: number, qy: number, xMax: number): { d: string; hair: string } {
+    const ux = obeseProgression(qx, 600, xMax);
+    const uy = obeseProgression(-qy, 900, xMax);
+    return { d: renderD(spec.chars[ch], ux, uy), hair: obeseHairD(ux, uy) };
 }

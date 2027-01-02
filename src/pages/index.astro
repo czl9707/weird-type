@@ -1,26 +1,829 @@
 ---
 import "@/styles/global.css";
-import "@/type/sloppy/work/tokens.css";
+import "@fontsource-variable/eb-garamond";
 import Layout from "@/components/layouts/Layout.Base.astro";
-import Container from "@/components/ui/Container.astro";
-import CenterBand from "@/components/ui/CenterBand.astro";
 import PageFooter from "@/components/ui/PageFooter.astro";
+import CenterBand from "@/components/ui/CenterBand.astro";
+import PhraseCard from "@/components/ui/PhraseCard.astro";
+import Typography from "@/components/ui/Typography.astro";
+import "@/components/ui/cards.css";
+import "@/components/ui/plate-page.css";
 import Brand from "@/type/obese/components/Brand.astro";
-import Hero from "@/components/home/Hero.astro";
-import PlatesGrid from "@/components/home/PlatesGrid.astro";
+import WallSpecimen from "@/components/home/WallSpecimen.astro";
+import { HOME_TYPES } from "@/type/registry.server.ts";
+
+const FACES = HOME_TYPES;
+
+function markButton(face: (typeof FACES)[number], i: number): string {
+    const cluster = [
+        { cx: "-2.3vh", cy: "1.6vh", cr: "-20deg" },
+        { cx: "0.2vh", cy: "-1.8vh", cr: "26deg" },
+        { cx: "1.4vh", cy: "1.1vh", cr: "-11deg" },
+    ][i];
+    return `<button class="Mk" data-face="${face.id}" style="--i:${i}; --k:${i}; --cx:${cluster.cx}; --cy:${cluster.cy}; --cr:${cluster.cr}" aria-label="Typeface: ${face.word}"><svg viewBox="0 0 ${face.markBox[0]} ${face.markBox[1]}"><path class="MkOutline" fill-rule="${face.mark.fillRule}" d="${face.mark.d}"/><path class="MkInk" fill-rule="${face.mark.fillRule}" d="${face.mark.d}"/></svg></button>`;
+}
+
+function markRow(): string {
+    return `<div class="MarkRow">${FACES.map(markButton).join("")}</div>`;
+}
+
+function statement(): string {
+    const words = ["Type", "can", "be"].map((w, i) => `<span class="SayWord" style="--i:${i}">${w}</span>`).join(" ");
+    const wordsInBox = FACES.map((f) => `<span class="BoxWord" data-face="${f.id}">${f.word}</span>`).join("");
+    const box = `<button class="Box" style="--i:3" aria-label="Typeface: none. Hover for a pick, scroll to flip"><span class="BoxWords" aria-hidden="true">${wordsInBox}</span><span class="Caret" aria-hidden="true"></span><span class="VisuallyHidden" data-box-live aria-live="polite"></span></button><span class="BaseProbe" aria-hidden="true">H</span>`;
+    return `<h1 class="Say">${words} ${box}</h1>`;
+}
+
+function caption(): string {
+    const l1 = `<span class="SayWord" style="--i:5">Nobody Said Font Had To Be Polite!</span>`;
+    const l2 = `<span class="SayWord" style="--i:6">Three Misbehaving Types So Far. More On The Way!</span>`;
+    return `<p class="Sub">${l1}<br />${l2}</p>`;
+}
+
+function cards(): string {
+    const about = `
+        <span class="PvQ">What is this?</span><span class="PvA">Random type experiments, three faces so far.</span>
+        <span class="PvQ">Who made it?</span><span class="PvA">Zane Chen.</span>
+        <span class="PvQ">How do I play?</span><span class="PvA">Hover the blank. Scroll flips the word.</span>`;
+    const spec = `<span class="PvSpec"><span class="PvTitle">ABOUT THIS PAGE</span>${about}</span>`;
+    const faces = FACES.map((f) => `<a class="PvFace" data-face="${f.id}" href="${f.href}"><span class="PvImgWrap"><img class="PvImg" src="${f.gif}" alt="" loading="lazy" /></span><span class="PvCap"><span>${f.name}</span><span class="PvGo">Explore →</span></span></a>`).join("");
+    return `<div class="PvCard Card">${spec}${faces}</div>`;
+}
+
+function bgMarkup(): string {
+    const ghosts = FACES.map((f) => `<div class="BgGhost" data-face="${f.id}">${ghostSvg(f, f.word.toUpperCase())}</div>`).join("");
+    return `<div class="Bg" aria-hidden="true">${ghosts}</div>`;
+}
+
+function ghostSvg(face: (typeof FACES)[number], word: string): string {
+    const parts: string[] = [];
+    let x = 0;
+    for (const ch of [...word]) {
+        const g = face.char(ch);
+        parts.push(`<path fill-rule="${g.fillRule}" d="${g.d}" transform="translate(${x} 0)"/>`);
+        x += g.advance + face.gap;
+    }
+    return `<svg viewBox="0 0 ${x - face.gap} ${face.height}">${parts.join("")}</svg>`;
+}
+
+function cornerMarkup(): string {
+    return `<div class="Corner"><span class="CornerLine">© 2026-present Zane Chen. All Rights Reserved.</span></div>`;
+}
+
+function heroMarkup(): string {
+    return `${bgMarkup()}<div class="HeroContent">${markRow()}${statement()}${caption()}</div>${cards()}${cornerMarkup()}`;
+}
 ---
 
-<Layout title="Weird Type" description="Experimental typefaces. Most fonts are polite, but they also can be...">
+<Layout title="Weird Type" description="Experimental typefaces. Most fonts are polite, but they also can be..." landingHeader>
     <Fragment slot="brand">
         <Brand word="WEIRD" />
     </Fragment>
 
-    <Container>
-        <Hero />
-    </Container>
-    <CenterBand top items={["Weird Type", "Collection"].map((label) => ({ label }))} />
-    <Container>
-        <PlatesGrid />
-    </Container>
-    <PageFooter />
+    <section class="Hero" aria-label="Hero">
+        <Fragment set:html={heroMarkup()} />
+        <PhraseCard style="left:10%;bottom:35%">Zero Warranty. Good Luck.</PhraseCard>
+        <PhraseCard style="right:10%;top:25%">Use On A Resume At Your Own Risk.</PhraseCard>
+        <div class="HeroRule" aria-hidden="true"></div>
+    </section>
+
+    <CenterBand bottom={false} items={[{ label: "Weird Type" }, { label: "Collection" }]} />
+
+    <section class="Wall" aria-label="Wall of collection">
+        <div class="WallGrid">
+            {FACES.map((f) => (
+                <a class="Tile" data-face={f.id} href={f.href}>
+                    <div class="TPlate">
+                        <WallSpecimen id={f.id} />
+                    </div>
+                    <span class="TStack"><Typography as="span" variant="button" class="TName" style="font-size:0.7rem;line-height:normal;letter-spacing:0.08em;text-transform:uppercase">{f.name}</Typography><Typography as="span" variant="body2" class="TMeta" style="font-size:0.66rem;line-height:normal;letter-spacing:0.04em;text-transform:uppercase">{f.tagline}</Typography></span>
+                    <Typography as="span" variant="button" class="TGo TStackGo" style="font-size:0.7rem;line-height:normal;letter-spacing:0.08em">Explore →</Typography>
+                </a>
+            ))}
+            <div class="Tile TileComing">
+                <Typography as="span" variant="button" class="TComing" style="font-size:0.72rem;line-height:normal;letter-spacing:0.08em;text-transform:uppercase">More Is Coming</Typography>
+            </div>
+            <div class="Tile TileEmpty"></div>
+            <div class="Tile TileEmpty"></div>
+        </div>
+    </section>
+
+    <PageFooter main="Designed At 2 AM, Built With Questionable Choices." note="Permanently Experimental" topRule={false} />
 </Layout>
+
+<style is:global>
+    /* ---- hero ---- */
+    .Hero {
+        height: 100svh;
+        overflow: visible;
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 21vh var(--spacing-component) 0;
+        box-sizing: border-box;
+        --mk-stroke-w: 3px;
+        --mk-stroke-w-sel: 2px;
+        --ghost-op: 0.1;
+        --ghost-blur: 16px;
+        --ghost-size: 32vh;
+        --ghost-x: -20%;
+        --ghost-y: 90%;
+        --ghost-rot: 15deg;
+    }
+
+    /* ---- ghost watermark behind the statement ---- */
+    .Bg {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+    }
+    .BgGhost {
+        position: absolute;
+        left: calc(50% + var(--ghost-x));
+        top: var(--ghost-y);
+        translate: -50% -50%;
+        height: var(--ghost-size);
+        rotate: var(--ghost-rot);
+        filter: blur(var(--ghost-blur));
+        opacity: 0;
+        transition: opacity var(--transition-medium) ease-out;
+    }
+    .BgGhost svg {
+        display: block;
+        height: 100%;
+        width: auto;
+    }
+    .BgGhost svg path {
+        fill: rgb(var(--color-dark-primary-background));
+        stroke: none;
+    }
+    body[data-theme="dark"] .BgGhost svg path {
+        fill: rgb(var(--color-primary-foreground));
+    }
+    .BgGhost[data-show] { opacity: var(--ghost-op); }
+
+    .HeroContent {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* ---- marks row: three type marks overlapping, expanding apart on hover ---- */
+    .MarkRow {
+        display: flex;
+        align-items: stretch;
+        padding: 0 2.6vw;
+    }
+    .Mk {
+        border: 0;
+        padding: 0;
+        background: none;
+        cursor: pointer;
+        height: 9.4vh;
+        display: flex;
+        opacity: 1;
+        filter: blur(0);
+        transition:
+            opacity var(--transition-short) ease-out,
+            filter var(--transition-short) ease-out,
+            transform var(--transition-medium) var(--ease-out-soft);
+        animation: SayIn var(--transition-medium) var(--ease-out-soft) backwards;
+        animation-delay: calc(var(--i) * 100ms);
+    }
+    .Mk + .Mk { margin-left: 0; }
+    .Mk {
+        transform: translate(var(--cx), var(--cy)) rotate(var(--cr));
+    }
+    .MarkRow.Hot .Mk, .MarkRow.HasSel .Mk {
+        transform: translateX(calc((var(--k) - 1) * 2.8vh)) rotate(0deg);
+    }
+    .MarkRow.HasSel .Mk.Sel {
+        transform: translateX(calc((var(--k) - 1) * 2.8vh)) scale(1.12) rotate(0deg);
+    }
+    .Mk.Sel {
+        position: relative;
+        z-index: 1;
+    }
+    .Mk.Sel .MkOutline {
+        stroke-width: calc(var(--mk-stroke-w-sel) * 2);
+    }
+    .Mk svg {
+        display: block;
+        height: 100%;
+        width: auto;
+        overflow: visible;
+    }
+    /* per-type palette ends from global tokens. page and plate bg take the
+       surface ends; icon fill takes the ink ends, which tune independently */
+    [data-face="obese"] {
+        --type-light: var(--color-red-light);
+        --type-deep: var(--color-red-dark);
+        --type-ink-light: var(--color-red-light-ink);
+        --type-ink-dark: var(--color-red-dark-ink);
+    }
+    [data-face="skew"] {
+        --type-light: var(--color-blue-light);
+        --type-deep: var(--color-blue-dark);
+        --type-ink-light: var(--color-blue-light-ink);
+        --type-ink-dark: var(--color-blue-dark-ink);
+    }
+    [data-face="sloppy"] {
+        --type-light: var(--color-yellow-light);
+        --type-deep: var(--color-yellow-dark);
+        --type-ink-light: var(--color-yellow-light-ink);
+        --type-ink-dark: var(--color-yellow-dark-ink);
+    }
+    [data-face] {
+        --mk-fill: var(--type-ink-light);
+        --mk-stroke: var(--color-primary-background);
+    }
+    body[data-theme="dark"] [data-face] {
+        --mk-fill: var(--type-ink-dark);
+    }
+    .Mk path {
+        vector-effect: non-scaling-stroke;
+        transition: fill var(--transition-short) ease-out, stroke var(--transition-short) ease-out;
+    }
+    .Mk .MkOutline {
+        fill: none;
+        stroke: rgb(var(--mk-stroke));
+        stroke-width: calc(var(--mk-stroke-w) * 2);
+    }
+    .Mk .MkInk {
+        fill: rgb(var(--mk-fill));
+        stroke: none;
+    }
+    .MarkRow.HasSel .Mk:not(.Sel) {
+        opacity: 0.22;
+        filter: blur(4px);
+    }
+
+    /* ---- statement ---- */
+    .Say {
+        font-family: "EB Garamond Variable", serif;
+        font-weight: 400;
+        font-size: clamp(1.75rem, 8.5vw, 6rem);
+        line-height: 1;
+        letter-spacing: normal;
+        color: rgb(var(--color-primary-foreground));
+        margin: 6.6vh 0 0;
+        text-align: center;
+        white-space: nowrap;
+    }
+    .SayWord {
+        display: inline-block;
+        opacity: 1;
+        filter: blur(0);
+        transition: opacity var(--transition-short) ease-out, filter var(--transition-short) ease-out;
+        animation: SayIn var(--transition-medium) var(--ease-out-soft) backwards;
+        animation-delay: calc(var(--i) * 70ms);
+    }
+    .SayDim .SayWord { opacity: 0.4; filter: blur(2px); }
+    @keyframes SayIn {
+        from { opacity: 0; filter: blur(0.18em); }
+    }
+
+    /* ---- the box: caret in the blank, word types in when selected ---- */
+    .Box {
+        position: relative;
+        display: inline-block;
+        vertical-align: baseline;
+        width: 2em;
+        height: 0.66em;
+        margin-left: 0.24em;
+        border: 0;
+        padding: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        transition: width var(--transition-medium) var(--ease-out-soft);
+        animation: SayIn var(--transition-medium) var(--ease-out-soft) backwards;
+        animation-delay: calc(var(--i) * 70ms + 120ms);
+    }
+    .Box:focus-visible {
+        outline: 2px solid rgb(var(--color-primary-foreground) / 0.5);
+        outline-offset: 10px;
+    }
+    .BoxWords {
+        position: absolute;
+        inset: 0;
+    }
+    .BoxWord {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        transform: translateX(-50%);
+        font-family: inherit;
+        font-size: 1em;
+        line-height: 1;
+        letter-spacing: normal;
+        white-space: nowrap;
+        color: rgb(var(--mk-fill));
+        opacity: 0;
+        filter: blur(0.12em);
+        transition: opacity var(--transition-short) ease-out, filter var(--transition-short) ease-out;
+    }
+    .BoxWord[data-show] {
+        opacity: 1;
+        filter: blur(0);
+    }
+
+    .Caret {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-0.75em);
+        width: 0.055em;
+        height: 0.75em;
+        background: rgb(var(--color-primary-foreground) / 0.9);
+        opacity: 0;
+        pointer-events: none;
+        animation: CaretBlink 1.1s steps(1, end) infinite;
+    }
+    .Caret.Typing { animation: none; }
+    @keyframes CaretBlink {
+        0%, 55% { opacity: 1; }
+        56%, 100% { opacity: 0; }
+    }
+
+    .BaseProbe {
+        display: inline-block;
+        width: 0;
+        line-height: 1;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    /* ---- caption ---- */
+    .Sub {
+        font-family: var(--typography-body1-fontFamily);
+        font-size: clamp(0.75rem, 1.8vw, 1.25rem);
+        font-weight: 300;
+        line-height: 1.35;
+        letter-spacing: 0;
+        text-align: center;
+        color: rgb(var(--color-primary-foreground));
+        opacity: 0.5;
+        margin: 4.4vh 0 0;
+    }
+
+    /* ---- unified card: spec table at rest, morphs into the preview on select ---- */
+    .PvCard {
+        position: absolute;
+        right: var(--spacing-component);
+        bottom: var(--spacing-component);
+        width: 20rem;
+        aspect-ratio: 5 / 3.4;
+    }
+    /* title + rule follow the per-type MetricsCard: full-width border-bottom,
+       no gap below the rule, content spacing carried by the rows */
+    .PvSpec {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        opacity: 1;
+        filter: blur(0);
+        transition:
+            opacity var(--transition-short) ease-in,
+            filter var(--transition-short) ease-in;
+    }
+    .PvFace {
+        position: absolute;
+        inset: 0.25rem;
+    }
+    .PvCard[data-live] .PvSpec {
+        opacity: 0;
+        filter: blur(6px);
+    }
+    .PvTitle {
+        display: block;
+        border-bottom: var(--border-secondary);
+        padding: 0.3rem 0.6rem;
+        letter-spacing: 0.08em;
+        font-family: var(--typography-code-fontFamily);
+        font-size: 0.7rem;
+    }
+    .PvQ {
+        font-family: var(--typography-code-fontFamily);
+        font-size: 0.66rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgb(var(--color-primary-foreground));
+        padding: 0.7rem 0.6rem 0;
+    }
+    .PvQ:first-of-type { padding-top: 0.45rem; }
+    .PvA {
+        font-family: var(--typography-code-fontFamily);
+        font-size: 0.62rem;
+        line-height: 1.6;
+        color: rgb(var(--color-primary-foreground) / 0.5);
+        padding: 0.18rem 0.6rem 0;
+    }
+    .PvFace {
+        display: flex;
+        flex-direction: column;
+        opacity: 0;
+        transform: rotate(-4deg);
+        filter: blur(10px);
+        transition:
+            opacity var(--transition-short) ease-in,
+            transform var(--transition-short) ease-in,
+            filter var(--transition-short) ease-in;
+        pointer-events: none;
+    }
+    .PvFace[data-show] {
+        opacity: 1;
+        transform: none;
+        filter: blur(0);
+        transition:
+            opacity var(--transition-short) ease-out,
+            transform var(--transition-short) var(--ease-out-soft),
+            filter var(--transition-short) ease-out;
+        pointer-events: auto;
+    }
+    .PvImgWrap { display: block; flex: 1; overflow: hidden; }
+    .PvImg { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .PvCap {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 0.45rem 0.35rem 0.15rem;
+        font-family: var(--typography-code-fontFamily);
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        color: rgb(var(--color-primary-foreground) / 0.8);
+    }
+
+    .VisuallyHidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    /* ---- bottom-left corner: copyright line ---- */
+    .Corner {
+        position: absolute;
+        left: 4%;
+        bottom: 6%;
+        opacity: 1;
+        filter: blur(0);
+        transition: opacity var(--transition-medium) ease-out, filter var(--transition-medium) ease-out;
+    }
+    .Hero.SayDim .Corner {
+        opacity: 0;
+        filter: blur(5px);
+        pointer-events: none;
+    }
+    .CornerLine {
+        display: block;
+        font-family: var(--typography-body1-fontFamily);
+        font-size: 0.72rem;
+        font-weight: 300;
+        letter-spacing: 0.04em;
+        color: rgb(var(--color-primary-foreground) / 0.45);
+    }
+
+    /* ---- header dock swap ---- */
+    body > .LandingBar.LandingBar {
+        position: fixed;
+        transition: background-color var(--transition-short) ease, padding var(--transition-short) ease, height var(--transition-short) ease;
+    }
+    body > .LandingBar.LandingBar::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 0;
+        border-top: var(--border);
+        opacity: 0;
+        transition: opacity var(--transition-short) ease;
+    }
+    body > .LandingBar.LandingBar[data-docked] {
+        background: rgb(var(--color-primary-background));
+        padding-block: 0;
+        height: var(--size-header-height);
+    }
+    body > .LandingBar.LandingBar[data-docked]::after {
+        opacity: 1;
+    }
+
+    /* ---- wall of collection ---- */
+    .HeroRule {
+        position: absolute;
+        left: var(--spacing-component);
+        right: var(--spacing-component);
+        bottom: 0;
+        border-top: var(--border);
+        z-index: 2;
+        transition: opacity var(--transition-medium) ease-out;
+    }
+    .Hero.SayDim .HeroRule {
+        opacity: 0;
+    }
+    .Wall {
+        padding: 0 var(--spacing-component);
+    }
+    .WallGrid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1px;
+        background: rgb(var(--color-primary-foreground) / 0.5);
+        padding: 1px;
+    }
+    body[data-theme='dark'] .WallGrid {
+        background: rgb(var(--color-primary-foreground) / 0.75);
+    }
+    .Tile {
+        position: relative;
+        aspect-ratio: 5 / 4;
+        background: rgb(var(--color-primary-background));
+        color: rgb(var(--color-primary-foreground));
+        text-decoration: none;
+        overflow: hidden;
+        display: block;
+    }
+    a.Tile[data-face] {
+        transition: background var(--transition-short) ease;
+    }
+    a.Tile[data-face]:hover {
+        background: rgb(var(--type-light));
+    }
+    body[data-theme='dark'] a.Tile[data-face]:hover {
+        background: rgb(var(--type-deep));
+    }
+    .Tile.TileComing {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .TileComing .TComing.TComing {
+        color: rgb(var(--color-primary-foreground) / 0.45);
+    }
+    .Tile::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid rgb(var(--color-primary-foreground));
+        opacity: 0;
+        pointer-events: none;
+        z-index: 5;
+        transition: opacity var(--transition-short) ease;
+    }
+    a.Tile:hover::after {
+        opacity: 1;
+    }
+    .TPlate {
+        position: absolute;
+        inset: 1.5rem 1.5rem 4.2rem 1.5rem;
+    }
+    .Tile .TPlate > * {
+        position: absolute;
+        inset: 0;
+    }
+    .Tile .TPlate svg.cell .hairline {
+        visibility: hidden;
+    }
+    .TMeta {
+        transition: color var(--transition-short) ease;
+    }
+    .Tile .TMeta.TMeta {
+        color: rgb(var(--color-primary-foreground) / 0.45);
+    }
+    .Tile:hover .TMeta.TMeta {
+        color: rgb(var(--color-primary-foreground));
+    }
+    .TGo {
+        opacity: 0;
+        transform: translateX(-0.35rem);
+        transition: opacity var(--transition-short) ease, transform var(--transition-short) ease;
+    }
+    .Tile:hover .TGo {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    .TStack {
+        position: absolute;
+        left: 1.5rem;
+        bottom: 1.1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+    .TStackGo {
+        position: absolute;
+        right: 1.5rem;
+        bottom: 1.15rem;
+    }
+    @media (--smaller-than-md) {
+        .WallGrid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        /* 3 faces + the coming tile complete the 2x2; the empty fillers
+           only exist to square the 3-col wall */
+        .TileEmpty {
+            display: none;
+        }
+    }
+    @media (--smaller-than-sm) {
+        .WallGrid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+    import { bindDragCards } from "@/scripts/drag-cards.ts";
+    import { FACES } from "@/type/registry.client.ts";
+
+    const REST_BOX_EM = 2;
+
+    function faceOf(id: string) {
+        return FACES.find((f) => f.id === id)!;
+    }
+
+    function setCard(root: HTMLElement, id: string | null): void {
+        const card = root.querySelector<HTMLElement>(".PvCard");
+        if (!card) return;
+        card.toggleAttribute("data-live", id !== null);
+        card.querySelectorAll<HTMLElement>(".PvFace").forEach((f) => {
+            f.toggleAttribute("data-show", f.dataset.face === id);
+        });
+    }
+
+    function initHero(root: HTMLElement): void {
+        const row = root.querySelector<HTMLElement>(".MarkRow")!;
+        const marks = [...row.querySelectorAll<HTMLElement>(".Mk")];
+        const box = root.querySelector<HTMLElement>(".Box")!;
+        const words = [...box.querySelectorAll<HTMLElement>(".BoxWord")];
+        const live = box.querySelector<HTMLElement>("[data-box-live]")!;
+        const probe = root.querySelector<HTMLElement>(".BaseProbe")!;
+        const caret = root.querySelector<HTMLElement>(".Caret")!;
+        const ghosts = [...root.querySelectorAll<HTMLElement>(".BgGhost")];
+        let sel: string | null = null;
+        let acc = 0;
+        let typeTimer: ReturnType<typeof setInterval> | undefined;
+
+        /* the probe shares the statement's line box, so its rect carries the
+           exact baseline-anchored geometry no canvas metric reproduces */
+        function baselineWords(): void {
+            const pr = probe.getBoundingClientRect();
+            const br = box.getBoundingClientRect();
+            const top = `${(pr.top - br.top).toFixed(1)}px`;
+            words.forEach((w) => { w.style.top = top; });
+            /* probe top is the line-box top, 0.146em above cap ink in EB Garamond's
+               line box; caret height matches the measured ascender-to-overshoot ink span */
+            caret.style.top = `calc(${top} + 0.146em)`;
+        }
+        baselineWords();
+        document.fonts.ready.then(baselineWords);
+
+        function cancelType(): void {
+            if (typeTimer !== undefined) {
+                clearInterval(typeTimer);
+                typeTimer = undefined;
+            }
+            caret.classList.remove("Typing");
+        }
+
+        function typeIn(word: HTMLElement): void {
+            cancelType();
+            const w = word.getBoundingClientRect().width;
+            let p = 0;
+            caret.classList.add("Typing");
+            const tick = (): void => {
+                p = Math.min(100, p + 10);
+                word.style.clipPath = `inset(-20% ${100 - p}% -20% 0)`;
+                caret.style.transform = `translateX(${(-w / 2 + (w * p) / 100).toFixed(1)}px)`;
+                if (p >= 100) {
+                    cancelType();
+                    caret.style.transform = `translateX(${(w / 2 + w * 0.06).toFixed(1)}px)`;
+                }
+            };
+            tick();
+            if (p < 100) typeTimer = setInterval(tick, 22);
+        }
+
+        function paint(): void {
+            const has = sel !== null;
+            row.classList.toggle("HasSel", has);
+            root.classList.toggle("SayDim", has);
+            marks.forEach((m) => m.classList.toggle("Sel", m.dataset.face === sel));
+            words.forEach((w) => w.toggleAttribute("data-show", w.dataset.face === sel));
+            setCard(root, sel);
+            ghosts.forEach((g) => g.toggleAttribute("data-show", g.dataset.face === sel));
+            if (sel) {
+                const word = words.find((w) => w.dataset.face === sel)!;
+                box.style.width = `${word.getBoundingClientRect().width.toFixed(1)}px`;
+                typeIn(word);
+                live.textContent = `Typeface: ${faceOf(sel).word.toUpperCase()}`;
+            } else {
+                cancelType();
+                words.forEach((w) => { w.style.clipPath = ""; });
+                caret.style.transform = "";
+                box.style.width = `${REST_BOX_EM}em`;
+                live.textContent = "Typeface: none";
+            }
+        }
+
+        function select(id: string): void {
+            if (sel === id) return;
+            sel = id;
+            paint();
+        }
+
+        function unselect(): void {
+            row.classList.remove("Hot");
+            if (sel === null) return;
+            sel = null;
+            paint();
+        }
+
+        function step(dir: 1 | -1): void {
+            const at = sel === null ? 0 : FACES.findIndex((f) => f.id === sel);
+            const next = FACES[(((at + dir) % FACES.length) + FACES.length) % FACES.length];
+            select(next.id);
+        }
+
+        row.addEventListener("pointerenter", () => {
+            row.classList.add("Hot");
+        });
+        row.addEventListener("pointermove", (e) => {
+            if (!row.classList.contains("Hot")) return;
+            const hit = (document.elementFromPoint(e.clientX, e.clientY) as Element | null)?.closest(".Mk");
+            if (hit && hit.dataset.face !== sel) select(hit.dataset.face!);
+        });
+        row.addEventListener("pointerleave", (e) => {
+            if ((e.relatedTarget as Element | null)?.closest(".MarkRow, .Box")) return;
+            unselect();
+        });
+
+        box.addEventListener("pointerenter", () => {
+            if (sel === null) select(FACES[Math.floor(Math.random() * FACES.length)].id);
+        });
+        box.addEventListener("pointerleave", (e) => {
+            if ((e.relatedTarget as Element | null)?.closest(".MarkRow, .Box")) return;
+            unselect();
+        });
+
+        function onWheel(e: WheelEvent): void {
+            e.preventDefault();
+            acc += e.deltaY;
+            if (Math.abs(acc) >= 40) {
+                step(acc > 0 ? 1 : -1);
+                acc = 0;
+            }
+        }
+        row.addEventListener("wheel", onWheel, { passive: false });
+        box.addEventListener("wheel", onWheel, { passive: false });
+
+        box.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); step(1); }
+            else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); step(-1); }
+            else if (e.key === "Escape") unselect();
+        });
+
+        paint();
+    }
+
+    const root = document.querySelector<HTMLElement>(".Hero")!;
+    initHero(root);
+    bindDragCards(root);
+</script>
+
+<script>
+    import { bindCardScene } from "@/type/registry.client.ts";
+
+    for (const tile of document.querySelectorAll<HTMLElement>(".Tile")) {
+        const plate = tile.querySelector<HTMLElement>(".TPlate");
+        if (!plate) continue;
+        bindCardScene(tile, plate);
+    }
+</script>
+
+<script>
+    const bar = document.querySelector<HTMLElement>(".LandingBar")!;
+    const banner = document.querySelector(".CenterBand");
+    const restH = bar.offsetHeight;
+    let docked = false;
+
+    function sync(): void {
+        const line = !!banner && banner.getBoundingClientRect().top <= restH;
+        if (line === docked) return;
+        docked = line;
+        if (line) bar.setAttribute("data-docked", "");
+        else bar.removeAttribute("data-docked");
+    }
+
+    document.addEventListener("scroll", sync, { passive: true });
+    sync();
+</script>

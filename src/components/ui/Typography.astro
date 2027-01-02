@@ -42,14 +42,15 @@ const {
 } = Astro.props as Props<TypographyTag>;
 
 const Comp = (Tag ?? (variant.startsWith("h") ? variant : "p")) as TypographyTag;
+
+const styleProp = typeof others.style === "string"
+    ? `--t-color:${themeVars.color[color].foreground};${others.style}`
+    : { "--t-color": themeVars.color[color].foreground, ...others.style };
 ---
 <Comp
     {...others}
     class:list={["Typography", `Typography_${variant}`, className]}
-    style={{
-        "--t-color": themeVars.color[color].foreground,
-        ...others.style,
-    }}
+    style={styleProp}
 ><slot /></Comp>
 
 <style>

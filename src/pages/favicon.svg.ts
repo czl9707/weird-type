@@ -1,0 +1,1 @@
+type/obese/favicon.svg.ts

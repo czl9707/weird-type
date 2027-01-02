@@ -1,7 +1,13 @@
 ---
 import GlyphSpecimenLayout from "@/components/ui/GlyphSpecimenLayout.astro";
 import SpecimenPanel from "@/components/ui/SpecimenPanel.astro";
-import { skewFieldOut } from "@/type/skew/work/ssr.ts";
+
+type SkewFieldKey = "skewA" | "skewB" | "radiusSize" | "carveWidth";
+const skewFieldOut = (k: SkewFieldKey, v: number): string => {
+    if (k === "radiusSize") return (v / 100).toFixed(2);
+    if (k === "carveWidth") return v + "px";
+    return (v > 0 ? "+" : "") + v + "%";
+};
 
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890".split("");
 const FIELDS = [
@@ -33,12 +39,18 @@ const SWITCHES = [
 </div>
 
 <script>
-    import { glyphD, gridD } from "@/type/skew/work/render.ts";
-    import type { GridSpec } from "@/type/skew/work/render.ts";
+    import { glyphD, gridD } from "@/type/skew/work/engine.ts";
+    import type { GridSpec } from "@/type/skew/work/engine.ts";
     import { buildAxes, skewTaper } from "@/type/skew/work/grid.ts";
     import spec from "@/type/skew/work/spec.json";
-    import { skewFieldOut } from "@/type/skew/work/ssr.ts";
     import { bindSpecimenPlayground } from "@/scripts/specimen-playground.ts";
+
+    type SkewFieldKey = "skewA" | "skewB" | "radiusSize" | "carveWidth";
+    const skewFieldOut = (k: SkewFieldKey, v: number): string => {
+        if (k === "radiusSize") return (v / 100).toFixed(2);
+        if (k === "carveWidth") return v + "px";
+        return (v > 0 ? "+" : "") + v + "%";
+    };
 
     const specGrid = spec as unknown as GridSpec;
 

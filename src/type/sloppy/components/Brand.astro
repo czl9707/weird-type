@@ -1,11 +1,11 @@
 ---
 import "@/components/ui/brand.css";
-import { extentOf, CHAR_ROWS } from "@/type/sloppy/work/render.ts";
-import { sloppyCharD } from "@/type/sloppy/work/ssr.ts";
-import spec from "@/type/sloppy/work/spec.json";
+import { renderChar } from "@/type/sloppy/work/render.ts";
+import { HEIGHT } from "@/type/sloppy/work/constants.ts";
 
 function glyphSvg(ch: string) {
-  return `<svg class="brandglyph" viewBox="0 0 ${extentOf(spec[ch])} ${CHAR_ROWS}"><path d="${sloppyCharD(ch)}" fill-rule="evenodd"/></svg>`;
+  const g = renderChar(ch);
+  return `<svg class="brandglyph" viewBox="0 0 ${g.advance} ${HEIGHT}"><path d="${g.d}" fill-rule="${g.fillRule}"/></svg>`;
 }
 
 const brand = [..."SLOPPY"].map(glyphSvg).join("");
