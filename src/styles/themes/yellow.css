@@ -1,13 +1,10 @@
 html body {
-    --color-primary-background: 255 255 227;
-    --color-secondary-background: 232 232 207;
-    --color-primary-foreground: 33 37 41;
+    --color-primary-background: var(--color-yellow-light);
+    --color-secondary-background: var(--color-yellow-light-ink);
     --color-secondary-foreground: 96 96 85;
 }
 
 html body[data-theme='dark'] {
-    --color-primary-background: 16 16 16;
-    --color-secondary-background: 48 48 48;
-    --color-primary-foreground: 255 255 227;
-    --color-secondary-foreground: 192 192 171;
+    --color-primary-background: var(--color-yellow-dark);
+    --color-secondary-background: var(--color-yellow-dark-ink);
 }

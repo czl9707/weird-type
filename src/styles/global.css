@@ -83,6 +83,7 @@ body {
     --typography-h6-lineHeight: 1.6;
     
     --transition-short: .15s;
+    --transition-medium: .6s;
     --transition-long: .9s;
     --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
     
@@ -93,9 +94,48 @@ body {
     }
 }
 
+/* Theme palettes: light surface, dark surface, light ink, dark ink.
+ * Derived tokens are pre-computed as R G B channel triplets by mixing each
+ * palette's `-light` value against `16 16 16` in HSL
+ * (`color-mix(in hsl, rgb(<light>) <pct>%, rgb(16 16 16))`) and rounding the
+ * resulting sRGB channels to integers:
+ *   -dark:      15% light, 85% rgb(16 16 16)
+ *   -light-ink: 65% light, 35% rgb(16 16 16)
+ *   -dark-ink:  90% light, 10% rgb(16 16 16)
+ */
+:root {
+    --color-red-light: 252 236 236;
+    --color-red-dark: 56 45 45;
+    --color-red-light-ink: 207 121 121;
+    --color-red-dark-ink: 243 199 199;
+
+    --color-blue-light: 226 252 252;
+    --color-blue-dark: 43 55 55;
+    --color-blue-light-ink: 111 211 211;
+    --color-blue-dark-ink: 189 245 245;
+
+    --color-green-light: 226 253 230;
+    --color-green-dark: 43 56 45;
+    --color-green-light-ink: 108 214 124;
+    --color-green-dark-ink: 187 247 196;
+
+    --color-yellow-light: 255 255 227;
+    --color-yellow-dark: 57 57 42;
+    --color-yellow-light-ink: 223 223 102;
+    --color-yellow-dark-ink: 251 251 186;
+
+    --color-paper-light: 229 222 214;
+    --color-paper-dark: 48 47 45;
+    --color-paper-light-ink: 165 151 134;
+    --color-paper-dark-ink: 212 202 190;
+
+    --color-dark-primary-background: 16 16 16;
+}
+
 /* themes select `html body`, so they win on specificity regardless of
    import order. */
 body {
+    overflow-x: clip;
     --color-primary-background: 255 255 255;
     --color-secondary-background: 232 232 232;
     --color-primary-foreground: 33 37 41;
@@ -106,7 +146,7 @@ body {
 }
 
 body[data-theme='dark'] {
-    --color-primary-background: 16 16 16;
+    --color-primary-background: var(--color-dark-primary-background);
     --color-secondary-background: 48 48 48;
     --color-primary-foreground: 255 255 255;
     --color-secondary-foreground: 192 192 192;
@@ -115,21 +155,24 @@ body[data-theme='dark'] {
     --border-secondary: 1px solid rgb(var(--color-primary-foreground) / 0.5);
 }
 
+/* grain texture: white noise speckle, inverted to black for light theme */
 body::after {
     content: "";
     position: fixed;
     inset: 0;
     z-index: 2147483646;
     pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='512'%20height='512'%3E%3Cfilter%20id='g'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.8'%20numOctaves='2'%20seed='7'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200.3%200%200%200%20-0.1'/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type='linear'%20slope='0.5'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23g)'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='512'%20height='512'%3E%3Cfilter%20id='g'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.6'%20numOctaves='3'%20seed='7'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%201%200%200%200%200%201%200%200%200%200%201%200%200%200%201%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23g)'/%3E%3C/svg%3E");
     background-size: 512px 512px;
     mix-blend-mode: multiply;
+    filter: invert(1);
+    opacity: 0.18;
 }
 
 body[data-theme='dark']::after {
     mix-blend-mode: screen;
-    filter: invert(1);
-    opacity: 0.6;
+    filter: none;
+    opacity: 0.1;
 }
 
 @custom-media --smaller-than-xs (max-width:450px);
